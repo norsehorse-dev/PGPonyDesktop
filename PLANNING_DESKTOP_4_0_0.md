@@ -1,6 +1,6 @@
 # PGPony Desktop 4.0.0 Planning
 
-Status: Rev 1, 2026-11-04. Base: 3.1.0, plus the vendor sync to the Android v4.8.0 tag.
+Status: Rev 2, 2026-11-10. Base: 3.1.0, plus the vendor sync to the Android v4.8.0 tag.
 Release model: as 3.0.0, no release candidates; each stage is self-tested on the Mac, the Windows VM and Linux.
 
 Size tags: S (an evening), M (a few evenings), L (a week or more of evenings).
@@ -23,7 +23,8 @@ recipient picker and recipient groups (section 6), which Android builds first in
   land upstream first, and a recorded exception in `vendor/README.md` when desktop takes a file ahead of the tag.
 - No personal names or handles in this doc, commits or release notes. Issue numbers or "a user" only.
 - No em dashes or en dashes.
-- New strings land in all eleven languages, translated by one agent and re-read by a second.
+- New strings land in all twelve languages (Polish joins with the 4.8.0 sync, section 8.1.5), translated by one
+  agent and re-read by a second.
 
 ## 1. Keys generated in the computer's TPM or Secure Enclave (L, user request)
 
@@ -133,6 +134,8 @@ key.
 - SHA-1 User ID bindings kept and marked weak (item 27): the badge and its explanation in key details.
 - Key certification (item 31): certify another key's User IDs, with the certification level, from key details.
 - Trust levels and Don't use (item 10): the trust picker in key details and the Don't use warning on encrypt.
+  Android 4.8.0 adds a derived level on top of the stored one (certifications and trusted introducers), so this
+  screen is built as section 8.2.1 describes.
 - Offline primary keys (item 22): show a key whose primary secret is offline, and the operations it still allows.
 
 Each matches Android's screen and wording (the strings are already in `vendor/app-strings/`).
@@ -145,6 +148,7 @@ Test: per item, the Android 4.7.0 test cases replayed on desktop, plus the round
 Back in 4.0.0 on Nov 4 (it was parked on Nov 2 while 4.0.0 was not going to wait for 4.8.0). The vendor sync moves
 `vendor/` from v4.7.3 to the v4.8.0 tag. What each 4.8.0 item needs on the desktop side is noted per item in
 PGPonyAndroid's docs/planning/PLANNING_4.8.0.md ("Desktop takes it from the sync" or "desktop changes it itself").
+Section 8 collects all of it for desktop.
 
 ### SOP: v5 signatures in encrypted messages with several signers (S, from 3.1.0 3d)
 
@@ -197,11 +201,279 @@ format, taken from the vendored code where it lives there, so a package made on 
 Test: a package of several files made on desktop opens on Android and on desktop, and one made on Android still
 opens on desktop; signed and unsigned; a package over 512 MB.
 
-## 8. Questions for Kevin
+## 8. The desktop side of Android 4.8.0 (Nov 10)
 
-None yet.
+Section 5 moves `vendor/` to the v4.8.0 tag. This section lists what desktop has to build itself for 4.8.0, read
+from PGPonyAndroid's PLANNING_4.8.0.md (through RC10), BEFORE_DESKTOP_4_0_0.md, PGPONY_BACKUP_FORMAT.md and
+PAIRING_PROTOCOL.md, and checked against desktop's code at 3df849b. The answers to Q1 to Q4 (section 9) are built
+in.
 
-## 9. Status of this document
+### 8.0 Before Android tags v4.8.0 (Q5: fixed upstream)
+
+`backup/BackupFileSniff.kt` (new in 4.8.0 RC5, #67) calls `BackupService.FILE_EXTENSION` in code, and its test
+calls `BackupService.ARMOR_COMMENT`. `BackupService.kt` is excluded on desktop, so the vendored file would not
+compile here. BEFORE_DESKTOP_4_0_0.md checked imports, and this is a same-package reference with no import, so it
+was missed.
+
+Decided Nov 10: fixed in PGPonyAndroid before the tag. The two constants move out of BackupService into a shared
+file in `backup/` that desktop vendors (a move only, like PairSkip in RC10); BackupService, BackupFileSniff and
+their tests read them from there. Desktop then takes `BackupFileSniff` from the sync, and
+`DesktopBackupService.detectKind` calls it in place of its own sniffing.
+
+### 8.1 Would break or lose data if left out
+
+1. Database, schema v12 to v14 (S to M). The vendored `PGPDatabase` is v14 at the tag and desktop's chain
+   (`Db.kt`, `DbMigrations.kt`) stops at `DESKTOP_MIGRATION_11_12`, so 3.1.0 databases would not open.
+   - `DESKTOP_MIGRATION_12_13`: read every `pgp_keys` row into a map, run the vendored
+     `DuplicateKeyRows.groups` and `DuplicateKeyRows.plan` over them, apply each plan (the kept row's merged
+     columns, then the deletes), then `CREATE UNIQUE INDEX IF NOT EXISTS index_pgp_keys_fingerprint`. Same order
+     as Android's `collapseDuplicateKeyRows`. Desktop's key files are per fingerprint, so a merge touches no file.
+   - Check before the index goes on: desktop looks a fingerprint up as given, then lowercase, then uppercase
+     (`DesktopKeyRepository.byFingerprint`), so two rows can hold one fingerprint in different case.
+     `DuplicateKeyRows.normalize` groups them; confirm the kept row cannot collide with the unique index, which
+     compares the text as stored.
+   - `DESKTOP_MIGRATION_13_14`: run `RecipientGroupSchema.MIGRATION_13_14` statement by statement.
+   - Fresh databases create at v14. Tests: a v12 file with duplicate rows (secret plus public, live plus Recently
+     Deleted, mixed case) opens at v14 with one row each; a v12 file with none; a v7 file through the whole chain.
+   - The 4c gap on desktop's own paths. Already closed since 3.0.0: an armored import (the Bouncy Castle and the
+     raw composite paths both go through `rowForImport`) lands on a row in Recently Deleted and restores it;
+     `DesktopKeyEdits.purge` leaves the key files alone while another row holds the fingerprint; `restore` drops a
+     binned row when a live one exists. Still open: `importCardKey` and `importGeneratedCardKey` look only for a
+     live row, so reading a card whose key sits in Recently Deleted adds a second row (after the migration, a
+     unique index failure). Route both through `rowForImport`. Check the GnuPG import and the backup restore the
+     same way; both end in the armored import, so they are expected to be fine.
+2. Backup (M). `DesktopBackupService` reads only `keys/*.asc` and writes no groups, so a 4.0.0 backup would drop
+   groups and SSH keys, and a restore of an Android 4.8.0 backup would skip them without a word.
+   - Write, in the format's order: `pgpony-meta.json`, `keys/`, `ssh-keys/index.json` and `ssh-keys/<hex>.key`
+     through the vendored `backup/SshKeyBackup.kt`, then `recipient-groups.json` through
+     `backup/RecipientGroupBackup.kt` (only members whose key is in the backup, no empty group).
+   - Read: keys first, then SSH keys merged by fingerprint, then groups merged by name. The restore report gains
+     SSH keys added, SSH keys that failed (by label), groups added and groups that gained members. An entry
+     desktop does not know is still skipped.
+   - A backup may now hold only SSH keys (the format allows one OpenPGP key or one SSH key).
+   - The file header's citation of BACKUP_FORMAT_4_0_0.md becomes docs/PGPONY_BACKUP_FORMAT.md in PGPonyAndroid.
+   - Tests: desktop to Android and Android to desktop with keys, SSH keys and groups; a 4.0.0 backup restored by
+     desktop 3.1.0 and by Android 4.7.3 gives the OpenPGP keys and nothing else breaks; `gpg -d` and `tar` open it.
+3. Pairing (S). `PairDialog` sends `PairResult(item.id, false, tr("d_pair_skipped_reason"))` on Skip and matches
+   nothing on the way in.
+   - Send `"skipped": true` next to the reason text on a skip, and read the member first on RESULT; without it,
+     fall back to the vendored `PairSkip.isSkip` on the reason text. The ledger counts a skip as a skip, not a
+     failure (the 4.7.0 item 21 rows).
+   - A `backup` item restores through 8.1.2, so the count desktop shows and reports includes SSH keys, like the
+     phone's. Since Q1 makes desktop hold SSH keys, none are named as left out, except on a portable copy (Q6),
+     which names them and still answers `ok` true when the rest restored.
+   - `vendor/app-pair/PAIRING_PROTOCOL.md` comes with the sync. Test both directions against Android 4.8.0, and
+     a skip against Android 4.7.3, which sends only the text.
+4. SSH keys of the type ssh-mldsa44-ed25519 (M to L, Q1: served by the agent).
+   - Storage: exclude `data/ssh/SecureSshKeyVault.kt` and implement `SshKeyVault` (names, readSecret, readMeta,
+     write, writeMeta, delete, deleteAll) as `DesktopSshKeyVault`: files in an `ssh/` folder beside the key
+     files, owner-only, written with `OwnerOnlyPaths.writeAtomically`, secret before meta. Recorded in
+     `vendor/README.md` (exclude table and the 4.0.0 sync notes). `SshKeyStore` itself is vendored.
+   - At rest: Android seals the seeds with the Keystore. On an installed desktop copy the files get section 2's
+     OS-held wrapping key like every other key file.
+   - Portable copies hold no SSH keys in 4.0.0 (Q6). A portable copy has no OS-held key and its rule is
+     passphrase only (3.1.0 section 3e.5), which these keys do not have. There the SSH keys screen says so in
+     place of its list, the agent serves none, a backup writes none, and a restore or a pairing transfer names
+     the SSH keys it carried as left out, never as failures. `--data-dir` on a drive is treated the same way.
+   - Agent: `SshAgentKeys.identities` adds every SSH-only key (blob and label as comment) after the OpenPGP
+     ones, and `sign` routes a request for one to `SshKeyStore` (the flags are ignored, as in Android's
+     provider). Check with OpenSSH 10.6 on the Mac and the Debian VM: `ssh-add -L` lists the key and a login to a
+     10.6 sshd works. The Windows agent pipe gets the same check if Windows ships OpenSSH 10.6 by then; if not,
+     the release notes say so.
+   - Settings: an SSH keys screen under the ssh-agent section, marked experimental, matching Android's: generate
+     with a label, copy the authorized_keys line, export as an OpenSSH file under a passphrase typed twice,
+     import an ssh-keygen file (passphrase prompt when encrypted, other key types named, a 10.4 or 10.5 file
+     re-encoded under the new name), rename, delete. The strings are in `vendor/app-strings/`.
+   - Clear All Data and the duress wipe call `SshKeyStore.deleteAll`.
+   - Tests: the vendored `SshKeyStoreTest` and `crypto/ssh/` tests, a vault test on a temp folder (a half-written
+     key is not listed), the agent wire test with a stored key, and a portable copy restoring a backup with SSH
+     keys.
+5. Polish (M, multi-agent). `tools/sync-strings.sh` brings `values-pl` into `vendor/app-strings/`.
+   - Desktop's own `i18n/values-pl/strings.xml`: all 770 strings, translated in parts by several agents, each
+     part reviewed by an agent that did not translate it, then one terminology pass against Android's Polish
+     glossary (pęk kluczy, odcisk klucza, hasło, the trust level names) so the two layers read as one.
+   - `d_pair_skipped_reason` in Polish is exactly "Pominięte przez drugiego użytkownika", the text `PairSkip`
+     knows, for a phone that does not read the member.
+   - `Strings.kt`: "pl" in `SUPPORTED`, Polski in the picker, and the Polish plural rule (one, few, many, other;
+     few is 2 to 4 except 12 to 14) next to the Russian and Ukrainian one. `tools/i18n-audit.py` runs on the
+     new folder.
+   - Section 0's rule now says twelve languages. The download page and README language lists gain Polish at
+     release, and the release notes say the translation is mostly machine-made and ask for corrections.
+6. 4e, inline text signatures that GnuPG reports as BAD (S). `SopInline.literal` (SopCleartext.kt) writes the data
+   into the 'u' packet with the line endings it was given. For a text signature it writes canonical CR LF (the
+   helper is already in SopCrypto.kt), in `inline-sign --as=text` and `encrypt --as=text --sign-with`, and the v5
+   path in `SopLibrePgpV5` hashes the same bytes. Test: gpg 2.4 and 2.5 report Good for v4, v5 and v6 signers;
+   gpg's own text-mode messages still verify; binary mode is unchanged. Needs nothing from the sync.
+7. `tools/sync-vendor.sh` and the build (S). Add the test trees `backup/` (whole), `data/` (whole, with
+   `data/groups/`, `data/ssh/` and `data/settings/`); `crypto/ssh/` already comes with `crypto/`. Tests that name
+   a class desktop excludes cannot compile and get a test-set exclude, each recorded in `vendor/README.md`:
+   `data/KeyDeduplicationExpiryGuardTest.kt` (KeyDeduplicationService) and `data/ArmorCommentValidatorTest.kt`
+   (its validator lives in the excluded ArmorCommentSettings.kt). `backup/BackupFileSniffTest.kt` compiles once
+   8.0 is in the tag. Main-tree exclude to add: `data/ssh/SecureSshKeyVault.kt`. `data/CertifiedTrust.kt` uses Compose's `mutableStateOf`,
+   which Compose Desktop has. Then the whole suite on the Mac, Windows and Debian.
+
+### 8.2 Desktop screens to build (the engine comes from the sync)
+
+1. Trust from certifications and trusted introducers (M; 4w and RC10). This replaces the plain trust picker
+   planned in section 4.
+   - Wire the vendored `data/CertifiedTrust` to `DesktopKeyRepository` (it caches per key and recomputes when
+     a key file or the set of Ultimate keys changes; check at the sync how it finds the key files, and give it
+     a desktop seam if it reaches for an Android path).
+   - Everything that shows or acts on a level uses the effective one: the Keys list, key details, the recipient
+     picker (section 6), the decrypt and verify banner (`SignatureSummary`), and the git signing shim's
+     `TRUST_FULLY` and `TRUST_ULTIMATE` status lines (`GpgShim`). The stored level stays what the trust picker,
+     the backup and the GnuPG import read and write.
+   - Key details says why: the certifying key, the introducer and your key at the top of the chain, and the
+     User IDs covered when not all are. Mark as Verified after certifying (section 4) is hidden when the
+     certification already makes the key Verified.
+   - Test: the vendored TrustFromCertificationTest, TrustIntroducerTest and CertifiedTrustChainTest, plus the #115
+     case by hand (your Ultimate key trust-signs an old key, which certifies a third) and
+     `git log --show-signature` on a commit signed by a key that is Verified only through a certification.
+2. 3a, private key export asks for the passphrase (S). Export private key and Export for GnuPG in key details
+   (`SaveTarget.SECRET`, `SECRET_GPG`) ask for the key's passphrase first and unlock the key with it before any
+   armor is made, for every key type. A cached passphrase does not count. A key with no passphrase keeps today's
+   flow. The command line is unchanged.
+   Backup (Q3): with the app lock on, Back up asks for the PGPony PIN first, with the lock screen's wrong PIN
+   count and delay; the duress PIN there wipes, as on the lock screen. With the app lock off there is no check.
+   Restore is not gated.
+3. 4h, export file names (S). The four names in `KeyDetailDialog` (`abcd1234-public.asc` and so on) come from the
+   vendored `crypto/ExportFilename.kt`: `Name_email_KEYID_public.asc`, `_private.asc` and the revocation name.
+   The GnuPG export keeps a suffix of its own, and the QR image takes the same stem.
+4. The key composer and Add subkey (M; 4i, 4j, 4x). `GenerateKeyDialog` and the Add subkey sheet in
+   `KeyDetailManage` both build their lists from `classicalFor` and `postQuantumFor`.
+   - Both move to `AddSubkeyChoice.optionsFor`: grouped Signing, Authentication, Encryption, with a curve field
+     for the ECDSA and ECDH entries (an ECDSA key starts on its own curve), and `allowedOn` deciding by the
+     key's version.
+   - The composer gets the v4 or v6 base choice, v6 by default. Switching the base drops the subkeys the new
+     base cannot hold and says so. `DesktopKeyRepository.generateGranularKey` stores the algorithm of the base
+     (it is fixed to `V6_ED25519` today) and calls the vendored v4 assembly; if that lives in Android's excluded
+     KeyRepository, desktop mirrors it.
+   - The default encryption subkey switch says it adds a classical X25519 subkey and defaults to off when the
+     list holds only post-quantum subkeys.
+   - An Authenticate subkey on brainpool or secp256k1 says it is for a card's AUT slot; the ssh-agent passes it
+     over, and a NIST key's SSH subkey from Generate is ECDSA on its curve.
+   - Test: a v4 composed key with RSA, Ed25519 and X25519 subkeys and one with ML-KEM-768 read as v4 in gpg;
+     ECDSA and ECDH subkeys on all seven curves; a key with an ML-DSA subkey on a classical primary signs (4j).
+5. #71, primary-signed edits on a key whose primary is on a card (L, Q2: all of it in 4.0.0). The vendored
+   `PrimarySigner` and `CardPrimarySigner` do the signing; desktop wires them under `DesktopKeyEdits` and adds the
+   card PIN prompt and reader wait to key details, over PC/SC.
+   - Edits, as Android RC4: Add subkey (the new subkey stays on the computer, classical types only, and the key
+     becomes a key pair linked to the card so Move to security key is offered for it), add User ID, make
+     primary, revoke User ID, expiry of the primary and of a non-signing subkey, Refresh self-signatures, revoke
+     a subkey. PW1 is verified again before every signature.
+   - When no secret of the key on the computer has a passphrase, Add subkey asks for a new one. Portable mode
+     already requires it.
+   - Left out, as on Android: revoking the key, notations, removing a User ID or subkey when every secret is on
+     the card, a signing subkey's expiry, post-quantum subkeys.
+   - A card whose Signature slot holds another key is refused before the PIN is sent.
+   - Test: the vendored CardPrimaryEditTest; on the Token2, each edit on a card-generated key and on a key moved
+     with Move to security key, then gpg reads the result and the key still works on Android.
+6. 4p, Read card and the move messages (S). The attribute plan comes with the sync (`KeyToCard.attributePlan`), and
+   desktop's keytocard is `DesktopCardKeyImport`, so it calls the plan: Keep, Write or Refuse per slot, decided
+   from the Application Related Data before any PIN, and the RSA import retried once as format 03 after 6984 or
+   6A80 on a written slot. Desktop's own optional reads treat 6A83 like 6A88, and the refusal text carries the
+   protocol detail Android's `CardRefused` does (slot, command, status) after the localized message. Test: the
+   Token2 with slots at RSA 2048 (Keep) and at Ed25519 (Write); the NEO case rests on the vendored fake-NEO test.
+7. 4q, a passphrase-locked ML-KEM key on the streamed file decrypt (S). The Files tab's stream path
+   (`FileCryptoOps`) shows the passphrase prompt when `decryptStream` answers PassphraseRequired for a locked
+   composite key, and asks again on a wrong one. The watch folder reports that the key needs its passphrase.
+   Test all four composite formats, with a file over the buffered limit.
+8. #105 and 4d, Enter and show or hide on passphrase fields (S to M). Desktop has 45 password fields in 12 files;
+   only the app lock handles Enter and only the password store has show or hide. One shared passphrase field
+   (show or hide, Enter runs the dialog's default action once something is typed and nothing is in flight)
+   replaces them. Card PIN and app lock PIN fields get Enter and no show or hide, as on Android. In a longer form
+   Enter moves on without confirming (Revoke key must not revoke on Enter). Needs nothing from the sync.
+9. 4v, the commit hash on About (S, Q4: yes). `build.gradle.kts` reads `git rev-parse --verify HEAD` at build time
+   into the generated version object, empty without git, no dirty marker. About and the copied bug-report line
+   show "4.0.0 (1a2b3c4)". Android's keyserver labels and lookup changes (#88, #90) need no screen work beyond a
+   check that desktop's lookup cards and Check use the vendored labels and every lookup server.
+
+### 8.3 Comes with the sync, test only
+
+- 4g (#110): a message whose first partial chunk is under 512 octets opens, in the GUI, `pgpony` and `pgpony sop`.
+- 4j: signing with an ML-DSA subkey on a classical primary, in every desktop sign path (text, files, the git
+  shim, SOP, the watch folder).
+- #108: encrypt adds a recipient's ADSKs; a secret ADSK decrypts; a card decrypts through its authentication slot
+  with MSE over PC/SC (Token2).
+- #88 and #90: algorithm labels for keys the enum does not model, and Check across the lookup servers in order.
+- 4l and 4u: brainpool, secp256k1 and NIST generation appear in the Advanced group through the vendored
+  `KeyAlgorithm` lists. Check the gpg 2.4 and 2.5 round trips on desktop too, since that check is still open on
+  Android.
+- #86: the SHA-256 or SHA-512 choice when re-signing self-signatures is in the engine; desktop's Refresh and
+  expiry dialogs keep the default unless the choice is cheap to add while #71 touches them.
+- #104: the compress large files policy is in the engine; desktop has no switch for it and keeps the default.
+
+### 8.4 Nothing to do
+
+QR (#95 and 4t: desktop only shows codes, of up to 32 parts), 4m reorder mode, 4y the keyboard's private mode,
+the five-tab change, #103, #72, #67 and #106 (Android share and picker entry points), 4r, 4s (covered here by
+8.2.8) and the form sheets of 4x.
+
+### 8.5 Order
+
+Before the v4.8.0 tag, beside sections 1 to 3: 8.0 (the Android side, first, since the tag waits on it), 8.1.6,
+8.2.2, 8.2.8, 8.2.9, 8.7, 8.8 once Q8 is answered, and the card import fix in 8.1.1. None of them needs 4.8.0
+code.
+
+At the tag: the sync with 8.1.7, then 8.1.1 so the app opens, then 8.1.2 and 8.1.3 with 8.1.4's storage, then
+the screens (8.2.1, 8.2.3, 8.2.4, 8.2.6, 8.2.7, the SSH keys screen and agent), then #71 (8.2.5), with Polish
+(8.1.5) last so it covers every new desktop string in one pass.
+
+### 8.6 Backlog checked against this scope
+
+- The per-row Remove button on the encrypt file list: an old report, dropped (Q7). Both lists have gone through
+  `PathListOps.remove` since 1.1.0, with `CryptoScreenListOpsTest` pinning it.
+- Store releases (Microsoft Store, Flathub or Snap): not in 4.0.0.
+- The email wording and the tab layout are in 4.0.0 (Q7): sections 8.7 and 8.8.
+
+### 8.7 Made-up emails and keys.pgpony.app verification mail (S, in 4.0.0)
+
+A key made with an invented address gets a verification mail sent to that address when it is published.
+
+- The publish screen names the address the verification mail goes to and says to skip publishing if the address
+  is not yours.
+- The email field in Generate asks for a real address or none, in the iOS wording.
+- New strings in twelve languages, in the Polish pass's final sweep. Android has the same gap; note it there so
+  the wording lands in the shared strings and desktop retires its own keys later.
+
+Test: generate with no email, publish offers the key with no address to verify; generate with an address, the
+publish screen names it.
+
+### 8.8 A tab layout split by what is operated on (in 4.0.0, scope open: Q8)
+
+The backlog note asks for Message and Files. The Encrypt screen already has exactly that: two tabs, Message and
+Files, each with its operation selector (`CryptoTab` and `FileOp` in CryptoScreen.kt, from the 1.1.0 proposal).
+So either the note predates that layout or it means a further change, and nothing is planned here until Q8 says
+which. If there is work, it lands before sections 6 and 7 touch the Files tab, so the picker and the package
+output are built once, on the new layout.
+
+## 9. Questions for Kevin
+
+Answered Nov 10:
+
+- Q1. SSH keys of the type ssh-mldsa44-ed25519: desktop's ssh-agent serves them, with an SSH keys screen in
+  Settings, marked experimental (8.1.4).
+- Q2. #71, primary-signed edits on a card-held primary: in 4.0.0, all of it (8.2.5).
+- Q3. The 3a backup check: Back up asks for the PGPony PIN when the app lock is on, and has no check when it is
+  off (8.2.2).
+- Q4. The commit hash on About: yes (8.2.9).
+
+- Q5. `BackupFileSniff.kt` (8.0): fixed upstream in PGPonyAndroid before v4.8.0 is tagged.
+- Q6. SSH keys in a portable copy: left out in 4.0.0 (8.1.4).
+- Q7. Backlog: the Remove button report is old and dropped; the email wording is in 4.0.0 (8.7); the tab layout
+  is in 4.0.0 (8.8).
+
+Open:
+
+- Q8. The tab layout (8.8). Desktop already has Message and Files tabs with an operation selector in each. What
+  should change: the left rail (Encrypt becoming two entries, Message and Files), the order or names of the
+  operations inside each tab, or something else?
+
+## 10. Status of this document
+
+Rev 2 (Nov 10): section 8 added (the desktop side of Android 4.8.0, through RC10), with Q1 to Q7 answered and Q8
+open; Questions and Status move to sections 9 and 10; twelve languages in section 0; the trust screen in
+section 4 points to 8.2.1.
 
 Nov 7: section 7 (#15, encrypted packages that Android opens) added.
 Rev 1 (Nov 4): Android 4.8.0 ships first, so 4.0.0 vendors from its tag; section 5 (the parked 3.1.0 3d) is back
