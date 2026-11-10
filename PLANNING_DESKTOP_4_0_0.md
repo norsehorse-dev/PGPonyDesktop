@@ -198,6 +198,10 @@ into one file", Android 4.7.0 items 15 and 38), but cannot make one, so the roun
 desktop. Decided Nov 7: in 4.0.0. The Files tab gets Android's package output for several files, in Android's
 format, taken from the vendored code where it lives there, so a package made on either platform opens on the other.
 
+Placement (Nov 10, Q8): the package option is on the Files tab, shown when several files are listed. Ticking it
+shows an optional message field, since Android's package is the files and the message together. Attachments on
+the Message tab stay as they are.
+
 Test: a package of several files made on desktop opens on Android and on desktop, and one made on Android still
 opens on desktop; signed and unsigned; a package over 512 MB.
 
@@ -413,7 +417,7 @@ the five-tab change, #103, #72, #67 and #106 (Android share and picker entry poi
 ### 8.5 Order
 
 Before the v4.8.0 tag, beside sections 1 to 3: 8.0 (the Android side, first, since the tag waits on it), 8.1.6,
-8.2.2, 8.2.8, 8.2.9, 8.7, 8.8 once Q8 is answered, and the card import fix in 8.1.1. None of them needs 4.8.0
+8.2.2, 8.2.8, 8.2.9, 8.7 and the card import fix in 8.1.1. None of them needs 4.8.0
 code.
 
 At the tag: the sync with 8.1.7, then 8.1.1 so the app opens, then 8.1.2 and 8.1.3 with 8.1.4's storage, then
@@ -425,7 +429,11 @@ the screens (8.2.1, 8.2.3, 8.2.4, 8.2.6, 8.2.7, the SSH keys screen and agent), 
 - The per-row Remove button on the encrypt file list: an old report, dropped (Q7). Both lists have gone through
   `PathListOps.remove` since 1.1.0, with `CryptoScreenListOpsTest` pinning it.
 - Store releases (Microsoft Store, Flathub or Snap): not in 4.0.0.
-- The email wording and the tab layout are in 4.0.0 (Q7): sections 8.7 and 8.8.
+- The email wording is in 4.0.0 (Q7): section 8.7.
+- A tab layout split by what is operated on (Message and Files): already shipped in 1.1.0
+  (PLANNING_DESKTOP_1_1_0.md section 3; `CryptoTab` and its two operation selectors in CryptoScreen.kt). No
+  layout change in 4.0.0, and Encrypt stays one entry in the rail (Q8). The one placement 4.0.0 decides is the
+  package option, in section 7.
 
 ### 8.7 Made-up emails and keys.pgpony.app verification mail (S, in 4.0.0)
 
@@ -440,14 +448,6 @@ A key made with an invented address gets a verification mail sent to that addres
 Test: generate with no email, publish offers the key with no address to verify; generate with an address, the
 publish screen names it.
 
-### 8.8 A tab layout split by what is operated on (in 4.0.0, scope open: Q8)
-
-The backlog note asks for Message and Files. The Encrypt screen already has exactly that: two tabs, Message and
-Files, each with its operation selector (`CryptoTab` and `FileOp` in CryptoScreen.kt, from the 1.1.0 proposal).
-So either the note predates that layout or it means a further change, and nothing is planned here until Q8 says
-which. If there is work, it lands before sections 6 and 7 touch the Files tab, so the picker and the package
-output are built once, on the new layout.
-
 ## 9. Questions for Kevin
 
 Answered Nov 10:
@@ -461,19 +461,16 @@ Answered Nov 10:
 
 - Q5. `BackupFileSniff.kt` (8.0): fixed upstream in PGPonyAndroid before v4.8.0 is tagged.
 - Q6. SSH keys in a portable copy: left out in 4.0.0 (8.1.4).
-- Q7. Backlog: the Remove button report is old and dropped; the email wording is in 4.0.0 (8.7); the tab layout
-  is in 4.0.0 (8.8).
+- Q7. Backlog: the Remove button report is old and dropped; the email wording is in 4.0.0 (8.7).
 
-Open:
+- Q8. The tab layout: the Message and Files split shipped in 1.1.0, so nothing changes in 4.0.0 (8.6). The
+  package option goes on the Files tab with an optional message field (section 7).
 
-- Q8. The tab layout (8.8). Desktop already has Message and Files tabs with an operation selector in each. What
-  should change: the left rail (Encrypt becoming two entries, Message and Files), the order or names of the
-  operations inside each tab, or something else?
+Open: none.
 
 ## 10. Status of this document
 
-Rev 2 (Nov 10): section 8 added (the desktop side of Android 4.8.0, through RC10), with Q1 to Q7 answered and Q8
-open; Questions and Status move to sections 9 and 10; twelve languages in section 0; the trust screen in
+Rev 2 (Nov 10): section 8 added (the desktop side of Android 4.8.0, through RC10), with Q1 to Q8 answered; Questions and Status move to sections 9 and 10; twelve languages in section 0; the trust screen in
 section 4 points to 8.2.1.
 
 Nov 7: section 7 (#15, encrypted packages that Android opens) added.
