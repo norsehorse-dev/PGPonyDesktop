@@ -215,9 +215,10 @@ calls `BackupService.ARMOR_COMMENT`. `BackupService.kt` is excluded on desktop, 
 compile here. BEFORE_DESKTOP_4_0_0.md checked imports, and this is a same-package reference with no import, so it
 was missed.
 
-Decided Nov 10: fixed in PGPonyAndroid before the tag. The two constants move out of BackupService into a shared
-file in `backup/` that desktop vendors (a move only, like PairSkip in RC10); BackupService, BackupFileSniff and
-their tests read them from there. Desktop then takes `BackupFileSniff` from the sync, and
+Decided Nov 10: fixed in PGPonyAndroid before the tag. The constants (armor comment, format version, file
+extension) move to `backup/BackupFormat.kt`, plain Kotlin that desktop vendors; BackupService keeps its three names
+as aliases, and BackupFileSniff and its test read BackupFormat. Written Nov 10 after RC10, to be built and
+committed there before the tag. Desktop then takes `BackupFileSniff` from the sync, and
 `DesktopBackupService.detectKind` calls it in place of its own sniffing.
 
 ### 8.1 Would break or lose data if left out
