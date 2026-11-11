@@ -77,6 +77,9 @@ object ClearAllData {
         OwnerOnlyPaths.wipe(dir.resolve("keyring.json"))
         OwnerOnlyPaths.wipe(dir.resolve("keyring.json.migrated"))
         deleteTree(dir.resolve("agent"))
+        // 4.0.0 (plan section 1): the Linux TPM key files. purgeEverything deleted the recorded ones;
+        // this takes any the record no longer named.
+        deleteTree(dir.resolve(LinuxTpmProvider.FOLDER))
         wipeKeyFiles(dir.resolve("keys"))
         deleteTree(dir.resolve("keys"))
         if (dataDirOverride == null) runCatching { SopKeyring.sweepStaleNow() }

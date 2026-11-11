@@ -91,6 +91,13 @@ Work:
    - Linux: TPM 2.0. Either `tpm2-pkcs11` through the JDK's SunPKCS11 provider (least new code, but needs the
      user to install and init a token) or `libtss2-esys` through JNA (more code, needs `/dev/tpmrm0` access via
      the `tss` group). Decided Nov 2 (3.1.0 Q6): libtss2 through JNA.
+     Changed Nov 10: PGPony writes the TPM 2.0 commands itself to `/dev/tpmrm0`, with no library. Six commands
+     (CreatePrimary, Create, Load, Sign, ECDH_ZGen, FlushContext) are built in `Tpm2Wire.kt` and checked byte for
+     byte in unit tests; libtss2's C structures would have had to be reproduced by hand in JNA with only a real
+     TPM to check them. `LinuxTpmKey.kt`: the TPM stores nothing. Each key is a file of two TPM-wrapped blobs under
+     `platform/` in the data folder, loaded under a storage key that is made again from a fixed template for each
+     operation. The user still has to be in the `tss` group. Written Nov 10 and tested against a software TPM;
+     not yet run on a real one (the Debian VM needs a virtual TPM added).
    - macOS: Secure Enclave P-256 through Security.framework (`kSecAttrTokenIDSecureEnclave`, sign and
      `SecKeyCopyKeyExchangeResult`). Needs the signed and notarized build with a keychain-access-groups
      entitlement, so it only works from the release dmg. A small Swift helper or JNA on Security.framework.

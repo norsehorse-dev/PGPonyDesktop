@@ -54,7 +54,11 @@ object WindowsTpmProvider : PlatformKeyProvider {
 
 object PlatformKeyProviders {
     /** The provider for the OS this runs on, or null where no binding exists yet. */
-    fun current(): PlatformKeyProvider? = if (WindowsTpm.isSupported()) WindowsTpmProvider else null
+    fun current(): PlatformKeyProvider? = when {
+        WindowsTpm.isSupported() -> WindowsTpmProvider
+        LinuxTpmProvider.isSupported() -> LinuxTpmProvider
+        else -> null
+    }
 }
 
 /** One OpenPGP key held by the chip. [fingerprint] is the primary's, uppercase hex. */
