@@ -64,6 +64,11 @@ Work:
    form that takes any signer or decryptor. That is engine code, so it lands in PGPonyAndroid after v4.8.0 and
    desktop takes it from 4.8.1 or as a recorded exception.
    Order of the OS bindings (Nov 10): Windows first, since it runs from a dev build in the VM.
+   Stage 2, written Nov 10: `WindowsTpmKey.kt`, CNG's Platform Crypto Provider through JNA (a new dependency,
+   `net.java.dev.jna:jna`, so `gradle/verification-metadata.xml` gains its entries). Two persisted keys per
+   OpenPGP key, since CNG fixes a key's use: ECDSA_P256 to sign, ECDH_P256 to agree. The peer's public key is
+   imported into the same provider, and the raw secret comes back little-endian from the "TRUNCATE" KDF. No PIN
+   yet. `WindowsTpmKeyTest` makes and deletes real keys, on Windows only, with `-DrunTpm=true`.
 2. OS bindings:
    - Windows: CNG Platform Crypto Provider through JNA (`NCryptOpenStorageProvider` with
      `MS_PLATFORM_CRYPTO_PROVIDER`, ECDSA_P256 for signing, ECDH_P256 with `NCryptSecretAgreement` for decrypt).

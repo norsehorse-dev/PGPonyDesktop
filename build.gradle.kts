@@ -120,6 +120,10 @@ dependencies {
     // read a QR out of an image file). Android uses ZXing too, so the QR wire format matches.
     implementation("com.google.zxing:core:3.5.3")
     implementation("com.google.zxing:javase:3.5.3")
+    // ── 4.0.0 (plan section 1): keys in the computer's own chip. JNA calls the OS libraries that
+    // reach it (ncrypt.dll on Windows; libtss2 and Security.framework follow). The jar carries
+    // its native stub for every platform PGPony ships, Windows on ARM included.
+    implementation("net.java.dev.jna:jna:5.17.0")
 
     testImplementation(kotlin("test-junit"))
     testImplementation("junit:junit:4.13.2")
@@ -359,11 +363,12 @@ tasks.matching { it.name == "run" }.configureEach {
 //   -DiosSecPass=…       passphrase for the protected iOS composite secret fixture
 //   -Dpgpony.gpg=…       explicit gpg binary path for the desktop gpg harness
 //   -DrunNetwork=true    enables the live keyserver/WKD tests (D4) — real network traffic
+//   -DrunTpm=true        enables the tests that make and delete keys in this computer's TPM (4.0.0)
 tasks.withType<Test>().configureEach {
     // D7 — the DesktopCardTest and any card code path need java.smartcardio in the test JVM's
     // root module set (see the compilerOptions note above).
     jvmArgs("--add-modules=java.smartcardio")
-    listOf("runInterop", "iosSecPass", "pgpony.gpg", "runNetwork").forEach { k ->
+    listOf("runInterop", "iosSecPass", "pgpony.gpg", "runNetwork", "runTpm").forEach { k ->
         System.getProperty(k)?.let { systemProperty(k, it) }
     }
 }

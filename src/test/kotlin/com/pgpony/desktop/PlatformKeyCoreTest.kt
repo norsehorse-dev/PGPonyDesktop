@@ -73,6 +73,31 @@ internal class SoftwareP256Key : PlatformPrivateKey {
     }
 }
 
+// Shared with the per-OS chip tests (WindowsTpmKeyTest): encrypt with Bouncy Castle alone, and open
+// through the platform decryptor.
+
+internal fun platformTestEncryptTo(recipient: PGPPublicKey, data: ByteArray): ByteArray {
+    val encGen = PGPEncryptedDataGenerator(
+        BcPGPDataEncryptorBuilder(SymmetricKeyAlgorithmTags.AES_256).setWithIntegrityPacket(true).setSecureRandom(SecureRandom())
+    )
+    encGen.addMethod(BcPublicKeyKeyEncryptionMethodGenerator(recipient))
+    val out = ByteArrayOutputStream()
+    encGen.open(out, ByteArray(4096)).use { encOut ->
+        PGPLiteralDataGenerator().open(encOut, PGPLiteralData.BINARY, "", data.size.toLong(), Date()).use { it.write(data) }
+    }
+    return out.toByteArray()
+}
+
+internal fun platformTestDecryptWith(key: PlatformPrivateKey, encryptionKey: PGPPublicKey, message: ByteArray): ByteArray {
+    val list = BcPGPObjectFactory(message).nextObject() as PGPEncryptedDataList
+    val packet = list.iterator().next() as PGPPublicKeyEncryptedData
+    val clear = packet.getDataStream(PlatformPublicKeyDataDecryptorFactory(key, encryptionKey))
+    val literal = BcPGPObjectFactory(clear).nextObject() as PGPLiteralData
+    val bytes = literal.inputStream.readBytes()
+    assertTrue(packet.verify(), "the integrity check passes")
+    return bytes
+}
+
 class PlatformKeyCoreTest {
 
     private val creation = 1_700_000_000L
@@ -140,44 +165,22 @@ class PlatformKeyCoreTest {
         assertFalse(signature.verify(), "other data does not verify")
     }
 
-    private fun encryptTo(recipient: PGPPublicKey, data: ByteArray): ByteArray {
-        val encGen = PGPEncryptedDataGenerator(
-            BcPGPDataEncryptorBuilder(SymmetricKeyAlgorithmTags.AES_256).setWithIntegrityPacket(true).setSecureRandom(SecureRandom())
-        )
-        encGen.addMethod(BcPublicKeyKeyEncryptionMethodGenerator(recipient))
-        val out = ByteArrayOutputStream()
-        encGen.open(out, ByteArray(4096)).use { encOut ->
-            PGPLiteralDataGenerator().open(encOut, PGPLiteralData.BINARY, "", data.size.toLong(), Date()).use { it.write(data) }
-        }
-        return out.toByteArray()
-    }
-
-    private fun decryptWith(key: PlatformPrivateKey, encryptionKey: PGPPublicKey, message: ByteArray): ByteArray {
-        val list = BcPGPObjectFactory(message).nextObject() as PGPEncryptedDataList
-        val packet = list.iterator().next() as PGPPublicKeyEncryptedData
-        val clear = packet.getDataStream(PlatformPublicKeyDataDecryptorFactory(key, encryptionKey))
-        val literal = BcPGPObjectFactory(clear).nextObject() as PGPLiteralData
-        val bytes = literal.inputStream.readBytes()
-        assertTrue(packet.verify(), "the integrity check passes")
-        return bytes
-    }
-
     @Test
     fun aMessageEncryptedToTheSubkeyOpensThroughTheDecryptor() {
         val made = make()
         val data = "opened with the chip's ECDH\n".toByteArray()
-        val message = encryptTo(made.subkey, data)
-        assertContentEquals(data, decryptWith(made.ecdhKey, made.subkey, message))
+        val message = platformTestEncryptTo(made.subkey, data)
+        assertContentEquals(data, platformTestDecryptWith(made.ecdhKey, made.subkey, message))
         assertEquals(1, made.ecdhKey.agreements, "one ECDH step in the chip")
     }
 
     @Test
     fun anotherChipsKeyOpensNothing() {
         val made = make()
-        val message = encryptTo(made.subkey, "not for you".toByteArray())
+        val message = platformTestEncryptTo(made.subkey, "not for you".toByteArray())
         // The key file copied to another computer: the same certificate, another chip.
         assertFailsWith<org.bouncycastle.openpgp.PGPException> {
-            decryptWith(SoftwareP256Key(), made.subkey, message)
+            platformTestDecryptWith(SoftwareP256Key(), made.subkey, message)
         }
     }
 
