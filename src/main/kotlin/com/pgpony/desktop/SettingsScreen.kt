@@ -77,6 +77,13 @@ fun SettingsScreen(state: DesktopState) {
     var showExportBackup by remember { mutableStateOf(false) }
     var showRestoreBackup by remember { mutableStateOf(false) }
     var showClearAll by remember { mutableStateOf(false) }
+    // 4.0.0 (Android 4.8.0 item 3a): with the app lock on, Back up asks for the PGPony PIN first.
+    // Desktop has no biometrics, so the PIN stands in for Android's device check; with the app
+    // lock off there is no check, as on a phone with nothing enrolled. Restore is not gated.
+    var verifyForBackup by remember { mutableStateOf(false) }
+    fun startBackup() {
+        if (DesktopAppLock.isSet()) verifyForBackup = true else showExportBackup = true
+    }
     var restoreInitialFile by remember { mutableStateOf<java.io.File?>(null) }
 
     // D9 — restore opened from the menu bar (no file) or from opening a .pgpony file.
@@ -155,7 +162,7 @@ fun SettingsScreen(state: DesktopState) {
         // ── Backup (D6) ─────────────────────────────────────────────────
         SectionCard(tr("settings_section_backup"), tr("d_settings_backup_note")) {
             WrapRow {
-                OutlinedButton(onClick = { showExportBackup = true }) {
+                OutlinedButton(onClick = { startBackup() }) {
                     Text(tr("d_settings_backup_export"))
                 }
                 OutlinedButton(onClick = { showRestoreBackup = true }) {
@@ -261,12 +268,20 @@ fun SettingsScreen(state: DesktopState) {
         Spacer(Modifier.height(Spacing.Medium))
     }
 
+    if (verifyForBackup) {
+        VerifyPinDialog(
+            state = state,
+            onDismiss = { verifyForBackup = false },
+            onVerified = { verifyForBackup = false; showExportBackup = true },
+            message = null
+        )
+    }
     if (showExportBackup) ExportBackupDialog(state) { showExportBackup = false }
     if (showRestoreBackup) RestoreBackupDialog(state, restoreInitialFile) { showRestoreBackup = false }
     if (showClearAll) {
         ClearAllDataFlow(
             state,
-            onBackup = { showClearAll = false; showExportBackup = true },
+            onBackup = { showClearAll = false; startBackup() },
             onDismiss = { showClearAll = false }
         )
     }

@@ -338,9 +338,12 @@ committed there before the tag. Desktop then takes `BackupFileSniff` from the sy
    (`SaveTarget.SECRET`, `SECRET_GPG`) ask for the key's passphrase first and unlock the key with it before any
    armor is made, for every key type. A cached passphrase does not count. A key with no passphrase keeps today's
    flow. The command line is unchanged.
+   This half waits for the sync (found Nov 10): the check is the vendored `SecretKeyCheck.exportNeedsPassphrase`
+   and `passphraseUnlocks`, and the prompt text is Android's `key_detail_export_private_passphrase_body`, all
+   new in 4.8.0. Building it earlier would mean a desktop copy of both.
    Backup (Q3): with the app lock on, Back up asks for the PGPony PIN first, with the lock screen's wrong PIN
    count and delay; the duress PIN there wipes, as on the lock screen. With the app lock off there is no check.
-   Restore is not gated.
+   Restore is not gated. Built Nov 10: the app lock's own PIN dialog with its title alone, so no new string.
 3. 4h, export file names (S). The four names in `KeyDetailDialog` (`abcd1234-public.asc` and so on) come from the
    vendored `crypto/ExportFilename.kt`: `Name_email_KEYID_public.asc`, `_private.asc` and the revocation name.
    The GnuPG export keeps a suffix of its own, and the QR image takes the same stem.
@@ -417,7 +420,7 @@ the five-tab change, #103, #72, #67 and #106 (Android share and picker entry poi
 ### 8.5 Order
 
 Before the v4.8.0 tag, beside sections 1 to 3: 8.0 (the Android side, first, since the tag waits on it), 8.1.6,
-8.2.2, 8.2.8, 8.2.9, 8.7 and the card import fix in 8.1.1. None of them needs 4.8.0
+8.2.2's backup check, 8.2.8, 8.2.9, 8.7 and the card import fix in 8.1.1. None of them needs 4.8.0
 code.
 
 At the tag: the sync with 8.1.7, then 8.1.1 so the app opens, then 8.1.2 and 8.1.3 with 8.1.4's storage, then

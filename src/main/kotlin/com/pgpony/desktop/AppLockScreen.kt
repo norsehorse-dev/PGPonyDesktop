@@ -359,9 +359,18 @@ fun AppLockSection(state: DesktopState) {
 private fun idleLabel(minutes: Int): String =
     if (minutes == 0) tr("d_applock_idle_never") else trQuantity("d_applock_idle_minutes", minutes)
 
-/** Ask for the current PIN. The duress PIN here wipes, the same as on the lock screen. */
+/**
+ * Ask for the current PIN. The duress PIN here wipes, the same as on the lock screen, and wrong
+ * PINs count and wait as they do there. [message] says what the PIN is for; null shows the title
+ * alone (4.0.0: Back up, where the button just pressed already says it).
+ */
 @Composable
-private fun VerifyPinDialog(state: DesktopState, onDismiss: () -> Unit, onVerified: () -> Unit) {
+internal fun VerifyPinDialog(
+    state: DesktopState,
+    onDismiss: () -> Unit,
+    onVerified: () -> Unit,
+    message: String? = tr("applock_verify_message")
+) {
     var pin by remember { mutableStateOf("") }
     var working by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -392,8 +401,10 @@ private fun VerifyPinDialog(state: DesktopState, onDismiss: () -> Unit, onVerifi
         title = tr("applock_verify_title"),
         content = {
             Column(Modifier.fillMaxWidth()) {
-                Text(tr("applock_verify_message"), style = MaterialTheme.typography.bodyMedium)
-                Spacer(Modifier.height(Spacing.Medium))
+                if (message != null) {
+                    Text(message, style = MaterialTheme.typography.bodyMedium)
+                    Spacer(Modifier.height(Spacing.Medium))
+                }
                 OutlinedTextField(
                     value = pin,
                     onValueChange = { pin = digitsOnly(it); error = null },
