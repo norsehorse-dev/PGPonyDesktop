@@ -69,7 +69,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.pgpony.android.crypto.SignedInputType
 import com.pgpony.android.crypto.SigningService
@@ -424,6 +423,8 @@ fun CryptoScreen(state: DesktopState) {
                 }
 
                 Spacer(Modifier.height(Spacing.Large))
+                // 4.0.0 (#105): Enter in a passphrase field runs the tab's action button.
+                val fileEnter = rememberEnterAction()
                 when (fileOp) {
                     FileOp.ENCRYPT -> {
                         SubHeading(tr("encrypt_recipients_label"))
@@ -447,13 +448,11 @@ fun CryptoScreen(state: DesktopState) {
                         }
                         SigningDefaultNote(pickedSigner, encryptSigner, signEnabled)
                         if (signEnabled && pickedSigner != null) {
-                            OutlinedTextField(
+                            PassphraseField(
                                 value = signerPass, onValueChange = { signerPass = it },
-                                label = { Text(tr("d_crypto_signer_pass_label")) },
+                                label = tr("d_crypto_signer_pass_label"),
                                 supportingText = rememberedPassNote(signerPass, encryptSigner?.fingerprint),
-                                singleLine = true,
-                                visualTransformation = PasswordVisualTransformation(),
-                                modifier = Modifier.fillMaxWidth()
+                                onEnter = fileEnter::run
                             )
                         }
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -477,11 +476,10 @@ fun CryptoScreen(state: DesktopState) {
                     }
                     FileOp.DECRYPT -> {
                         DecryptWithPicker(decryptKeys, decryptWith) { decryptWith = it }
-                        OutlinedTextField(
+                        PassphraseField(
                             value = decryptPass, onValueChange = { decryptPass = it },
-                            label = { Text(tr("d_crypto_decrypt_pass_label")) }, singleLine = true,
-                            visualTransformation = PasswordVisualTransformation(),
-                            modifier = Modifier.fillMaxWidth()
+                            label = tr("d_crypto_decrypt_pass_label"),
+                            onEnter = fileEnter::run
                         )
                         Text(
                             tr("d_crypto_decrypt_files_note"),
@@ -496,13 +494,11 @@ fun CryptoScreen(state: DesktopState) {
                             SignerPicker(signers, pickedSigner, enabled = true) { signerFp = it }
                         }
                         SigningDefaultNote(pickedSigner, signOnlySigner, true)
-                        OutlinedTextField(
+                        PassphraseField(
                             value = signerPass, onValueChange = { signerPass = it },
-                            label = { Text(tr("d_crypto_signer_pass_label")) },
+                            label = tr("d_crypto_signer_pass_label"),
                             supportingText = rememberedPassNote(signerPass, signOnlySigner?.fingerprint),
-                            singleLine = true,
-                            visualTransformation = PasswordVisualTransformation(),
-                            modifier = Modifier.fillMaxWidth()
+                            onEnter = fileEnter::run
                         )
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Checkbox(checked = fileArmor, onCheckedChange = { fileArmor = it })
@@ -622,13 +618,14 @@ fun CryptoScreen(state: DesktopState) {
                             }
                         }
                 }
+                val fileRunEnabled = !busy && fileList.isNotEmpty() && when (fileOp) {
+                    FileOp.ENCRYPT -> selectedRecipients.isNotEmpty()
+                    FileOp.SIGN -> pickedSigner != null
+                    else -> true
+                }
                 BrandButton(
-                    enabled = !busy && fileList.isNotEmpty() && when (fileOp) {
-                        FileOp.ENCRYPT -> selectedRecipients.isNotEmpty()
-                        FileOp.SIGN -> pickedSigner != null
-                        else -> true
-                    },
-                    onClick = { fileV4Decision = null; doFileOp() }
+                    enabled = fileRunEnabled,
+                    onClick = fileEnter.bind(fileRunEnabled) { fileV4Decision = null; doFileOp() }
                 ) { Text(if (busy) tr("common_processing") else tr("d_crypto_run_op", tr(fileOp.labelKey))) }
 
                 // D17 (§3b) — cancel a running encrypt/decrypt batch. The flag trips the next
@@ -749,6 +746,10 @@ fun CryptoScreen(state: DesktopState) {
                 )
                 Spacer(Modifier.height(10.dp))
 
+                // 4.0.0 (#105): Enter in a passphrase field runs the operation's button.
+                val encryptEnter = rememberEnterAction()
+                val decryptEnter = rememberEnterAction()
+                val signEnter = rememberEnterAction()
                 when (messageOp) {
                     MessageOp.ENCRYPT -> {
                         // WrapRow: the label plus two radio-and-word pairs is the widest control
@@ -803,30 +804,26 @@ fun CryptoScreen(state: DesktopState) {
                             }
                             SigningDefaultNote(pickedSigner, encryptSigner, signEnabled)
                             if (signEnabled && pickedSigner != null) {
-                                OutlinedTextField(
+                                PassphraseField(
                                     value = signerPass, onValueChange = { signerPass = it },
-                                    label = { Text(tr("d_crypto_signer_pass_label")) },
+                                    label = tr("d_crypto_signer_pass_label"),
                                     supportingText = rememberedPassNote(signerPass, encryptSigner?.fingerprint),
-                                    singleLine = true,
-                                    visualTransformation = PasswordVisualTransformation(),
-                                    modifier = Modifier.fillMaxWidth()
+                                    onEnter = encryptEnter::run
                                 )
                             }
                         } else {
                             Spacer(Modifier.height(6.dp))
-                            OutlinedTextField(
+                            PassphraseField(
                                 value = symPass, onValueChange = { symPass = it },
-                                label = { Text(tr("encrypt_password_passphrase_label")) }, singleLine = true,
-                                visualTransformation = PasswordVisualTransformation(),
-                                modifier = Modifier.fillMaxWidth()
+                                label = tr("encrypt_password_passphrase_label"),
+                                onEnter = encryptEnter::run
                             )
                             Spacer(Modifier.height(6.dp))
-                            OutlinedTextField(
+                            PassphraseField(
                                 value = symPassConfirm, onValueChange = { symPassConfirm = it },
-                                label = { Text(tr("encrypt_password_confirm_label")) }, singleLine = true,
-                                visualTransformation = PasswordVisualTransformation(),
+                                label = tr("encrypt_password_confirm_label"),
                                 isError = symPassConfirm.isNotBlank() && symPass != symPassConfirm,
-                                modifier = Modifier.fillMaxWidth()
+                                onEnter = encryptEnter::run
                             )
                         }
                         // ── Attachments (D3c — PGP/MIME bundle) ─────────
@@ -956,22 +953,22 @@ fun CryptoScreen(state: DesktopState) {
                                     )
                                 }
                         }
+                        val encryptEnabled = !busy && (input.isNotBlank() || attachments.isNotEmpty()) && when (encryptWith) {
+                            EncryptWith.PUBLIC_KEYS -> selectedRecipients.isNotEmpty()
+                            EncryptWith.PASSPHRASE -> symPass.isNotBlank() && symPass == symPassConfirm
+                        }
                         BrandButton(
-                            enabled = !busy && (input.isNotBlank() || attachments.isNotEmpty()) && when (encryptWith) {
-                                EncryptWith.PUBLIC_KEYS -> selectedRecipients.isNotEmpty()
-                                EncryptWith.PASSPHRASE -> symPass.isNotBlank() && symPass == symPassConfirm
-                            },
-                            onClick = { textV4Decision = null; doTextEncrypt() }
+                            enabled = encryptEnabled,
+                            onClick = encryptEnter.bind(encryptEnabled) { textV4Decision = null; doTextEncrypt() }
                         ) { Text(if (busy) tr("common_processing") else tr("encrypt_action_encrypt")) }
                     }
 
                     MessageOp.DECRYPT -> {
                         DecryptWithPicker(decryptKeys, decryptWith) { decryptWith = it }
-                        OutlinedTextField(
+                        PassphraseField(
                             value = decryptPass, onValueChange = { decryptPass = it },
-                            label = { Text(tr("d_crypto_decrypt_pass_label")) }, singleLine = true,
-                            visualTransformation = PasswordVisualTransformation(),
-                            modifier = Modifier.fillMaxWidth()
+                            label = tr("d_crypto_decrypt_pass_label"),
+                            onEnter = decryptEnter::run
                         )
                         Spacer(Modifier.height(10.dp))
                         Text(
@@ -982,7 +979,7 @@ fun CryptoScreen(state: DesktopState) {
                         Spacer(Modifier.height(6.dp))
                         BrandButton(
                             enabled = !busy && input.contains("-----BEGIN PGP"),
-                            onClick = {
+                            onClick = decryptEnter.bind(!busy && input.contains("-----BEGIN PGP")) {
                                 run {
                                     // Clear-signed text is not encrypted: verify it, as the
                                     // Verify tab would, instead of failing the decrypt.
@@ -1059,13 +1056,11 @@ fun CryptoScreen(state: DesktopState) {
                             SignerPicker(signers, pickedSigner, enabled = true) { signerFp = it }
                         }
                         SigningDefaultNote(pickedSigner, signOnlySigner, true)
-                        OutlinedTextField(
+                        PassphraseField(
                             value = signerPass, onValueChange = { signerPass = it },
-                            label = { Text(tr("d_crypto_signer_pass_label")) },
+                            label = tr("d_crypto_signer_pass_label"),
                             supportingText = rememberedPassNote(signerPass, signOnlySigner?.fingerprint),
-                            singleLine = true,
-                            visualTransformation = PasswordVisualTransformation(),
-                            modifier = Modifier.fillMaxWidth()
+                            onEnter = signEnter::run
                         )
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Checkbox(checked = detachedMode, onCheckedChange = { detachedMode = it })
@@ -1074,7 +1069,7 @@ fun CryptoScreen(state: DesktopState) {
                         Spacer(Modifier.height(10.dp))
                         BrandButton(
                             enabled = !busy && input.isNotBlank() && pickedSigner != null,
-                            onClick = {
+                            onClick = signEnter.bind(!busy && input.isNotBlank() && pickedSigner != null) {
                                 val signer = signOnlySigner!!
                                 if (!KeyUsePolicy.allowExpiredKeys() && KeyUsePolicy.isExpired(signer)) {
                                     // 3.0.0 (Android 4.5.3): an expired key does not sign.
