@@ -69,6 +69,10 @@ Work:
    OpenPGP key, since CNG fixes a key's use: ECDSA_P256 to sign, ECDH_P256 to agree. The peer's public key is
    imported into the same provider, and the raw secret comes back little-endian from the "TRUNCATE" KDF. No PIN
    yet. `WindowsTpmKeyTest` makes and deletes real keys, on Windows only, with `-DrunTpm=true`.
+   Run Nov 10 in the Windows 11 ARM VM (VMware's virtual TPM 2.0): 4 tests, 0 failures, 0 skipped. Keys made in
+   the TPM, both self-signatures and a document signature verified by Bouncy Castle, and a message encrypted by
+   Bouncy Castle alone opened through the TPM's ECDH. `tools/windows-tpm-test.cmd` runs it from Explorer. Not yet
+   run on a physical TPM or on x64 Windows.
 2. OS bindings:
    - Windows: CNG Platform Crypto Provider through JNA (`NCryptOpenStorageProvider` with
      `MS_PLATFORM_CRYPTO_PROVIDER`, ECDSA_P256 for signing, ECDH_P256 with `NCryptSecretAgreement` for decrypt).
