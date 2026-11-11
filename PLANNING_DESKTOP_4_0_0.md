@@ -73,6 +73,17 @@ Work:
    the TPM, both self-signatures and a document signature verified by Bouncy Castle, and a message encrypted by
    Bouncy Castle alone opened through the TPM's ECDH. `tools/windows-tpm-test.cmd` runs it from Explorer. Not yet
    run on a physical TPM or on x64 Windows.
+   Stage 3, built Nov 10: `PlatformKeyStore.kt` (platform-keys.json beside the key files ties a fingerprint to
+   its two chip keys; the chip is behind `PlatformKeyProvider`, one per OS), the keyring hooks (a generated key's
+   certificate goes through the normal import; a purge, Clear All Data and the duress wipe delete the chip keys;
+   Recently Deleted keeps them; a portable copy gets no chip), "Generate in this computer's TPM" in Generate and a
+   THIS COMPUTER badge on the key row, in eleven languages. Decided Nov 10: the keyring row stays a plain public
+   key and desktop's own screens ask the store whether a fingerprint is in the chip, so nothing vendored changes
+   and a backup or pairing carries it as the public key it is.
+   Sign and decrypt with a chip key wait for the v4.8.0 tag (decided Nov 10): they are built upstream, as the
+   generalized entry points above, and not as desktop copies. Until then a chip key can be generated and listed
+   but not used, so the Generate choice must not ship in a release before that lands. Not yet run in the app on
+   Windows: only the store and TPM tests have run there.
 2. OS bindings:
    - Windows: CNG Platform Crypto Provider through JNA (`NCryptOpenStorageProvider` with
      `MS_PLATFORM_CRYPTO_PROVIDER`, ECDSA_P256 for signing, ECDH_P256 with `NCryptSecretAgreement` for decrypt).
