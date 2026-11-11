@@ -407,7 +407,7 @@ private fun AboutSection(state: DesktopState) {
                 color = MaterialTheme.colorScheme.onSurface
             )
             Text(
-                tr("d_settings_about_version", AppVersion.VERSION),
+                tr("d_settings_about_version", BuildCommit.label),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -436,7 +436,7 @@ private fun AboutSection(state: DesktopState) {
     ) {
         TextButton(onClick = {
             DesktopClipboard.copy(
-                "PGPony Desktop ${AppVersion.VERSION}\n${runtimeDescription()}",
+                "PGPony Desktop ${BuildCommit.label}\n${runtimeDescription()}",
                 secret = false
             )
             state.status = tr("d_status_copied")

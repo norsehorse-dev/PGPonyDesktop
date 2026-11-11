@@ -145,6 +145,28 @@ tasks.register("resolveRuntimeClasspath") {
     doLast { println("${classpath.files.size} runtime files resolved") }
 }
 
+// 4.0.0 (Android 4.8.0 item 4v, #114): the commit the build was made from, shown on About next to
+// the version. HEAD's full hash goes into the resource /pgpony/build-commit, read by BuildCommit.kt.
+// No dirty marker, so two clean checkouts of a tag write the same file. Without git (a source
+// archive, a sandbox with no git binary) the file is empty and About shows the version alone.
+val gitCommit: String = runCatching {
+    providers.exec {
+        commandLine("git", "-c", "safe.directory=*", "rev-parse", "--verify", "HEAD")
+        workingDir(rootDir)
+        isIgnoreExitValue = true
+    }.standardOutput.asText.get().trim()
+}.getOrDefault("").takeIf { Regex("[0-9a-f]{40}|[0-9a-f]{64}").matches(it) } ?: ""
+
+val writeBuildCommit = tasks.register("writeBuildCommit") {
+    val commit = gitCommit
+    val out = layout.buildDirectory.file("generated/buildinfo/build-commit")
+    inputs.property("commit", commit)
+    outputs.file(out)
+    doLast {
+        out.get().asFile.apply { parentFile.mkdirs() }.writeText(commit)
+    }
+}
+
 // D11 — the two string layers. BOTH trees contain a `values/strings.xml`, so they cannot be
 // plain `resources.srcDir`s: the second would silently overwrite the first on the classpath.
 // They are copied under distinct prefixes instead, matching I18n.ANDROID_LAYER /
@@ -156,6 +178,7 @@ tasks.register("resolveRuntimeClasspath") {
 tasks.named<Copy>("processResources") {
     from("vendor/app-strings") { into("i18n/android") }
     from("i18n") { into("i18n/desktop") }
+    from(writeBuildCommit) { into("pgpony") }
 }
 
 // --- D13 — OS-level file associations (deferred from D9) ---------------------------------------
