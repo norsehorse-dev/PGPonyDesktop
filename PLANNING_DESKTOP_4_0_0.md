@@ -55,6 +55,15 @@ Work:
    Cv25519; the RSA twin is desktop-only). The P-256 packet code is portable, so it lands upstream in
    PGPonyAndroid first and is vendored (it would also serve Android Keystore / StrongBox later); only the OS
    bindings are desktop twins.
+   Built Nov 10 (stage 1, desktop only so nothing changes in PGPonyAndroid before the v4.8.0 tag): `PlatformKey.kt`
+   (the `PlatformPrivateKey` interface: sign a digest, do ECDH), `P256KeyPackets.kt` (key bodies and the
+   certificate, signing injected, the twin of `RsaCardPackets`) and `PlatformPgp.kt` (the signer and the decryptor
+   factory), with `PlatformKeyCoreTest` running a software P-256 key in the chip's place. The three files use no
+   desktop class and move upstream as they stand after the tag. Still to do there: the engine entry points that
+   take a card session today (encrypt and sign, `CardSigningService`, `CardDecryptService`, the ssh path) need a
+   form that takes any signer or decryptor. That is engine code, so it lands in PGPonyAndroid after v4.8.0 and
+   desktop takes it from 4.8.1 or as a recorded exception.
+   Order of the OS bindings (Nov 10): Windows first, since it runs from a dev build in the VM.
 2. OS bindings:
    - Windows: CNG Platform Crypto Provider through JNA (`NCryptOpenStorageProvider` with
      `MS_PLATFORM_CRYPTO_PROVIDER`, ECDSA_P256 for signing, ECDH_P256 with `NCryptSecretAgreement` for decrypt).
