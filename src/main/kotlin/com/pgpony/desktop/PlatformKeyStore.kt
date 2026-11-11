@@ -26,6 +26,9 @@ interface PlatformKeyProvider {
     /** Recorded with each key, so a record made by another provider is never opened here. */
     val id: String
 
+    /** What the chip is called on this OS ("TPM", "Secure Enclave"). A product name, never translated. */
+    val chipName: String
+
     /** True when this computer's chip answers. */
     fun isAvailable(): Boolean
 
@@ -42,6 +45,7 @@ interface PlatformKeyProvider {
 /** The Windows TPM, through CNG (WindowsTpmKey.kt). */
 object WindowsTpmProvider : PlatformKeyProvider {
     override val id = "windows-tpm"
+    override val chipName = "TPM"
     override fun isAvailable(): Boolean = WindowsTpm.isAvailable()
     override fun generate(name: String, use: PlatformKeyUse): PlatformPrivateKey = WindowsTpm.generate(name, use)
     override fun open(name: String, use: PlatformKeyUse): PlatformPrivateKey = WindowsTpm.open(name, use)
@@ -75,6 +79,9 @@ class PlatformKeyStore(private val file: Path, private val provider: PlatformKey
 
     /** True when this computer can make and use platform keys. */
     fun isAvailable(): Boolean = provider?.isAvailable() == true
+
+    /** The chip's name on this OS, or null where there is no binding. */
+    val chipName: String? get() = provider?.chipName
 
     fun records(): List<PlatformKeyRecord> = synchronized(lock) { load().keys }
 

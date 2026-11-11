@@ -320,6 +320,9 @@
     <string name="d_keydetail_no_user_id">（无用户 ID）</string>
     <string name="d_keydetail_badge_secret">私钥</string>
     <string name="d_keydetail_badge_card">卡</string>
+    <string name="d_platform_badge">此电脑</string>
+    <string name="d_platform_generate_toggle">在此电脑的 %1$s 中生成</string>
+    <string name="d_platform_generate_caption">私钥在 %1$s 内部生成，永远不会离开它。私钥无法备份、导出或转移到其他电脑。清除 %1$s 或更换此电脑都会导致密钥丢失，因此请将需要保留的内容同时加密给另一个密钥。</string>
     <string name="d_keydetail_badge_expired">已过期</string>
 
     <!-- ── Identity ────────────────────────────────────── -->

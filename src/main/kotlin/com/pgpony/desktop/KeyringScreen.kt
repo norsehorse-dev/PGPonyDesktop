@@ -129,7 +129,9 @@ fun KeyringScreen(state: DesktopState) {
     // D2c — client-side search + sort over the Room rows. Manual drag-reorder (the Android
     // MANUAL sort mode) is deferred until the reorderable dependency is proven on desktop.
     // 3.0.5: search covers both sections and the sort applies within each (KeyringSections).
-    val sections = remember(state.keys, query, sortMode) { KeyringSections.split(state.keys, query, sortMode) }
+    val sections = remember(state.keys, query, sortMode, state.platformFingerprints) {
+        KeyringSections.split(state.keys, query, sortMode, state.platformFingerprints)
+    }
     val matchCount = sections.values.sumOf { it.size }
 
     Column(modifier = Modifier.fillMaxSize().padding(Spacing.Section)) {
@@ -246,6 +248,7 @@ fun KeyringScreen(state: DesktopState) {
                 val keyRow: @Composable (PGPKeyEntity) -> Unit = { key ->
                     KeyCard(
                         key = key,
+                        inChip = state.isPlatformKey(key),
                         // 3.0.0 (Android 4.6.0 item 20): how many keys share this address.
                         sameIdentity = sameIdentityCounts[key.userEmail.trim().lowercase()] ?: 1,
                         onSameIdentity = { sameIdentityEmail = key.userEmail },
@@ -359,6 +362,7 @@ fun KeyringScreen(state: DesktopState) {
     if (showGenerate) {
         GenerateKeyDialog(
             busy = state.busy,
+            platformChip = state.platformChip,
             onDismiss = { showGenerate = false },
             onGenerate = { request ->
                 state.generate(request) { entity ->
@@ -466,6 +470,8 @@ fun KeyringScreen(state: DesktopState) {
 @Composable
 private fun KeyCard(
     key: PGPKeyEntity,
+    // 4.0.0 (plan section 1): the secret half is held by this computer's chip.
+    inChip: Boolean,
     sameIdentity: Int,
     onSameIdentity: () -> Unit,
     onOpen: () -> Unit,
@@ -478,7 +484,7 @@ private fun KeyCard(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onOpen)
     ) {
         Row(modifier = Modifier.padding(Spacing.Large)) {
-            KeyAvatar(isKeyPair = key.isKeyPair, isCardBacked = key.isCardBacked)
+            KeyAvatar(isKeyPair = key.isKeyPair || inChip, isCardBacked = key.isCardBacked)
             Spacer(Modifier.width(Spacing.Medium))
             Column(Modifier.weight(1f)) {
                 WrapRow(horizontalSpacing = Spacing.Small, verticalSpacing = Spacing.Tight) {
@@ -493,6 +499,7 @@ private fun KeyCard(
                     // 1.1.0 — field report: card-backed rows were only identifiable by opening
                     // the detail dialog. Same key the dialog renders, already in all six locales.
                     if (key.isCardBacked) BrandBadge(tr("d_keydetail_badge_card"), BadgeTone.Brand)
+                    if (inChip) BrandBadge(tr("d_platform_badge"), BadgeTone.Brand)
                     if (key.isDefault) BrandBadge(tr("key_detail_badge_default"))
                     if (key.isRevoked) BrandBadge(tr("key_card_revoked_badge"), BadgeTone.Error)
                     if (key.isExpired) BrandBadge(tr("d_keydetail_badge_expired"), BadgeTone.Error)

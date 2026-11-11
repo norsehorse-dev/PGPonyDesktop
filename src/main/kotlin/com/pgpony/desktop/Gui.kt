@@ -87,6 +87,19 @@ class DesktopState(private val scope: CoroutineScope) {
     /** 3.0.0 (plan 3.1): Recently Deleted, newest first. */
     var deletedKeys by mutableStateOf<List<PGPKeyEntity>>(emptyList())
         private set
+
+    /** 4.0.0 (plan section 1): fingerprints (uppercase) of the keys held by this computer's chip. */
+    var platformFingerprints by mutableStateOf<Set<String>>(emptySet())
+        private set
+
+    /**
+     * 4.0.0 (plan section 1): the chip's name ("TPM") when this computer can make keys in it,
+     * else null, which hides the choice in Generate. Asked once at launch, off the UI thread.
+     */
+    var platformChip by mutableStateOf<String?>(null)
+        private set
+
+    fun isPlatformKey(entity: PGPKeyEntity): Boolean = entity.fingerprint.uppercase() in platformFingerprints
     var status by mutableStateOf<String?>(null)
     var busy by mutableStateOf(false)
         private set
@@ -190,6 +203,14 @@ class DesktopState(private val scope: CoroutineScope) {
     fun reload() = scope.launch { refresh() }
 
     init {
+        // 4.0.0 (plan section 1): does this computer's chip answer? Opening the provider can
+        // take a moment, so it is asked off the UI thread and the Generate choice appears after.
+        scope.launch {
+            platformChip = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching { repository.platformKeys?.takeIf { it.isAvailable() }?.chipName }.getOrNull()
+            }
+        }
+
         // D15 — an agent left enabled comes back up with the app (isSupported() gates Windows).
         if (sshAgentEnabled) SshAgentService.start(repository)
 
@@ -257,6 +278,7 @@ class DesktopState(private val scope: CoroutineScope) {
     private suspend fun refresh() {
         keys = repository.allKeys()
         deletedKeys = edits.deletedKeys()
+        platformFingerprints = repository.platformFingerprints()
     }
 
     fun importArmoredText(text: String) = scope.launch {
@@ -330,7 +352,12 @@ class DesktopState(private val scope: CoroutineScope) {
         status = tr("d_status_generating", request.algorithm.displayName)
         try {
             val entity = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                if (request.granular) {
+                if (request.platform) {
+                    // 4.0.0 (plan section 1): made in this computer's chip. No passphrase and no
+                    // algorithm choice: the chip does P-256, and the key never leaves it.
+                    val userId = if (request.email.isBlank()) request.name else "${request.name} <${request.email}>"
+                    repository.generatePlatformKey(userId, request.expirationSeconds)
+                } else if (request.granular) {
                     // 3.0.0 (Android 4.5.0 item 7): each composed subkey takes the key's expiry.
                     repository.generateGranularKey(
                         request.name, request.email, request.includeDefaultEncryption,

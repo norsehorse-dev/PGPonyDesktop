@@ -26,8 +26,8 @@ enum class KeySection(val prefName: String, val titleKey: String, val emptyKey: 
  * a hardware key. A card-backed key goes there even when isKeyPair is false for it, which is how a
  * card imported on its own is stored (the private material is on the card, not in the key store).
  */
-fun PGPKeyEntity.keySection(): KeySection =
-    if (isKeyPair || isCardBacked) KeySection.MINE else KeySection.PUBLIC
+fun PGPKeyEntity.keySection(platform: Set<String> = emptySet()): KeySection =
+    if (isKeyPair || isCardBacked || fingerprint.uppercase() in platform) KeySection.MINE else KeySection.PUBLIC
 
 object KeyringSections {
 
@@ -45,14 +45,21 @@ object KeyringSections {
      * section; sorting applies within each one. Every section is in the map, empty or not, so the
      * screen can show a section's own empty line.
      */
-    fun split(keys: List<PGPKeyEntity>, query: String, sortMode: SortMode): Map<KeySection, List<PGPKeyEntity>> {
+    fun split(
+        keys: List<PGPKeyEntity>,
+        query: String,
+        sortMode: SortMode,
+        // 4.0.0 (plan section 1): fingerprints (uppercase) held by this computer's chip. Their
+        // rows are plain public keys in the database and belong under My Keys all the same.
+        platform: Set<String> = emptySet()
+    ): Map<KeySection, List<PGPKeyEntity>> {
         val filtered = keys.filter { matches(it, query) }
         val sorted = when (sortMode) {
             SortMode.RECENT -> filtered            // DAO order: createdAt DESC
             SortMode.NAME -> filtered.sortedBy { it.userName.lowercase().ifBlank { it.userEmail } }
             SortMode.ALGORITHM -> filtered.sortedBy { it.algorithm.displayName }
         }
-        val bySection = sorted.groupBy { it.keySection() }
+        val bySection = sorted.groupBy { it.keySection(platform) }
         return KeySection.entries.associateWith { bySection[it].orEmpty() }
     }
 }

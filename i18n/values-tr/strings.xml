@@ -322,6 +322,9 @@
     <string name="d_keydetail_no_user_id">(Kullanıcı Kimliği yok)</string>
     <string name="d_keydetail_badge_secret">GİZLİ</string>
     <string name="d_keydetail_badge_card">KART</string>
+    <string name="d_platform_badge">BU BİLGİSAYAR</string>
+    <string name="d_platform_generate_toggle">Bu bilgisayarın %1$s yongasında oluştur</string>
+    <string name="d_platform_generate_caption">Gizli anahtar %1$s yongasının içinde oluşturulur ve oradan hiç çıkmaz. Yedeklenemez, dışa aktarılamaz veya başka bir bilgisayara taşınamaz. %1$s yongası temizlenirse veya bu bilgisayar değiştirilirse anahtar kaybolur. Bu nedenle saklamanız gereken her şeyi ikinci bir anahtara da şifreleyin.</string>
     <string name="d_keydetail_badge_expired">SÜRESİ DOLDU</string>
 
     <!-- ── Identity ────────────────────────────────────── -->

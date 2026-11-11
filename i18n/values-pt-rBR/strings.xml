@@ -322,6 +322,9 @@
     <string name="d_keydetail_no_user_id">(sem ID de usuário)</string>
     <string name="d_keydetail_badge_secret">SECRETA</string>
     <string name="d_keydetail_badge_card">CARTÃO</string>
+    <string name="d_platform_badge">ESTE COMPUTADOR</string>
+    <string name="d_platform_generate_toggle">Gerar no chip %1$s deste computador</string>
+    <string name="d_platform_generate_caption">A chave secreta é criada dentro do chip %1$s e nunca sai dele. Não é possível fazer backup dela, exportá-la nem movê-la para outro computador. Se o chip %1$s for limpo ou este computador for substituído, a chave será perdida. Por isso, criptografe também para uma segunda chave tudo o que você precisa manter.</string>
     <string name="d_keydetail_badge_expired">EXPIRADA</string>
 
     <!-- ── Identity ────────────────────────────────────── -->

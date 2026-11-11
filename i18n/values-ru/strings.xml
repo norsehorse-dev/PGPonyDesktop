@@ -326,6 +326,9 @@
     <string name="d_keydetail_no_user_id">(нет идентификатора пользователя)</string>
     <string name="d_keydetail_badge_secret">ЗАКРЫТЫЙ</string>
     <string name="d_keydetail_badge_card">КАРТА</string>
+    <string name="d_platform_badge">ЭТОТ КОМПЬЮТЕР</string>
+    <string name="d_platform_generate_toggle">Создать в модуле %1$s этого компьютера</string>
+    <string name="d_platform_generate_caption">Закрытый ключ создаётся внутри модуля %1$s и никогда его не покидает. Его нельзя сохранить в резервной копии, экспортировать или перенести на другой компьютер. При очистке модуля %1$s или замене этого компьютера ключ будет потерян, поэтому всё, что нужно сохранить, шифруйте также для второго ключа.</string>
     <string name="d_keydetail_badge_expired">ИСТЁК</string>
 
     <!-- ── Identity ────────────────────────────────────── -->

@@ -399,6 +399,9 @@
     <string name="d_keydetail_no_user_id">(no user ID)</string>
     <string name="d_keydetail_badge_secret">SECRET</string>
     <string name="d_keydetail_badge_card">CARD</string>
+    <string name="d_platform_badge">THIS COMPUTER</string>
+    <string name="d_platform_generate_toggle">Generate in this computer\'s %1$s</string>
+    <string name="d_platform_generate_caption">The private key is made inside the %1$s and never leaves it. It cannot be backed up, exported or moved to another computer. Clearing the %1$s or replacing this computer loses the key, so encrypt anything you need to keep to a second key as well.</string>
     <string name="d_keydetail_badge_expired">EXPIRED</string>
 
     <!-- ── Identity ────────────────────────────────────── -->

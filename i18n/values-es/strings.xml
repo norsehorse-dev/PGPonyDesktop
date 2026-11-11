@@ -322,6 +322,9 @@
     <string name="d_keydetail_no_user_id">(sin ID de usuario)</string>
     <string name="d_keydetail_badge_secret">SECRETA</string>
     <string name="d_keydetail_badge_card">TARJETA</string>
+    <string name="d_platform_badge">ESTE ORDENADOR</string>
+    <string name="d_platform_generate_toggle">Generar en el chip %1$s de este ordenador</string>
+    <string name="d_platform_generate_caption">La clave secreta se crea dentro del chip %1$s y nunca sale de él. No se puede incluir en una copia de seguridad, exportar ni mover a otro ordenador. Si se borra el chip %1$s o se sustituye este ordenador, la clave se pierde, así que cifra también para una segunda clave todo lo que necesites conservar.</string>
     <string name="d_keydetail_badge_expired">CADUCADA</string>
 
     <!-- ── Identity ────────────────────────────────────── -->

@@ -322,6 +322,9 @@
     <string name="d_keydetail_no_user_id">(keine Benutzer-ID)</string>
     <string name="d_keydetail_badge_secret">GEHEIM</string>
     <string name="d_keydetail_badge_card">KARTE</string>
+    <string name="d_platform_badge">DIESER COMPUTER</string>
+    <string name="d_platform_generate_toggle">Im Sicherheitschip dieses Computers erzeugen (%1$s)</string>
+    <string name="d_platform_generate_caption">Der geheime Schlüssel wird im Sicherheitschip (%1$s) erzeugt und verlässt ihn nie. Er kann nicht gesichert, exportiert oder auf einen anderen Computer übertragen werden. Wenn der Sicherheitschip (%1$s) gelöscht oder dieser Computer ersetzt wird, geht der Schlüssel verloren. Alles, was erhalten bleiben muss, sollte daher zusätzlich für einen zweiten Schlüssel verschlüsselt werden.</string>
     <string name="d_keydetail_badge_expired">ABGELAUFEN</string>
 
     <!-- ── Identity ────────────────────────────────────── -->

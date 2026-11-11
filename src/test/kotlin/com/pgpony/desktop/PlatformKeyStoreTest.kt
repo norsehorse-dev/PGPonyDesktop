@@ -22,6 +22,7 @@ import kotlin.test.assertTrue
 
 /** A chip made of software keys, by name. [failOn] makes generate fail for one use. */
 internal class FakeChip(override val id: String = "fake", var failOn: PlatformKeyUse? = null) : PlatformKeyProvider {
+    override val chipName = "TPM"
     val keys = HashMap<String, Pair<PlatformKeyUse, SoftwareP256Key>>()
 
     override fun isAvailable(): Boolean = true

@@ -320,6 +320,9 @@
     <string name="d_keydetail_no_user_id">（ユーザー ID なし）</string>
     <string name="d_keydetail_badge_secret">秘密鍵</string>
     <string name="d_keydetail_badge_card">カード</string>
+    <string name="d_platform_badge">このコンピューター</string>
+    <string name="d_platform_generate_toggle">このコンピューターの %1$s で作成</string>
+    <string name="d_platform_generate_caption">秘密鍵は %1$s の内部で作成され、外に出ることはありません。バックアップ、エクスポート、別のコンピューターへの移動はできません。%1$s を消去したり、このコンピューターを交換したりすると鍵は失われます。残しておく必要があるデータは、別の鍵にもあわせて暗号化してください。</string>
     <string name="d_keydetail_badge_expired">期限切れ</string>
 
     <!-- ── Identity ────────────────────────────────────── -->

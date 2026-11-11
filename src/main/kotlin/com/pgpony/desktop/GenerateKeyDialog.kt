@@ -74,7 +74,9 @@ data class KeygenRequest(
     val sshAuth: Boolean = false,
     val granular: Boolean = false,
     val includeDefaultEncryption: Boolean = true,
-    val granularSubkeys: List<AddSubkeyChoice> = emptyList()
+    val granularSubkeys: List<AddSubkeyChoice> = emptyList(),
+    /** 4.0.0 (plan section 1): make the key in this computer's chip. Algorithm and passphrase do not apply. */
+    val platform: Boolean = false
 )
 
 /** Android 4.5.0 item 8: offer to publish a freshly generated key. On by default. */
@@ -110,8 +112,11 @@ private fun expiryLabel(e: KeygenExpiry): String = when (e) {
 fun GenerateKeyDialog(
     busy: Boolean,
     onDismiss: () -> Unit,
+    // 4.0.0 (plan section 1): the chip's name when this computer can make keys in it, else null.
+    platformChip: String? = null,
     onGenerate: (KeygenRequest) -> Unit
 ) {
+    var platform by remember { mutableStateOf(false) }
     var name by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var algorithm by remember { mutableStateOf(KeyAlgorithm.ED25519_CV25519) }
@@ -127,8 +132,9 @@ fun GenerateKeyDialog(
     val emailOk = email.isBlank() || email.contains("@")
     val passMatch = passphrase == confirm
     // 3.1.0 (plan 3e.5): a portable copy stores only keys with a passphrase.
-    val canGenerate = !busy && name.isNotBlank() && emailOk && passMatch &&
-        (!PortableMode.active || passphrase.isNotEmpty())
+    // A key in the chip has no passphrase to match or require.
+    val canGenerate = !busy && name.isNotBlank() && emailOk &&
+        (platform || (passMatch && (!PortableMode.active || passphrase.isNotEmpty())))
 
     AlertDialog(
         onDismissRequest = { if (!busy) onDismiss() },
@@ -158,8 +164,17 @@ fun GenerateKeyDialog(
                     Text(tr("keyring_error_email_invalid"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                 }
 
+                if (platformChip != null) {
+                    Spacer(Modifier.height(10.dp))
+                    CheckRow(
+                        checked = platform, enabled = !busy, onChange = { platform = it },
+                        title = tr("d_platform_generate_toggle", platformChip),
+                        subtitle = if (platform) tr("d_platform_generate_caption", platformChip) else null
+                    )
+                }
+
                 Spacer(Modifier.height(14.dp))
-                if (!granular) {
+                if (!granular && !platform) {
                     AlgorithmPicker(algorithm, enabled = !busy) { algorithm = it }
                     Spacer(Modifier.height(10.dp))
                     CheckRow(
@@ -170,11 +185,11 @@ fun GenerateKeyDialog(
                 }
 
                 // Android item 7 (#55): the granular composer.
-                CheckRow(
+                if (!platform) CheckRow(
                     checked = granular, enabled = !busy, onChange = { granular = it },
                     title = tr("keyring_generate_granular_toggle"), subtitle = null
                 )
-                if (granular) {
+                if (granular && !platform) {
                     CheckRow(
                         checked = includeDefault, enabled = !busy, onChange = { includeDefault = it },
                         title = tr("keyring_generate_granular_include_default"), subtitle = null
@@ -215,18 +230,18 @@ fun GenerateKeyDialog(
                 }
 
                 Spacer(Modifier.height(14.dp))
-                PassphraseField(
+                if (!platform) PassphraseField(
                     value = passphrase, onValueChange = { passphrase = it },
                     label = tr("keyring_generate_passphrase_label"),
                     enabled = !busy
                 )
                 Spacer(Modifier.height(8.dp))
-                PassphraseField(
+                if (!platform) PassphraseField(
                     value = confirm, onValueChange = { confirm = it },
                     label = tr("keyring_generate_passphrase_confirm_label"),
                     enabled = !busy, isError = confirm.isNotBlank() && !passMatch
                 )
-                if (passphrase.isBlank()) {
+                if (!platform && passphrase.isBlank()) {
                     Spacer(Modifier.height(6.dp))
                     Text(
                         if (PortableMode.active) tr("d_gen_portable_passphrase_required") else tr("d_gen_no_passphrase_warning"),
@@ -243,13 +258,18 @@ fun GenerateKeyDialog(
                         KeygenRequest(
                             name = name.trim(),
                             email = email.trim(),
-                            algorithm = if (granular) KeyAlgorithm.V6_ED25519 else algorithm,
-                            passphrase = passphrase.ifBlank { null },
+                            algorithm = when {
+                                platform -> KeyAlgorithm.ECDSA_NIST_P256
+                                granular -> KeyAlgorithm.V6_ED25519
+                                else -> algorithm
+                            },
+                            passphrase = if (platform) null else passphrase.ifBlank { null },
                             expirationSeconds = expiry.seconds,
-                            sshAuth = sshAuth && !granular,
-                            granular = granular,
+                            sshAuth = sshAuth && !granular && !platform,
+                            granular = granular && !platform,
                             includeDefaultEncryption = includeDefault,
-                            granularSubkeys = granularSubkeys.toList()
+                            granularSubkeys = granularSubkeys.toList(),
+                            platform = platform
                         )
                     )
                 },
