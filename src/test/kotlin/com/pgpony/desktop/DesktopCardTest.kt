@@ -87,6 +87,65 @@ class DesktopCardTest {
         db.close()
     }
 
+    // 4.0.0 (Android 4.8.0 item 4c): a card read never adds a second row for a fingerprint
+    // that Recently Deleted already holds.
+    @Test
+    fun cardReadBringsABinnedCardRowBack() = runBlocking {
+        val (db, repo, _) = temp()
+        val edits = DesktopKeyEdits(repo)
+        val gen = generate("binned-card@pgpony.app")
+        val (primaryFp, subFp) = ringFingerprints(gen.armoredPublicKey)
+        val first = repo.importCardKey(cardInfoFor(sigFp = primaryFp, decFp = subFp))
+        edits.softDelete(first.fingerprint)
+        assertEquals(0, repo.allKeys().size)
+        assertEquals(1, edits.deletedKeys().size)
+
+        val again = repo.importCardKey(cardInfoFor(sigFp = primaryFp, decFp = subFp))
+
+        assertEquals(first.id, again.id, "the binned row, not a new one")
+        assertEquals(1, repo.allKeys().size)
+        assertEquals(0, edits.deletedKeys().size)
+        assertTrue(again.isCardBacked)
+        db.close()
+    }
+
+    @Test
+    fun cardReadLinksOntoABinnedCertificate() = runBlocking {
+        val (db, repo, _) = temp()
+        val edits = DesktopKeyEdits(repo)
+        val gen = generate("binned-cert@pgpony.app")
+        val (primaryFp, subFp) = ringFingerprints(gen.armoredPublicKey)
+        repo.importArmoredText(gen.armoredPublicKey)
+        val cert = repo.byFingerprint(primaryFp)!!
+        edits.softDelete(cert.fingerprint)
+
+        val linked = repo.importCardKey(cardInfoFor(sigFp = primaryFp, decFp = subFp))
+
+        assertEquals(cert.id, linked.id)
+        assertEquals(1, repo.allKeys().size)
+        assertEquals(0, edits.deletedKeys().size)
+        assertTrue(linked.isCardBacked)
+        assertNotNull(repo.loadPublicKeyRing(primaryFp), "the certificate is still there")
+        db.close()
+    }
+
+    @Test
+    fun generatedCardKeyOverABinnedRowKeepsOneRow() = runBlocking {
+        val (db, repo, _) = temp()
+        val edits = DesktopKeyEdits(repo)
+        val gen = generate("binned-gen@pgpony.app")
+        val (primaryFp, subFp) = ringFingerprints(gen.armoredPublicKey)
+        val first = repo.importGeneratedCardKey(gen.publicKeyData, cardInfoFor(primaryFp, subFp))
+        edits.softDelete(first.fingerprint)
+
+        val again = repo.importGeneratedCardKey(gen.publicKeyData, cardInfoFor(primaryFp, subFp))
+
+        assertEquals(first.id, again.id)
+        assertEquals(1, repo.allKeys().size)
+        assertEquals(0, edits.deletedKeys().size)
+        db.close()
+    }
+
     @Test
     fun generatedCardKeyStoresPublicCertAndIsUsableAsRecipient() = runBlocking {
         val (db, repo, _) = temp()

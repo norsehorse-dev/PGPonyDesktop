@@ -347,10 +347,21 @@ class DesktopKeyRepository(
      */
     private suspend fun rowForImport(fingerprint: String, outcome: UpgradeOutcome): PGPKeyEntity? {
         byFingerprint(fingerprint)?.let { return it }
-        val binned = binnedByFingerprint(fingerprint) ?: return null
-        dao.restoreFromBin(binned.id)
+        if (!reviveBinned(fingerprint)) return null
         outcome.restoredFromBin = true
         return byFingerprint(fingerprint)
+    }
+
+    /**
+     * Brings the row for [fingerprint] back from Recently Deleted when the keyring has no live
+     * one. True when a row was restored. Every path that may insert a row calls this first, so
+     * a fingerprint never gets a second row (Android 4.8.0 item 4c).
+     */
+    private suspend fun reviveBinned(fingerprint: String): Boolean {
+        if (byFingerprint(fingerprint) != null) return false
+        val binned = binnedByFingerprint(fingerprint) ?: return false
+        dao.restoreFromBin(binned.id)
+        return true
     }
 
     // ── Secret keys waiting for their passphrase (KEYSTORE-4) ───────────
@@ -1086,6 +1097,9 @@ class DesktopKeyRepository(
         val decFp = cardInfo.fingerprintFor(com.pgpony.android.crypto.card.CardSlot.DECRYPTION)
         val authFp = cardInfo.fingerprintFor(com.pgpony.android.crypto.card.CardSlot.AUTHENTICATION)
 
+        // 4.0.0 (Android 4.8.0 item 4c): a card whose key sits in Recently Deleted links onto
+        // that row, brought back, where it used to get a second row with the same fingerprint.
+        reviveBinned(primaryFp)
         val existing = byFingerprint(primaryFp)
             ?: findEntityBySubkeyFingerprint(listOfNotNull(sigFp, decFp, authFp))
         if (existing != null) {
