@@ -105,6 +105,22 @@ Work:
    - macOS: Secure Enclave P-256 through Security.framework (`kSecAttrTokenIDSecureEnclave`, sign and
      `SecKeyCopyKeyExchangeResult`). Needs the signed and notarized build with a keychain-access-groups
      entitlement, so it only works from the release dmg. A small Swift helper or JNA on Security.framework.
+     Written Nov 10: `MacEnclaveKey.kt`, JNA on Security.framework, no helper. Checked first whether the
+     entitlement could be avoided: a key that is not stored in the keychain needs none, and can be kept as a
+     wrapped blob in a file, but restoring that blob from Security.framework uses an attribute Apple does not
+     document. Decided Nov 10: the keychain, as planned. Keys are permanent items in the data protection
+     keychain, found by application tag, `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly` (the ssh-agent keeps
+     working while the screen is locked), no Touch ID prompt yet. `isAvailable()` is false unless the running
+     app carries `keychain-access-groups`, so a dev build shows no Secure Enclave choice.
+     `MacEnclaveKeyTest` with `-DrunTpm=true` runs the real Enclave from a dev build with keys that are not
+     stored (those need no entitlement): certificate, signature, ECDH and 300 signatures through the DER
+     conversion. Not covered by any test: the three keychain calls (make permanent, find, delete), which only
+     run in the signed app.
+     Still to do before it can be used: the release build has to carry `com.apple.application-identifier` and
+     `keychain-access-groups` for `app.pgpony.desktop`, authorised by a Developer ID provisioning profile
+     embedded in the app. Setting an entitlements file in the Compose build replaces the plugin's default one,
+     so the defaults the JVM needs have to be carried over, and JNA's native library has to load under the
+     hardened runtime. Then one signed build, and Generate, sign, decrypt and delete checked in it by hand.
 3. UI: "Generate on this computer" beside "Generate on card" in key creation, with an optional PIN (TPM
    authValue / Enclave user presence or Touch ID). The certificate list gets the same kind of badge planned for
    card-linked keys. Setup says plainly that the key cannot be backed up and suggests also encrypting to a second

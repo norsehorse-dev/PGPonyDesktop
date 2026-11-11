@@ -57,6 +57,7 @@ object PlatformKeyProviders {
     fun current(): PlatformKeyProvider? = when {
         WindowsTpm.isSupported() -> WindowsTpmProvider
         LinuxTpmProvider.isSupported() -> LinuxTpmProvider
+        MacEnclave.isSupported() -> MacEnclaveProvider
         else -> null
     }
 }
