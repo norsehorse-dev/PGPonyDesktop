@@ -121,7 +121,9 @@ class SopLibrePgpV5Test {
         for (mode in listOf("binary", "text", "clearsigned")) {
             val signed = ok(sop("inline-sign", "--as=$mode", keyFile, input = plain)).out
             val ver = dir.resolve("$mode.ver").toString()
-            assertContentEquals(plain, ok(sop("inline-verify", "--verifications-out=$ver", certFile, input = signed)).out, mode)
+            // 4.0.0 (4e): a text signature stores its data in CR LF form.
+            val expected = if (mode == "text") SopInline.canonicalText(plain) else plain
+            assertContentEquals(expected, ok(sop("inline-verify", "--verifications-out=$ver", certFile, input = signed)).out, mode)
             assertOneLine(Files.readString(Path.of(ver)), if (mode == "binary") "binary" else "text")
         }
     }
@@ -149,7 +151,8 @@ class SopLibrePgpV5Test {
         for (mode in listOf("binary", "text", "clearsigned")) {
             val signed = ok(sop("inline-sign", "--as=$mode", keyFile, otherKey, input = plain)).out
             val ver = dir.resolve("multi-$mode.ver").toString()
-            assertContentEquals(plain, ok(sop("inline-verify", "--verifications-out=$ver", certFile, otherCert, input = signed)).out, mode)
+            val expected = if (mode == "text") SopInline.canonicalText(plain) else plain
+            assertContentEquals(expected, ok(sop("inline-verify", "--verifications-out=$ver", certFile, otherCert, input = signed)).out, mode)
             val lines = Files.readAllLines(Path.of(ver)).filter { it.isNotBlank() }
             assertEquals(2, lines.size, "$mode: $lines")
             assertTrue(lines.any { it.contains(" $primaryFp $primaryFp ") }, "$mode: $lines")

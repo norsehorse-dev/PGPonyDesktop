@@ -195,17 +195,20 @@ class SopTest {
             party("V6", "rfc9580"),
             party("Pqc", "draft-ietf-openpgp-pqc")
         )
-        // CRLF and LF lines, a line starting with a dash, trailing spaces: the text comes back
-        // as it went in, except that a cleartext signature does not cover trailing spaces, so
-        // those are not handed back.
+        // CRLF and LF lines, a line starting with a dash, trailing spaces: binary comes back as
+        // it went in. A text signature stores its data in CR LF form (4.0.0, Android 4.8.0 item
+        // 4e), so every line ending comes back as CR LF. A cleartext signature does not cover
+        // trailing spaces, so those are not handed back.
         val text = "First line  \r\n- dashed\nlast line\n".toByteArray()
+        val crlfText = "First line  \r\n- dashed\r\nlast line\r\n".toByteArray()
         val clearText = "First line\r\n- dashed\nlast line\n".toByteArray()
         for (mode in listOf("binary", "text", "clearsigned")) {
             val signed = ok(sop("inline-sign", "--as=$mode", *signers.map { it.key }.toTypedArray(), input = text)).out
             for (s in signers) {
                 val ver = dir.resolve("inline-$mode-${s.cert.hashCode()}").toString()
                 val out = ok(sop("inline-verify", "--verifications-out=$ver", s.cert, input = signed)).out
-                assertContentEquals(if (mode == "clearsigned") clearText else text, out, "$mode, verified with ${s.cert}")
+                val expected = when (mode) { "clearsigned" -> clearText; "text" -> crlfText; else -> text }
+                assertContentEquals(expected, out, "$mode, verified with ${s.cert}")
                 assertEquals(1, lines(ver).size, "$mode: one verification per matching cert")
             }
         }
@@ -251,10 +254,38 @@ class SopTest {
         val ct = ok(sop("encrypt", "--as=text", "--sign-with=${a.key}", "--sign-with=${b.key}", r.cert, input = message)).out
         val ver = dir.resolve("two.verifications").toString()
         val pt = ok(sop("decrypt", "--verify-with=${a.cert}", "--verify-with=${b.cert}", "--verifications-out=$ver", r.key, input = ct)).out
-        assertContentEquals(message, pt)
+        assertContentEquals(SopInline.canonicalText(message), pt)
         val v = lines(ver)
         assertEquals(2, v.size)
         assertTrue(v.all { it.contains("mode:text") }, v.toString())
+    }
+
+    // 4.0.0 (Android 4.8.0 item 4e): gpg hashes text literal data as stored, so an inline text
+    // signature carries its data in CR LF form on every path: one classical key (the engine),
+    // one ML-DSA key and several keys (SopInline), and encrypt with one signer.
+    @Test
+    fun inlineTextSignaturesStoreCrLf() {
+        assertContentEquals("a\r\nb\r\nc\r\n\r\nd".toByteArray(), SopInline.canonicalText("a\nb\r\nc\r\rd".toByteArray()))
+        assertContentEquals(ByteArray(0), SopInline.canonicalText(ByteArray(0)))
+        val crlf = "Hello, interop.\r\nSecond line.\r\n".toByteArray()
+        val v4 = party("TextV4", "draft-koch-eddsa-for-openpgp-00")
+        val v6 = party("TextV6", "rfc9580")
+        val pqc = party("TextPqc", "draft-ietf-openpgp-pqc")
+        for (signers in listOf(listOf(v4), listOf(v6), listOf(pqc), listOf(v4, pqc))) {
+            val signed = ok(sop("inline-sign", "--as=text", *signers.map { it.key }.toTypedArray(), input = message)).out
+            for (s in signers) {
+                val ver = dir.resolve("crlf-${signers.size}-${s.cert.hashCode()}").toString()
+                assertContentEquals(crlf, ok(sop("inline-verify", "--verifications-out=$ver", s.cert, input = signed)).out)
+                assertTrue(lines(ver).single().contains("mode:text"))
+            }
+            // Text already in CR LF form is stored unchanged.
+            val again = ok(sop("inline-sign", "--as=text", *signers.map { it.key }.toTypedArray(), input = crlf)).out
+            assertContentEquals(crlf, ok(sop("inline-verify", signers.first().cert, input = again)).out)
+        }
+        val ct = ok(sop("encrypt", "--as=text", "--sign-with=${v4.key}", v6.cert, input = message)).out
+        val ver = dir.resolve("crlf-encrypt.ver").toString()
+        assertContentEquals(crlf, ok(sop("decrypt", "--verify-with=${v4.cert}", "--verifications-out=$ver", v6.key, input = ct)).out)
+        assertTrue(lines(ver).single().contains("mode:text"))
     }
 
     @Test

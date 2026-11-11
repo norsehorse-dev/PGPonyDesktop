@@ -151,8 +151,34 @@ internal object SopCleartext {
  * signature packets: one-pass signature packets in signer order (all but the last flagged as
  * followed by another), the literal data, then the signatures in reverse order, as RFC 9580
  * 5.4 pairs them. A composite (ML-DSA) signature takes a v6 one-pass packet like any v6 one.
+ *
+ * 4.0.0 (Android 4.8.0 item 4e): a text signature's literal data is stored in canonical CR LF
+ * form. GnuPG hashes text literal data as stored, so the LF form verified here (BouncyCastle
+ * converts while reading) and was reported as BAD by gpg 2.4 and 2.5.
  */
 internal object SopInline {
+
+    /**
+     * Every line ending as CR LF: a lone CR or a lone LF becomes CR LF, the mapping the signature
+     * hash applies. The same as Android 4.8.0's TextCanonical.crlf, which replaces this once the
+     * vendor sync brings it.
+     */
+    fun canonicalText(data: ByteArray): ByteArray {
+        val out = java.io.ByteArrayOutputStream(data.size + data.size / 32 + 16)
+        var i = 0
+        while (i < data.size) {
+            when (val b = data[i].toInt() and 0xFF) {
+                0x0D -> {
+                    out.write(0x0D); out.write(0x0A)
+                    if (i + 1 < data.size && data[i + 1].toInt() == 0x0A) i++
+                }
+                0x0A -> { out.write(0x0D); out.write(0x0A) }
+                else -> out.write(b)
+            }
+            i++
+        }
+        return out.toByteArray()
+    }
 
     fun build(packets: List<ByteArray>, data: ByteArray, text: Boolean): ByteArray {
         val out = java.io.ByteArrayOutputStream()
@@ -162,10 +188,14 @@ internal object SopInline {
         return out.toByteArray()
     }
 
-    /** A literal data packet: binary ('b') or UTF-8 text ('u'), no file name, no date. */
+    /**
+     * A literal data packet: binary ('b') or UTF-8 text ('u', the data in CR LF form), no file
+     * name, no date.
+     */
     fun literal(data: ByteArray, text: Boolean): ByteArray =
         com.pgpony.android.crypto.pqc.CompositeSigPacket.packet(
-            11, byteArrayOf(if (text) 'u'.code.toByte() else 'b'.code.toByte(), 0, 0, 0, 0, 0) + data
+            11, byteArrayOf(if (text) 'u'.code.toByte() else 'b'.code.toByte(), 0, 0, 0, 0, 0) +
+                (if (text) canonicalText(data) else data)
         )
 
     /** The one-pass signature packet announcing signature [packet]. */

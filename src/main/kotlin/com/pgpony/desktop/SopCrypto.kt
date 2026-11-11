@@ -326,8 +326,7 @@ internal object SopCrypto {
     private fun concat(parts: List<ByteArray>): ByteArray = parts.fold(ByteArray(0)) { acc, b -> acc + b }
 
     /** Line endings as CRLF, for a text signature made or checked outside BouncyCastle. */
-    private fun canonicalText(data: ByteArray): ByteArray =
-        String(data, Charsets.UTF_8).replace("\r\n", "\n").replace("\r", "\n").replace("\n", "\r\n").toByteArray(Charsets.UTF_8)
+    private fun canonicalText(data: ByteArray): ByteArray = SopInline.canonicalText(data)
 
     private fun requireText(data: ByteArray) {
         if (SopIo.decodeUtf8(data) == null) throw SopException(SopExit.EXPECTED_TEXT, "the input is not UTF-8 text")
@@ -591,8 +590,10 @@ internal object SopCrypto {
                         SopCleartext.write(data, keys.map { signOne(r, it, signed, true, passwords, SopV5Block.Cleartext) })
                     } else {
                         val text = mode == "text"
+                        // 4.0.0 (4e): signed and stored in the same CR LF form.
+                        val body = if (text) canonicalText(data) else data
                         SopArmor.output(
-                            SopInline.build(keys.map { signOne(r, it, data, text, passwords, SopV5Block.Inline(text)) }, data, text),
+                            SopInline.build(keys.map { signOne(r, it, body, text, passwords, SopV5Block.Inline(text)) }, body, text),
                             SopArmor.MESSAGE, noArmor
                         )
                     }
@@ -618,7 +619,10 @@ internal object SopCrypto {
                         if (mode == "clearsigned") {
                             SigningService.shared.signClear(String(data, Charsets.UTF_8), ring, p).toByteArray(Charsets.UTF_8)
                         } else {
-                            crypto.sign(data, ring, p ?: "", detached = false, armor = !noArmor, textMode = mode == "text")
+                            // 4.0.0 (4e): the engine stores the text as it is handed over until the
+                            // Android 4.8.0 sync, so it is handed over in CR LF form.
+                            val body = if (mode == "text") canonicalText(data) else data
+                            crypto.sign(body, ring, p ?: "", detached = false, armor = !noArmor, textMode = mode == "text")
                         }
                     }
                 }
@@ -728,7 +732,9 @@ internal object SopCrypto {
                 // 3.0.0 (5d-4): several signing keys, or a text signature, are signed here and the
                 // finished signed message is encrypted as it stands.
                 if (signers.size > 1 || (text && signers.isNotEmpty())) {
-                    val packets = signers.map { signOne(r, it, data, text, keyPasswords, SopV5Block.Inline(text)) }
+                    // 4.0.0 (4e): a text signature's data is signed and stored in CR LF form.
+                    val body = if (text) canonicalText(data) else data
+                    val packets = signers.map { signOne(r, it, body, text, keyPasswords, SopV5Block.Inline(text)) }
                     val plan = try {
                         EncryptOps(r.repo).plan(recipients.map { it.fingerprint }, null, null, compositeInV1Decision = true)
                     } catch (e: RecipientLoadException) {
@@ -737,7 +743,7 @@ internal object SopCrypto {
                         throw SopException(SopExit.CERT_CANNOT_ENCRYPT, e.message ?: "expired certificate")
                     }
                     return@runBlocking EncryptOps(r.repo).encryptBytes(
-                        plan, data, null, armor = !noArmor, presignedInline = SopInline.build(packets, data, text)
+                        plan, body, null, armor = !noArmor, presignedInline = SopInline.build(packets, body, text)
                     )
                 }
                 val signer = signers.singleOrNull()
