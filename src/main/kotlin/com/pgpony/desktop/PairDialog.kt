@@ -42,7 +42,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pgpony.android.pair.PairAnswer
@@ -610,15 +609,13 @@ private fun SendPane(controller: PairController, peer: PairInfo?, onPrepared: (P
     if (needsPass) {
         Spacer(Modifier.height(8.dp))
         Text(tr("d_pair_transfer_pass_note"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        OutlinedTextField(
-            value = pass, onValueChange = { pass = it }, label = { Text(tr("d_pair_transfer_pass")) },
-            singleLine = true, visualTransformation = PasswordVisualTransformation(), enabled = !working,
-            modifier = Modifier.fillMaxWidth()
+        PassphraseField(
+            value = pass, onValueChange = { pass = it }, label = tr("d_pair_transfer_pass"),
+            enabled = !working
         )
-        OutlinedTextField(
-            value = pass2, onValueChange = { pass2 = it }, label = { Text(tr("d_pair_transfer_pass_repeat")) },
-            singleLine = true, visualTransformation = PasswordVisualTransformation(), enabled = !working,
-            isError = pass2.isNotEmpty() && pass != pass2, modifier = Modifier.fillMaxWidth()
+        PassphraseField(
+            value = pass2, onValueChange = { pass2 = it }, label = tr("d_pair_transfer_pass_repeat"),
+            enabled = !working, isError = pass2.isNotEmpty() && pass != pass2
         )
     }
     error?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }

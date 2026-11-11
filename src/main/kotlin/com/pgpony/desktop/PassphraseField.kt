@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -69,6 +71,7 @@ fun PassphraseField(
     isError: Boolean = false,
     supportingText: (@Composable () -> Unit)? = null,
     showToggle: Boolean = true,
+    shape: Shape = OutlinedTextFieldDefaults.shape,
     onEnter: (() -> Unit)? = null
 ) {
     var shown by remember { mutableStateOf(false) }
@@ -80,6 +83,7 @@ fun PassphraseField(
         enabled = enabled,
         isError = isError,
         supportingText = supportingText,
+        shape = shape,
         visualTransformation = if (shown && showToggle) VisualTransformation.None else PasswordVisualTransformation(),
         trailingIcon = if (!showToggle) null else {
             {

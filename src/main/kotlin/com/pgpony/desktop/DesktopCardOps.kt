@@ -24,7 +24,6 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -35,7 +34,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.pgpony.android.crypto.card.CardPinCache
 import com.pgpony.android.crypto.card.OpenPgpCardException
@@ -117,6 +115,7 @@ class CardOpRequest(
 @Composable
 fun CardOpDialog(request: CardOpRequest, onDone: (ok: Boolean, message: String?) -> Unit) {
     val scope = rememberCoroutineScope()
+    val runEnter = rememberEnterAction()
     var readers by remember { mutableStateOf(DesktopCardReader.listReaders()) }
     var reader by remember {
         mutableStateOf(readers.firstOrNull { it.cardPresent }?.name ?: readers.firstOrNull()?.name)
@@ -209,13 +208,13 @@ fun CardOpDialog(request: CardOpRequest, onDone: (ok: Boolean, message: String?)
                     TextButton(onClick = { readers = DesktopCardReader.listReaders()
                         reader = readers.firstOrNull { it.cardPresent }?.name }) { Text(tr("d_cards_rescan")) }
                 }
-                OutlinedTextField(
+                PassphraseField(
                     value = pin, onValueChange = { pin = it },
-                    label = { Text(tr("d_cards_pin_pw1")) }, singleLine = true,
-                    visualTransformation = PasswordVisualTransformation(),
+                    label = tr("d_cards_pin_pw1"),
                     enabled = !working,
                     isError = error != null,
-                    modifier = Modifier.fillMaxWidth()
+                    showToggle = false,
+                    onEnter = runEnter::run
                 )
                 error?.let {
                     Spacer(Modifier.height(4.dp))
@@ -233,7 +232,7 @@ fun CardOpDialog(request: CardOpRequest, onDone: (ok: Boolean, message: String?)
         confirmButton = {
             TextButton(
                 enabled = !working && pin.isNotBlank() && readers.isNotEmpty(),
-                onClick = { execute(pin.toByteArray(Charsets.UTF_8)) }
+                onClick = runEnter.bind(!working && pin.isNotBlank() && readers.isNotEmpty()) { execute(pin.toByteArray(Charsets.UTF_8)) }
             ) { Text(if (working) tr("d_common_working") else tr("d_common_run")) }
         },
         dismissButton = {

@@ -51,7 +51,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.pgpony.android.crypto.AddSubkeyChoice
 import com.pgpony.android.crypto.KeyAlgorithm
@@ -216,19 +215,16 @@ fun GenerateKeyDialog(
                 }
 
                 Spacer(Modifier.height(14.dp))
-                OutlinedTextField(
+                PassphraseField(
                     value = passphrase, onValueChange = { passphrase = it },
-                    label = { Text(tr("keyring_generate_passphrase_label")) }, singleLine = true,
-                    visualTransformation = PasswordVisualTransformation(),
-                    enabled = !busy, modifier = Modifier.fillMaxWidth()
+                    label = tr("keyring_generate_passphrase_label"),
+                    enabled = !busy
                 )
                 Spacer(Modifier.height(8.dp))
-                OutlinedTextField(
+                PassphraseField(
                     value = confirm, onValueChange = { confirm = it },
-                    label = { Text(tr("keyring_generate_passphrase_confirm_label")) }, singleLine = true,
-                    visualTransformation = PasswordVisualTransformation(),
-                    enabled = !busy, isError = confirm.isNotBlank() && !passMatch,
-                    modifier = Modifier.fillMaxWidth()
+                    label = tr("keyring_generate_passphrase_confirm_label"),
+                    enabled = !busy, isError = confirm.isNotBlank() && !passMatch
                 )
                 if (passphrase.isBlank()) {
                     Spacer(Modifier.height(6.dp))

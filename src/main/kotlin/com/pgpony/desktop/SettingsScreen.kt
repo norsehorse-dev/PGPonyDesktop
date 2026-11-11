@@ -60,7 +60,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.pgpony.android.PGPonyApp
 import com.pgpony.android.crypto.pass.PassStorePrefs
@@ -657,10 +656,9 @@ private fun NetworkSection(state: DesktopState) {
                 shape = RoundedCornerShape(Radius.Small),
                 modifier = Modifier.width(220.dp)
             )
-            OutlinedTextField(
+            PassphraseField(
                 value = socksPass, onValueChange = { socksPass = it },
-                label = { Text(tr("settings_proxy_socks_pass")) }, singleLine = true,
-                visualTransformation = PasswordVisualTransformation(),
+                label = tr("settings_proxy_socks_pass"),
                 shape = RoundedCornerShape(Radius.Small),
                 modifier = Modifier.width(220.dp)
             )

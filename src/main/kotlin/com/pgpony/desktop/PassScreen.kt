@@ -84,7 +84,6 @@ import androidx.compose.ui.awt.AwtWindow
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.pgpony.android.crypto.pass.PassDecryptCoordinator
 import com.pgpony.android.crypto.pass.PassEntryContent
@@ -533,18 +532,18 @@ private fun EntryPane(
                     else MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(Modifier.height(8.dp))
-                OutlinedTextField(
+                val unlockEnter = rememberEnterAction()
+                PassphraseField(
                     value = passphrase,
                     onValueChange = { passphrase = it },
-                    label = { Text(tr("pass_entry_passphrase_label")) },
-                    singleLine = true,
-                    visualTransformation = PasswordVisualTransformation(),
-                    modifier = Modifier.width(320.dp)
+                    label = tr("pass_entry_passphrase_label"),
+                    modifier = Modifier.width(320.dp),
+                    onEnter = unlockEnter::run
                 )
                 Spacer(Modifier.height(8.dp))
                 BrandButton(
                     enabled = passphrase.isNotEmpty(),
-                    onClick = {
+                    onClick = unlockEnter.bind(passphrase.isNotEmpty()) {
                         scope.launch {
                             val data = bytes ?: return@launch
                             val route = withContext(Dispatchers.Default) {

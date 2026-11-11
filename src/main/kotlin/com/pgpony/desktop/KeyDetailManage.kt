@@ -49,7 +49,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.pgpony.android.crypto.AddSubkeyChoice
 import com.pgpony.android.crypto.ClassicalSubkeyGen
@@ -600,17 +599,17 @@ private fun DefaultSignerPicker(label: String, current: String?, pool: List<PGPK
 }
 
 @Composable
-private fun PassField(value: String, label: String, enabled: Boolean, onChange: (String) -> Unit, isError: Boolean = false) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = onChange,
-        label = { Text(label) },
-        singleLine = true,
-        isError = isError,
-        enabled = enabled,
-        visualTransformation = PasswordVisualTransformation(),
-        modifier = Modifier.fillMaxWidth()
-    )
+private fun PassField(
+    value: String,
+    label: String,
+    enabled: Boolean,
+    onChange: (String) -> Unit,
+    isError: Boolean = false,
+    // 4.0.0 (#105): only the dialogs where the passphrase is the whole form pass an action.
+    // Longer forms (change passphrase, add User ID, add subkey, revoke, notations) leave Enter alone.
+    onEnter: (() -> Unit)? = null
+) {
+    PassphraseField(value = value, onValueChange = onChange, label = label, enabled = enabled, isError = isError, onEnter = onEnter)
 }
 
 @Composable
@@ -748,6 +747,7 @@ private fun UserIdActionDialog(
     var pass by remember { mutableStateOf("") }
     var working by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    val applyEnter = rememberEnterAction()
     BrandDialog(
         onDismissRequest = { if (!working) onDismiss() },
         title = title,
@@ -756,12 +756,12 @@ private fun UserIdActionDialog(
             Column {
                 Text(body, style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.height(Spacing.Small))
-                PassField(pass, tr("key_detail_userid_action_passphrase_label"), !working, { pass = it })
+                PassField(pass, tr("key_detail_userid_action_passphrase_label"), !working, { pass = it }, onEnter = applyEnter::run)
                 ErrorLine(error)
             }
         },
         confirmButton = {
-            TextButton(enabled = !working, onClick = {
+            TextButton(enabled = !working, onClick = applyEnter.bind(!working) {
                 working = true
                 error = null
                 onApply(pass.ifEmpty { null }) { working = false; error = it }

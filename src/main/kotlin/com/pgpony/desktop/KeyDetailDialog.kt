@@ -58,7 +58,6 @@ import androidx.compose.ui.awt.AwtWindow
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.pgpony.android.data.PGPKeyEntity
 import com.pgpony.android.data.RevocationReason
@@ -527,6 +526,7 @@ private fun ExpirationDialog(
     onSave: (epochSeconds: Long?, passphrase: String?) -> Unit
 ) {
     var never by remember { mutableStateOf(current == null) }
+    val saveEnter = rememberEnterAction()
     var dateText by remember {
         mutableStateOf(
             current?.let { DATE_FORMAT.format(Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault())) }
@@ -555,11 +555,10 @@ private fun ExpirationDialog(
                     )
                 }
                 Spacer(Modifier.height(8.dp))
-                OutlinedTextField(
+                PassphraseField(
                     value = passphrase, onValueChange = { passphrase = it },
-                    label = { Text(tr("key_detail_expiry_passphrase_label")) }, singleLine = true,
-                    visualTransformation = PasswordVisualTransformation(),
-                    modifier = Modifier.fillMaxWidth()
+                    label = tr("key_detail_expiry_passphrase_label"),
+                    onEnter = saveEnter::run
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
@@ -572,7 +571,7 @@ private fun ExpirationDialog(
         confirmButton = {
             TextButton(
                 enabled = valid,
-                onClick = {
+                onClick = saveEnter.bind(valid) {
                     val epochSeconds = if (never) null
                     else parsedDate!!.atStartOfDay(ZoneId.systemDefault()).toEpochSecond()
                     onSave(epochSeconds, passphrase.ifBlank { null })
@@ -632,11 +631,10 @@ private fun RevokeDialog(
                     enabled = !busy, modifier = Modifier.fillMaxWidth()
                 )
                 Spacer(Modifier.height(8.dp))
-                OutlinedTextField(
+                PassphraseField(
                     value = passphrase, onValueChange = { passphrase = it },
-                    label = { Text(tr("key_detail_expiry_passphrase_label")) }, singleLine = true,
-                    visualTransformation = PasswordVisualTransformation(),
-                    enabled = !busy, modifier = Modifier.fillMaxWidth()
+                    label = tr("key_detail_expiry_passphrase_label"),
+                    enabled = !busy
                 )
                 Spacer(Modifier.height(8.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {

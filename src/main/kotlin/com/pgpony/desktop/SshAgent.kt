@@ -44,7 +44,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -54,7 +53,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import com.pgpony.android.crypto.ssh.SshAuth
 import com.pgpony.android.crypto.ssh.SshSigningKey
 import org.bouncycastle.crypto.params.AsymmetricKeyParameter
@@ -462,12 +460,12 @@ fun AgentUnlockDialog(request: AgentUnlockRequest, onDone: () -> Unit) {
             androidx.compose.foundation.layout.Column {
                 Text(tr(request.messageKey, request.keyLabel))
                 Spacer(Modifier.height(Spacing.Medium))
-                OutlinedTextField(
+                PassphraseField(
                     value = passphrase,
                     onValueChange = { passphrase = it },
-                    label = { Text(tr("d_agent_unlock_field")) },
-                    visualTransformation = PasswordVisualTransformation(),
-                    singleLine = true
+                    label = tr("d_agent_unlock_field"),
+                    modifier = Modifier,
+                    onEnter = { request.complete(passphrase); onDone() }
                 )
             }
         },

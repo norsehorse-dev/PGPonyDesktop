@@ -609,33 +609,31 @@ private fun TwoPinDialog(
     val valid = first.isNotBlank() && second.length >= minSecondLen &&
         (!confirmSecond || second == secondConfirm)
 
+    val applyEnter = rememberEnterAction()
     BrandDialog(
         onDismissRequest = { if (!busy) onDismiss() },
         title = title,
         content = {
             Column {
-                OutlinedTextField(
+                PassphraseField(
                     value = first, onValueChange = { first = it },
-                    label = { Text(firstLabel) }, singleLine = true,
-                    visualTransformation = PasswordVisualTransformation(),
-                    enabled = !busy, modifier = Modifier.fillMaxWidth()
+                    label = firstLabel,
+                    enabled = !busy, showToggle = false, onEnter = applyEnter::run
                 )
                 Spacer(Modifier.height(8.dp))
-                OutlinedTextField(
+                PassphraseField(
                     value = second, onValueChange = { second = it },
-                    label = { Text(secondLabel) }, singleLine = true,
-                    visualTransformation = PasswordVisualTransformation(),
+                    label = secondLabel,
                     isError = second.isNotBlank() && second.length < minSecondLen,
-                    enabled = !busy, modifier = Modifier.fillMaxWidth()
+                    enabled = !busy, showToggle = false, onEnter = applyEnter::run
                 )
                 if (confirmSecond) {
                     Spacer(Modifier.height(8.dp))
-                    OutlinedTextField(
+                    PassphraseField(
                         value = secondConfirm, onValueChange = { secondConfirm = it },
-                        label = { Text(tr("card_mgmt_field_confirm")) }, singleLine = true,
-                        visualTransformation = PasswordVisualTransformation(),
+                        label = tr("card_mgmt_field_confirm"),
                         isError = secondConfirm.isNotBlank() && second != secondConfirm,
-                        enabled = !busy, modifier = Modifier.fillMaxWidth()
+                        enabled = !busy, showToggle = false, onEnter = applyEnter::run
                     )
                 }
                 Spacer(Modifier.height(6.dp))
@@ -647,7 +645,7 @@ private fun TwoPinDialog(
             }
         },
         confirmButton = {
-            TextButton(enabled = valid && !busy, onClick = { onSubmit(first, second) }) {
+            TextButton(enabled = valid && !busy, onClick = applyEnter.bind(valid && !busy) { onSubmit(first, second) }) {
                 Text(tr("d_common_apply"))
             }
         },
@@ -836,10 +834,9 @@ private fun MoveKeyToCardDialog(
                     }
                 }
                 Spacer(Modifier.height(6.dp))
-                OutlinedTextField(value = passphrase, onValueChange = { passphrase = it },
-                    label = { Text(tr("d_cards_move_passphrase")) }, singleLine = true,
-                    visualTransformation = PasswordVisualTransformation(),
-                    enabled = !busy, modifier = Modifier.fillMaxWidth())
+                PassphraseField(value = passphrase, onValueChange = { passphrase = it },
+                    label = tr("d_cards_move_passphrase"),
+                    enabled = !busy)
                 Spacer(Modifier.height(6.dp))
                 OutlinedTextField(value = adminPin, onValueChange = { adminPin = it },
                     label = { Text(tr("card_keygen_field_admin_pin")) }, singleLine = true,

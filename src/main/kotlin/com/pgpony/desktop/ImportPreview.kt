@@ -41,7 +41,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.pgpony.android.network.UrlKeyFetcher
 import kotlinx.coroutines.launch
@@ -236,14 +235,12 @@ fun SecretUpgradeDialog(state: DesktopState, pending: PendingSecret) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.height(8.dp))
-                OutlinedTextField(
+                PassphraseField(
                     value = pass,
                     onValueChange = { pass = it; error = null },
-                    singleLine = true,
+                    label = tr("d_secret_upgrade_passphrase"),
                     enabled = !working,
-                    visualTransformation = PasswordVisualTransformation(),
-                    label = { Text(tr("d_secret_upgrade_passphrase")) },
-                    modifier = Modifier.fillMaxWidth()
+                    onEnter = { submit() }
                 )
                 error?.let {
                     Spacer(Modifier.height(8.dp))
@@ -277,6 +274,7 @@ fun ProtectHeldSecretDialog(state: DesktopState, pending: PendingSecret) {
     val mismatch = confirm.isNotEmpty() && pass != confirm
     val canAdd = pass.isNotEmpty() && pass == confirm && !working
 
+    val addEnter = rememberEnterAction()
     BrandDialog(
         onDismissRequest = { if (!working) state.dismissUnprotectedSecret(pending) },
         title = tr("d_portable_protect_title"),
@@ -291,25 +289,21 @@ fun ProtectHeldSecretDialog(state: DesktopState, pending: PendingSecret) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.height(8.dp))
-                OutlinedTextField(
+                PassphraseField(
                     value = pass,
                     onValueChange = { pass = it },
-                    singleLine = true,
+                    label = tr("d_portable_protect_passphrase"),
                     enabled = !working,
-                    visualTransformation = PasswordVisualTransformation(),
-                    label = { Text(tr("d_portable_protect_passphrase")) },
-                    modifier = Modifier.fillMaxWidth()
+                    onEnter = addEnter::run
                 )
                 Spacer(Modifier.height(8.dp))
-                OutlinedTextField(
+                PassphraseField(
                     value = confirm,
                     onValueChange = { confirm = it },
-                    singleLine = true,
+                    label = tr("d_portable_protect_confirm"),
                     enabled = !working,
                     isError = mismatch,
-                    visualTransformation = PasswordVisualTransformation(),
-                    label = { Text(tr("d_portable_protect_confirm")) },
-                    modifier = Modifier.fillMaxWidth()
+                    onEnter = addEnter::run
                 )
                 if (mismatch) {
                     Spacer(Modifier.height(8.dp))
@@ -322,7 +316,7 @@ fun ProtectHeldSecretDialog(state: DesktopState, pending: PendingSecret) {
             }
         },
         confirmButton = {
-            TextButton(enabled = canAdd, onClick = {
+            TextButton(enabled = canAdd, onClick = addEnter.bind(canAdd) {
                 working = true
                 state.protectHeldSecret(pending, pass) { working = false }
             }) {
