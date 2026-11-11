@@ -6,6 +6,9 @@
 // Directions asserted HARD are the ones the 4.0.0 cycle validated (SCOPE_2b docs):
 //   · classic v4: both directions, including gpg reporting "Good signature" on ours
 //   · LibrePGP composite (algo 8): gpg 2.5.x encrypts to our key → we decrypt
+//   · platform key (4.0.0 plan section 1): the P-256 certificate assembled for a key held in the
+//     computer's chip. gpg imports it, finds both self-signatures good, encrypts to it and
+//     verifies a signature made through the signer bridge.
 // Deliberately absent, with reasons:
 //   · gpg-decrypts-our-composite-secret — the upstream PLANNING_4_1_0 §1 blocker (gpg cannot
 //     import ANY standard-form algo-8 secret).
@@ -17,8 +20,12 @@
 package com.pgpony.desktop
 
 import com.pgpony.android.crypto.KeyAlgorithm
+import com.pgpony.android.crypto.PonySigGen
 import com.pgpony.android.crypto.SigningService
 import kotlinx.coroutines.runBlocking
+import org.bouncycastle.openpgp.PGPPublicKeyRing
+import org.bouncycastle.openpgp.PGPSignature
+import org.bouncycastle.openpgp.operator.bc.BcKeyFingerprintCalculator
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
@@ -216,5 +223,58 @@ class GpgInteropTest {
         assertEquals("gpg --verify failed: ${verify.stderr}", 0, verify.code)
         assertTrue("gpg should report a good signature:\n${verify.stderr}", verify.stderr.contains("Good signature"))
         db.close()
+    }
+
+    /**
+     * The certificate PGPony assembles for a key held in the computer's chip (ECDSA P-256 primary,
+     * ECDH P-256 subkey), against gpg. A software key stands in for the chip: it makes the same
+     * two operations, so the packets gpg reads are the ones a TPM key produces.
+     */
+    @Test
+    fun platformKeyCertificateWorksWithGpg() {
+        val creation = System.currentTimeMillis() / 1000 - 60
+        val userId = "Gpg Platform <gpg-platform@pgpony.app>"
+        val signKey = SoftwareP256Key()
+        val ecdhKey = SoftwareP256Key()
+        val binary = P256KeyPackets.assembleTransferableKey(
+            creation, userId, null,
+            P256KeyPackets.buildEcdsaPublicKeyBody(creation, signKey.publicPoint),
+            P256KeyPackets.buildEcdhPublicKeyBody(creation, ecdhKey.publicPoint),
+            signKey::sign
+        )
+        val ring = PGPPublicKeyRing(binary, BcKeyFingerprintCalculator())
+        val primary = ring.publicKey
+        val subkey = ring.publicKeys.asSequence().first { !it.isMasterKey }
+
+        val imp = runGpg("--import", stdin = binary)
+        assertEquals("gpg --import failed: ${imp.stderr}", 0, imp.code)
+
+        // Both self-signatures: gpg marks a signature it checked and found good with "sig:!".
+        val check = runGpg("--check-sigs", "--with-colons", "gpg-platform@pgpony.app")
+        assertEquals("gpg --check-sigs failed: ${check.stderr}", 0, check.code)
+        val sigLines = String(check.stdout, Charsets.UTF_8).lines().filter { it.startsWith("sig:") }
+        assertEquals("a certification and a subkey binding:\n$sigLines", 2, sigLines.size)
+        assertTrue("gpg should find both self-signatures good:\n$sigLines", sigLines.all { it.startsWith("sig:!:") })
+
+        // gpg encrypts to the ECDH subkey, the decryptor bridge opens it.
+        val enc = runGpg(
+            "--compress-algo", "none", "--encrypt", "--recipient", "gpg-platform@pgpony.app",
+            stdin = "hello from gpg".toByteArray()
+        )
+        assertEquals("gpg --encrypt failed: ${enc.stderr}", 0, enc.code)
+        assertEquals("hello from gpg", String(platformTestDecryptWith(ecdhKey, subkey, enc.stdout), Charsets.UTF_8))
+
+        // A signature made through the signer bridge, verified by gpg.
+        val content = home.resolve("platform.bin")
+        Files.write(content, ByteArray(10_000) { (it % 251).toByte() })
+        val gen = PonySigGen(PlatformPGPContentSignerBuilder(signKey, primary), primary)
+        gen.init(PGPSignature.BINARY_DOCUMENT, platformStubPrivateKey(primary))
+        gen.update(Files.readAllBytes(content))
+        val sig = home.resolve("platform.bin.sig")
+        Files.write(sig, gen.generate().encoded)
+
+        val verify = runGpg("--verify", sig.toString(), content.toString())
+        assertEquals("gpg --verify failed: ${verify.stderr}", 0, verify.code)
+        assertTrue("gpg should report a good signature:\n${verify.stderr}", verify.stderr.contains("Good signature"))
     }
 }
