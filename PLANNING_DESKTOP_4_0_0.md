@@ -96,8 +96,12 @@ Work:
      byte in unit tests; libtss2's C structures would have had to be reproduced by hand in JNA with only a real
      TPM to check them. `LinuxTpmKey.kt`: the TPM stores nothing. Each key is a file of two TPM-wrapped blobs under
      `platform/` in the data folder, loaded under a storage key that is made again from a fixed template for each
-     operation. The user still has to be in the `tss` group. Written Nov 10 and tested against a software TPM;
-     not yet run on a real one (the Debian VM needs a virtual TPM added).
+     operation. The user still has to be in the `tss` group. Written Nov 10 and tested against a software TPM,
+     then run on a physical TPM (Debian 13 amd64 server, `-DrunTpm=true`): 10 tests, none skipped, none failed.
+     Two things found on the way. Debian leaves `/dev/tpmrm0` as `root:root` until `tpm-udev` is installed, so
+     the Linux install notes must name that package as well as the `tss` group. And the Debian arm64 VM under
+     VMware cannot be used for this: its kernel has no TIS driver (`CONFIG_TCG_TIS` is not set) and never
+     creates the device for VMware's virtual TPM, so on arm64 Linux the binding is untested.
    - macOS: Secure Enclave P-256 through Security.framework (`kSecAttrTokenIDSecureEnclave`, sign and
      `SecKeyCopyKeyExchangeResult`). Needs the signed and notarized build with a keychain-access-groups
      entitlement, so it only works from the release dmg. A small Swift helper or JNA on Security.framework.
