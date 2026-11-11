@@ -307,7 +307,7 @@ object GpgShim {
     private fun <T> withRepo(block: (DesktopKeyRepository) -> T): T {
         val db = Db.open(Config.dbFile)
         return try {
-            val repo = DesktopKeyRepository(db, KeyMaterialStore(Config.keysDir))
+            val repo = DesktopKeyRepository(db, KeyMaterialStore(Config.keysDir), platformKeys = PlatformKeyStore.default())
             runBlocking { repo.migrateLegacyJson(Config.legacyKeyringFile) }
             block(repo)
         } finally {

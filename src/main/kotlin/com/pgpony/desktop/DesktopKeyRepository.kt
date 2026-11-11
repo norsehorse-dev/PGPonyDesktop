@@ -99,9 +99,46 @@ class DesktopKeyRepository(
     internal val materials: KeyMaterialStore,
     private val crypto: PGPCryptoService = PGPCryptoService.shared,
     private val revocation: RevocationService = RevocationService.shared,
-    private val keyExpiration: KeyExpirationService = KeyExpirationService.shared
+    private val keyExpiration: KeyExpirationService = KeyExpirationService.shared,
+    /** 4.0.0 (plan section 1): the keys held by this computer's chip. Null where there are none. */
+    internal val platformKeys: PlatformKeyStore? = null
 ) {
     private val dao get() = db.keyDao()
+
+    // ── 4.0.0 (plan section 1): keys in this computer's chip ────────────
+
+    /**
+     * True when [fingerprint]'s secret is held by this computer's chip. The keyring row of such a
+     * key is a plain public key (the vendored entity has no field for it), so desktop's own
+     * screens ask here to treat it as one of the user's keys.
+     */
+    fun isPlatformKey(fingerprint: String): Boolean =
+        runCatching { platformKeys?.record(fingerprint) != null }.getOrDefault(false)
+
+    /** The fingerprints (uppercase hex) of every key held by this computer's chip. */
+    fun platformFingerprints(): Set<String> =
+        runCatching { platformKeys?.records()?.map { it.fingerprint.uppercase() }?.toSet() }.getOrNull() ?: emptySet()
+
+    /**
+     * Make a key in this computer's chip and add its certificate to the keyring. The certificate
+     * goes through the normal import, as a key generated on a card does. When the import fails,
+     * the chip keys just made are deleted again, so nothing is left that the keyring cannot see.
+     */
+    suspend fun generatePlatformKey(userId: String, expirationSeconds: Long?): PGPKeyEntity {
+        val store = platformKeys
+            ?: throw PlatformKeyException.Unavailable("keys in this computer's chip are not supported on this system")
+        val generated = store.generate(userId, expirationSeconds)
+        try {
+            val ring = crypto.importKeyData(generated.publicKey).publicKeyRing
+                ?: throw IllegalStateException(tr("d_repo_err_no_public_ring"))
+            importArmoredKeyDetailed(crypto.exportArmoredPublicKey(ring))
+            return byFingerprint(generated.record.fingerprint)
+                ?: throw IllegalStateException(tr("d_repo_err_card_row_missing"))
+        } catch (e: Throwable) {
+            runCatching { store.delete(generated.record.fingerprint) }
+            throw e
+        }
+    }
 
     // ── Generate (D2b — the Android KeyRepository.generateKey port) ─────
 

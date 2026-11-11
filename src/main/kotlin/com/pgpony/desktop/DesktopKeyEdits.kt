@@ -142,6 +142,9 @@ class DesktopKeyEdits(private val repo: DesktopKeyRepository) {
             repo.materials.delete(entity.fingerprint)
             fallbackDao.deleteAllReferencing(entity.fingerprint)
             signingDefaultsDao.deleteFor(entity.fingerprint)
+            // 4.0.0 (plan section 1): a key held by this computer's chip is deleted from the chip
+            // too. Recently Deleted keeps it, so a restore still works; only a purge ends it.
+            runCatching { repo.platformKeys?.delete(entity.fingerprint) }
         }
         dao.purgeById(entity.id)
     }
@@ -175,6 +178,9 @@ class DesktopKeyEdits(private val repo: DesktopKeyRepository) {
         val now = System.currentTimeMillis()
         repo.allKeys().forEach { dao.softDelete(it.id, now) }
         deletedKeys().forEach { purge(it) }
+        // 4.0.0 (plan section 1): every chip key and the record file, a record with no keyring
+        // row included. Clear All Data and the duress wipe both come through here.
+        runCatching { repo.platformKeys?.deleteAll() }
         repo.db.autocryptPeerDao().clear()
         val clients = repo.db.apiClientDao()
         clients.getAll().forEach { clients.deleteByPackage(it.packageName) }

@@ -181,8 +181,15 @@ class PlatformKeyStore(private val file: Path, private val provider: PlatformKey
 
         private val JSON = Json { prettyPrint = true; ignoreUnknownKeys = true }
 
-        /** The store beside the key files, on this OS's chip. */
-        fun default(): PlatformKeyStore = PlatformKeyStore(Config.dataDir.resolve(FILE_NAME), PlatformKeyProviders.current())
+        /**
+         * The store beside the key files, on this OS's chip. A portable copy gets no chip: it
+         * moves between computers, and a key in one computer's chip would be missing on the
+         * next. A `--data-dir` on a drive is a portable copy too.
+         */
+        fun default(): PlatformKeyStore = PlatformKeyStore(
+            Config.dataDir.resolve(FILE_NAME),
+            if (PortableMode.dataDir != null) null else PlatformKeyProviders.current()
+        )
 
         private fun hex(bytes: ByteArray): String = bytes.joinToString("") { "%02X".format(it.toInt() and 0xFF) }
     }

@@ -77,7 +77,7 @@ import java.nio.file.Path
 /** App-level state: Room-backed keyring (D2a) wrapped for Compose observation. */
 class DesktopState(private val scope: CoroutineScope) {
     private val db = Db.open(Config.dbFile)
-    val repository = DesktopKeyRepository(db, KeyMaterialStore(Config.keysDir))
+    val repository = DesktopKeyRepository(db, KeyMaterialStore(Config.keysDir), platformKeys = PlatformKeyStore.default())
     val keyRefresh = DesktopKeyRefresh(repository)
     /** 3.0.0 stage 2: key-management mutations (recycle bin, identities, subkeys, passphrase). */
     val edits = DesktopKeyEdits(repository)

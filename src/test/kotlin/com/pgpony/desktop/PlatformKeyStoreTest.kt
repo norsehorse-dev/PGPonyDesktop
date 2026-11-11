@@ -43,6 +43,80 @@ internal class FakeChip(override val id: String = "fake", var failOn: PlatformKe
     }
 }
 
+/**
+ * The keyring half: a generated key becomes a keyring row, and a purge, Clear All Data and the
+ * duress wipe (which all end in DesktopKeyEdits) delete the chip keys with it.
+ */
+class PlatformKeyKeyringTest {
+
+    private class Keyring(val db: com.pgpony.android.data.PGPDatabase, val repo: DesktopKeyRepository, val edits: DesktopKeyEdits, val chip: FakeChip)
+
+    private fun temp(chip: FakeChip = FakeChip()): Keyring {
+        val dir = Files.createTempDirectory("pgpony-platform-keyring-test")
+        val db = Db.open(dir.resolve("pgpony.db"))
+        val repo = DesktopKeyRepository(
+            db, KeyMaterialStore(dir.resolve("keys")),
+            platformKeys = PlatformKeyStore(dir.resolve(PlatformKeyStore.FILE_NAME), chip)
+        )
+        return Keyring(db, repo, DesktopKeyEdits(repo), chip)
+    }
+
+    @Test
+    fun aGeneratedKeyIsAKeyringRowThatTheRepositoryKnowsAsAPlatformKey() = kotlinx.coroutines.runBlocking {
+        val k = temp()
+        val entity = k.repo.generatePlatformKey("Keyring Test <keyring@pgpony.app>", expirationSeconds = null)
+        assertEquals(1, k.repo.allKeys().size)
+        assertEquals("Keyring Test <keyring@pgpony.app>", entity.userID)
+        assertFalse(entity.isKeyPair, "no secret is in the key files")
+        assertFalse(entity.isCardBacked, "and it is not a card")
+        assertTrue(k.repo.isPlatformKey(entity.fingerprint))
+        assertTrue(k.repo.isPlatformKey(entity.fingerprint.lowercase()))
+        assertEquals(setOf(entity.fingerprint.uppercase()), k.repo.platformFingerprints())
+        assertNull(k.repo.exportArmoredPrivateKey(entity.fingerprint), "nothing secret to export")
+        assertNotNull(k.repo.loadPublicKeyRing(entity.fingerprint), "the certificate is stored")
+        assertEquals(2, k.chip.keys.size)
+        k.db.close()
+    }
+
+    @Test
+    fun recentlyDeletedKeepsTheChipKeysAndAPurgeDeletesThem() = kotlinx.coroutines.runBlocking {
+        val k = temp()
+        val entity = k.repo.generatePlatformKey("Purge Test <purge@pgpony.app>", null)
+        k.edits.softDelete(entity.fingerprint)
+        assertEquals(2, k.chip.keys.size, "a key in Recently Deleted can still be restored")
+        assertTrue(k.repo.isPlatformKey(entity.fingerprint))
+
+        k.edits.emptyBin()
+        assertTrue(k.chip.keys.isEmpty(), "purged from the chip with the row")
+        assertFalse(k.repo.isPlatformKey(entity.fingerprint))
+        k.db.close()
+    }
+
+    @Test
+    fun clearAllDataEmptiesTheChip() = kotlinx.coroutines.runBlocking {
+        val k = temp()
+        k.repo.generatePlatformKey("One <one@pgpony.app>", null)
+        k.repo.generatePlatformKey("Two <two@pgpony.app>", null)
+        assertEquals(4, k.chip.keys.size)
+        k.edits.purgeEverything()
+        assertTrue(k.chip.keys.isEmpty())
+        assertTrue(k.repo.platformFingerprints().isEmpty())
+        assertEquals(0, k.repo.allKeys().size)
+        k.db.close()
+    }
+
+    @Test
+    fun aRepositoryWithNoChipOffersNothing() = kotlinx.coroutines.runBlocking {
+        val dir = Files.createTempDirectory("pgpony-platform-none-test")
+        val db = Db.open(dir.resolve("pgpony.db"))
+        val repo = DesktopKeyRepository(db, KeyMaterialStore(dir.resolve("keys")))
+        assertFalse(repo.isPlatformKey("00"))
+        assertTrue(repo.platformFingerprints().isEmpty())
+        assertFailsWith<PlatformKeyException.Unavailable> { repo.generatePlatformKey("None <none@pgpony.app>", null) }
+        db.close()
+    }
+}
+
 class PlatformKeyStoreTest {
 
     private val userId = "Store Test <store@pgpony.app>"
