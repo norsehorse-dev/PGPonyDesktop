@@ -512,7 +512,8 @@ the screens (8.2.1, 8.2.3, 8.2.4, 8.2.6, 8.2.7, the SSH keys screen and agent), 
 
 - The per-row Remove button on the encrypt file list: an old report, dropped (Q7). Both lists have gone through
   `PathListOps.remove` since 1.1.0, with `CryptoScreenListOpsTest` pinning it.
-- Store releases (Microsoft Store, Flathub or Snap): not in 4.0.0.
+- Store releases: Flathub and Snap are not in 4.0.0. The Microsoft Store was looked into on Dec 12 (section 8.8):
+  4.0.0 settles the open checks, and the submission itself comes after 4.0.0.
 - The email wording is in 4.0.0 (Q7): section 8.7.
 - A tab layout split by what is operated on (Message and Files): already shipped in 1.1.0
   (PLANNING_DESKTOP_1_1_0.md section 3; `CryptoTab` and its two operation selectors in CryptoScreen.kt). No
@@ -531,6 +532,40 @@ A key made with an invented address gets a verification mail sent to that addres
 
 Test: generate with no email, publish offers the key with no address to verify; generate with an address, the
 publish screen names it.
+
+### 8.8 Microsoft Store (looked into Dec 12; checks in 4.0.0, submission after)
+
+Read from Microsoft's publishing pages on Dec 12. There are two ways in, and the Windows msi is not signed today,
+which decides between them.
+
+- Submitting the msi as it is: the Store only points at a versioned HTTPS URL the publisher hosts, and it does not
+  sign anything. The msi and every exe and dll inside it must carry an Authenticode signature from a certificate
+  that chains to a CA in Microsoft's root program (an OV certificate, roughly 150 to 300 USD a year). Silent install
+  is required. Updates are not managed by the Store, so the app's own update notice stays the mechanism.
+- An MSIX package: the Store signs it at no cost, hosts it and manages updates. Compose and jpackage do not make
+  one, so it is a new packaging lane with its own manifest.
+
+Recommendation: MSIX is the Store package, built after 4.0.0. It needs no certificate and gives Store updates. The
+msi route is only worth taking first if a signing certificate is bought anyway for the direct download (it removes
+the SmartScreen warning there and helps the winget listing); that purchase is its own decision and is not assumed.
+
+In 4.0.0 (S, no build work):
+
+- Open the Partner Center account. The current sign-up says no registration fee is charged, but the same page
+  still mentions a payment email: confirm at sign-up. Identity verification is required.
+- Check which publisher name the Store shows for an individual account before registering.
+- Check whether Azure Artifact Signing (about 10 USD a month, open to individuals in the USA) is accepted for a
+  Store msi. Microsoft's page describes it as meant for distribution outside the Store. This only matters if the
+  msi route is ever taken.
+
+After 4.0.0, the MSIX lane has these to design and test in the Windows VM. They come from how packaged apps
+behave in general and are NOT tested:
+
+- Key storage first: a packaged app's writes under `%APPDATA%` are redirected into the package's own storage,
+  which is removed on uninstall. A key manager cannot ship that way without a decision on where keys live.
+- `pgpony` on the command line needs an app execution alias, and the path of the git signing shim changes.
+- The in-app update notice is off in the Store build, and portable mode does not apply.
+- Hardware keys over PC/SC, the ssh-agent and the file associations each get a test in a full-trust package.
 
 ## 9. Questions for Kevin
 
@@ -553,6 +588,9 @@ Answered Nov 10:
 Open: none.
 
 ## 10. Status of this document
+
+Dec 12: section 8.8 added (Microsoft Store: findings, recommendation, and the checks that are in 4.0.0); the 8.6
+backlog line points to it.
 
 Rev 2 (Nov 10): section 8 added (the desktop side of Android 4.8.0, through RC10), with Q1 to Q8 answered; Questions and Status move to sections 9 and 10; twelve languages in section 0; the trust screen in
 section 4 points to 8.2.1.
