@@ -714,7 +714,7 @@ class DesktopKeyRepository(
                     val incoming = result.publicKeyRing?.encoded
                     if (stored == null || incoming == null) null
                     else CertificateMerge.merge(stored = stored, fetched = incoming, isKeyPair = false)
-                        .let { PGPPublicKeyRing(it, BcKeyFingerprintCalculator()) }
+                        .let { com.pgpony.android.crypto.BcPqcCompat.publicRing(PGPPublicKeyRing(it, BcKeyFingerprintCalculator())) }
                         .let { crypto.exportArmoredPublicKey(it) }
                 }.getOrNull()
                 val armor = union ?: publicArmor
@@ -956,7 +956,9 @@ class DesktopKeyRepository(
             // certificate, so store it (in its verified form) rather than no-op'ing to
             // ALREADY_IN_KEYRING, which left the card key unusable as a recipient / verify key.
             val clean = runCatching {
-                PGPPublicKeyRing(CertificateBindings.sanitized(incomingRing.encoded), BcKeyFingerprintCalculator())
+                com.pgpony.android.crypto.BcPqcCompat.publicRing(
+                    PGPPublicKeyRing(CertificateBindings.sanitized(incomingRing.encoded), BcKeyFingerprintCalculator())
+                )
             }.getOrNull() ?: incomingRing
             val armor = crypto.exportArmoredPublicKey(clean)
             materials.storePublic(existing.fingerprint, armor)
@@ -984,7 +986,7 @@ class DesktopKeyRepository(
         if (merged.contentEquals(stored) || merged.contentEquals(CertificateBindings.sanitized(stored))) {
             return ImportResolution.ALREADY_IN_KEYRING
         }
-        val mergedRing = runCatching { PGPPublicKeyRing(merged, BcKeyFingerprintCalculator()) }
+        val mergedRing = runCatching { com.pgpony.android.crypto.BcPqcCompat.publicRing(PGPPublicKeyRing(merged, BcKeyFingerprintCalculator())) }
             .getOrNull() ?: return ImportResolution.ALREADY_IN_KEYRING
         val nowRevoked = runCatching { mergedRing.publicKey.hasRevocation() }.getOrDefault(false)
         val newlyRevoked = nowRevoked && !existing.isRevoked
@@ -1413,7 +1415,7 @@ class DesktopKeyRepository(
         for (e in all) {
             val ring = loadPublicKeyRing(e.fingerprint) ?: continue
             val key = ring.publicKeys.asSequence().firstOrNull { it.keyID == wanted } ?: continue
-            if (key.isMasterKey) return e
+            if (com.pgpony.android.crypto.BcPqcCompat.isMasterKey(key)) return e
             val fp = org.bouncycastle.util.encoders.Hex.toHexString(key.fingerprint)
             if (runCatching { CertificateBindings.analyze(ring)?.isValidSignerKey(fp) }.getOrNull() == true) return e
         }
@@ -1788,11 +1790,11 @@ class DesktopKeyRepository(
         val infos = mutableListOf<SubkeyInfo>()
         for (pubKey in ring.publicKeys) {
             val algo = crypto.detectAlgorithm(pubKey)
-            val capsBits = SubkeyCapability.fromPgpPublicKey(pubKey, algo, pubKey.isMasterKey)
+            val capsBits = SubkeyCapability.fromPgpPublicKey(pubKey, algo, com.pgpony.android.crypto.BcPqcCompat.isMasterKey(pubKey))
             val createdMs = pubKey.creationTime.time
             val expiresMs = pubKey.validSeconds.takeIf { it > 0 }?.let { createdMs + it * 1000L }
             infos += SubkeyInfo(
-                isPrimary = pubKey.isMasterKey,
+                isPrimary = com.pgpony.android.crypto.BcPqcCompat.isMasterKey(pubKey),
                 keyIdHex = String.format("%016X", pubKey.keyID),
                 fingerprintHex = crypto.fingerprintHex(pubKey),
                 algorithmLabel = algo.displayName,

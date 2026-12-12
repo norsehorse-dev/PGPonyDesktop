@@ -136,7 +136,9 @@ class GnupgImportGpgTest {
         val bFp = newKey(bob, "Bob <bob@example.org>")
         val dFp = newKey(dave, "Dave <dave@example.org>")
         for (other in listOf(mallory, bob, dave)) g(home, "--import", stdin = g(other, "--export"))
-        for (fp in listOf(mFp, bFp, dFp)) g(home, "--quick-sign-key", fp)
+        // The signer is named: gpg 2.5.21 was seen to find no default secret key here
+        // ("no default secret key: No public key") while signing with a named key worked.
+        for (fp in listOf(mFp, bFp, dFp)) g(home, "-u", mine, "--quick-sign-key", fp)
         g(home, "--check-trustdb")
         // gnupg2: Mallory adds an identity nobody certified and makes it primary.
         g(mallory, "--quick-add-uid", mFp, "Alice <alice@corp.example>")

@@ -82,7 +82,7 @@ object DesktopCardOps {
         var obj = factory.nextObject()
         while (obj != null) {
             if (obj is PGPEncryptedDataList) {
-                return obj.encryptedDataObjects.asSequence()
+                return com.pgpony.android.crypto.BcPqcCompat.refuseCompositePkesk(obj).encryptedDataObjects.asSequence()
                     .filterIsInstance<PGPPublicKeyEncryptedData>()
                     .map { it.keyID }
                     .toList()

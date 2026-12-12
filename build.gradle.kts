@@ -96,10 +96,13 @@ dependencies {
     implementation(compose.desktop.currentOs)                          // Compose runtime + Skiko for this OS
     implementation(compose.material3)
     implementation(compose.materialIconsExtended)
-    // Bouncy Castle pinned to the Android app's exact version (see PGPonyAndroid app/build.gradle.kts
-    // for the 1.85 rationale) — same engine version on every PGPony platform that uses BC.
-    implementation("org.bouncycastle:bcprov-jdk18on:1.85")
-    implementation("org.bouncycastle:bcpg-jdk18on:1.85")
+    // Bouncy Castle. Through 3.1.0 this was pinned to the Android app's exact version (1.85, see
+    // PGPonyAndroid app/build.gradle.kts for that rationale).
+    // 3.1.1: 1.87, ahead of Android, for the OpenPGP fixes in 1.86 (CVE-2026-71886, CVE-2026-71887,
+    // CVE-2026-85515) and 1.87 (CVE-2026-103607, CVE-2026-103608). PGPony's own verify and merge
+    // code does not call the affected classes; see PLANNING_DESKTOP_3_1_1.md.
+    implementation("org.bouncycastle:bcprov-jdk18on:1.87")
+    implementation("org.bouncycastle:bcpg-jdk18on:1.87")
     // ── Room KMP (JVM target) — D2a ─────────────────────────────────────
     // Same schema file as Android (vendored PGPKeyEntity.kt: entities, DAOs, PGPDatabase v7);
     // bundled SQLite driver so users install nothing.
@@ -240,7 +243,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Deb, TargetFormat.Msi)
             packageName = "PGPony"
-            packageVersion = "3.1.0"
+            packageVersion = "3.1.1"
             description = "OpenPGP on the desktop — encrypt, decrypt, sign, verify, manage keys"
             vendor = "NorseHorse"
             copyright = "Copyright 2026 NorseHorse"
