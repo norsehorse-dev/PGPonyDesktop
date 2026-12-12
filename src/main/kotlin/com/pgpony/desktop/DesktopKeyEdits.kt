@@ -174,6 +174,9 @@ class DesktopKeyEdits(private val repo: DesktopKeyRepository) {
      *  Deleted, with its material and related rows, then the Autocrypt peer and API client tables.
      *  Settings and the files beside the database are ClearAllData's. */
     suspend fun purgeEverything() {
+        // 4.0.0 (plan section 2): the key the key files are sealed with goes first, so every one
+        // of them is unreadable before the slower work below starts, whatever the disk keeps.
+        runCatching { repo.materials.destroyWrapKey() }
         // The DAO's purge only deletes rows already in the bin, so live keys go there first.
         val now = System.currentTimeMillis()
         repo.allKeys().forEach { dao.softDelete(it.id, now) }

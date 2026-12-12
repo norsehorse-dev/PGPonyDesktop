@@ -14,6 +14,11 @@
 //
 // 3.0.4: key blocks are kept with current-format packet headers (PacketFraming below). A file
 // written by 3.0.3 or older is rewritten that way the first time it is read.
+//
+// 4.0.0 (plan section 2): with a KeyFileWrap, every file here is sealed with a key the operating
+// system holds (KeyFileWrap.kt has the format and the reasons). Files from before the update are
+// sealed when the store opens, one atomic replace each, so a crash midway leaves every file
+// readable: sealed or still plain. A plain file met later is sealed when it is read.
 
 package com.pgpony.desktop
 
@@ -39,13 +44,75 @@ class KeyMaterialStore(
      * passphrase. The repository holds an unprotected one back and asks for a passphrase first;
      * this is the backstop for any path that does not.
      */
-    private val requireProtectedSecrets: () -> Boolean = { PortableMode.active }
+    private val requireProtectedSecrets: () -> Boolean = { PortableMode.active },
+    /**
+     * 4.0.0 (plan section 2): seals the files with a key the operating system holds. Null keeps
+     * them plain: portable copies, scratch keyrings, and computers with no OS key store.
+     */
+    private val wrap: KeyFileWrap? = null
 ) {
+
+    private enum class WrapState {
+        /** Files are written plain. */
+        OFF,
+        /** Files are written sealed. */
+        ON,
+        /** Sealed files exist and their key is gone: nothing is written, and reading one says so. */
+        LOST
+    }
+
+    private val wrapState: WrapState
 
     init {
         OwnerOnlyPaths.createPrivateDirectories(dir)
         OwnerOnlyPaths.restrictTree(dir)
+        wrapState = if (wrap == null) WrapState.OFF else openWrap(wrap)
     }
+
+    /** True when this store writes sealed files. */
+    val sealsFiles: Boolean get() = wrapState == WrapState.ON
+
+    /**
+     * Destroy the key the files are sealed with (Clear All Data and the duress wipe, before any
+     * file is touched). Nothing happens on a store that does not seal.
+     */
+    internal fun destroyWrapKey() {
+        wrap?.destroyKey()
+    }
+
+    private fun openWrap(w: KeyFileWrap): WrapState {
+        val files = keyFiles()
+        if (!w.hasKey()) {
+            // Sealed files with no key: the key was cleared, or these files came from another
+            // account or computer. A new key would open none of them, so none is made.
+            if (files.any { isSealed(it) }) return WrapState.LOST
+            // No key yet and nothing sealed: the first start with an OS key store. When the store
+            // refuses, the files stay plain, as before.
+            if (runCatching { w.createKey() }.isFailure) return WrapState.OFF
+        }
+        for (file in files) {
+            runCatching {
+                if (!isSealed(file)) {
+                    OwnerOnlyPaths.writeAtomically(file, w.wrap(file.fileName.toString(), Files.readAllBytes(file)))
+                }
+            }
+        }
+        return WrapState.ON
+    }
+
+    /** The key files in the folder: regular `.asc` files, never a temporary file or a link. */
+    private fun keyFiles(): List<Path> = runCatching {
+        Files.newDirectoryStream(dir).use { stream ->
+            stream.filter {
+                val name = it.fileName.toString()
+                !name.startsWith(".") && name.endsWith(".asc") && Files.isRegularFile(it, LinkOption.NOFOLLOW_LINKS)
+            }
+        }
+    }.getOrDefault(emptyList())
+
+    private fun isSealed(file: Path): Boolean = runCatching {
+        Files.newInputStream(file).use { KeyFileWrap.isWrapped(it.readNBytes(KeyFileWrap.HEADER.size)) }
+    }.getOrDefault(false)
 
     private fun pubFile(fingerprint: String): Path = dir.resolve("${norm(fingerprint)}.pub.asc")
     private fun secFile(fingerprint: String): Path = dir.resolve("${norm(fingerprint)}.sec.asc")
@@ -87,16 +154,33 @@ class KeyMaterialStore(
         Files.deleteIfExists(secFile(fingerprint))
     }
 
-    private fun write(file: Path, armored: String) = OwnerOnlyPaths.writeAtomically(file, armored.toByteArray(Charsets.UTF_8))
+    private fun write(file: Path, armored: String) {
+        val plain = armored.toByteArray(Charsets.UTF_8)
+        val bytes = when (wrapState) {
+            WrapState.OFF -> plain
+            // LOST lands here too: wrap() says the key is gone, and no plain file is written
+            // beside sealed ones.
+            WrapState.ON, WrapState.LOST -> wrap!!.wrap(file.fileName.toString(), plain)
+        }
+        OwnerOnlyPaths.writeAtomically(file, bytes)
+    }
 
-    private fun readOrNull(file: Path): String? =
-        if (Files.exists(file)) Files.readString(file) else null
-
-    /** The stored block in current-format headers; a file still in the legacy format is rewritten once. */
+    /**
+     * The stored block in current-format headers; a file still in the legacy format is rewritten
+     * once, and so is a plain file in a store that seals.
+     */
     private fun load(file: Path): String? {
-        val stored = readOrNull(file) ?: return null
+        if (!Files.exists(file)) return null
+        val raw = Files.readAllBytes(file)
+        val sealed = KeyFileWrap.isWrapped(raw)
+        val stored = if (sealed) {
+            val w = wrap ?: throw KeyFileWrapException(KeyFileWrapException.Reason.NOT_AVAILABLE)
+            String(w.unwrap(file.fileName.toString(), raw), Charsets.UTF_8)
+        } else {
+            String(raw, Charsets.UTF_8)
+        }
         val current = PacketFraming.currentArmor(stored)
-        if (current != stored) runCatching { write(file, current) }
+        if (current != stored || (wrapState == WrapState.ON && !sealed)) runCatching { write(file, current) }
         return current
     }
 

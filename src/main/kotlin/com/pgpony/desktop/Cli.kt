@@ -766,7 +766,7 @@ object Cli {
         repoOverride?.let { return block(it) }
         val db = Db.open(Config.dbFile)
         return try {
-            val repo = DesktopKeyRepository(db, KeyMaterialStore(Config.keysDir), platformKeys = PlatformKeyStore.default())
+            val repo = DesktopKeyRepository(db, KeyMaterialStore(Config.keysDir, wrap = KeyFileWrap.default()), platformKeys = PlatformKeyStore.default())
             runBlocking { repo.migrateLegacyJson(Config.legacyKeyringFile) }
             block(repo)
         } finally {

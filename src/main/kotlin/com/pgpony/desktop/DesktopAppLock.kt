@@ -322,7 +322,7 @@ object DesktopAppLock {
 
     private fun openStandaloneEdits(): Pair<DesktopKeyEdits, () -> Unit> {
         val db = Db.open(Config.dbFile)
-        return DesktopKeyEdits(DesktopKeyRepository(db, KeyMaterialStore(Config.keysDir), platformKeys = PlatformKeyStore.default())) to { db.close() }
+        return DesktopKeyEdits(DesktopKeyRepository(db, KeyMaterialStore(Config.keysDir, wrap = KeyFileWrap.default()), platformKeys = PlatformKeyStore.default())) to { db.close() }
     }
 
     /** Finish a wipe that was cut short. Called first thing by the GUI and the command line. */

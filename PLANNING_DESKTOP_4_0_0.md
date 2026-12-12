@@ -168,6 +168,25 @@ Work:
 - Portable copies never use it (3.1.0 section 3e.5 keeps the passphrase-only rule there), and `--data-dir`
   pointing at a drive is treated the same way.
 
+Built Dec 12 (stage 1, the portable half, no OS binding yet): `KeyFileWrap.kt` and the hooks in
+`KeyMaterialStore`, with `KeyFileWrapTest` on a fake OS key store.
+- Format: `PGPonyKW` and a version octet, a 12-octet nonce, then AES-256-GCM. The associated data is that header
+  and the file name. Public key files are sealed too, since the store holds both halves.
+- The seam is `OsKeyStore` (load, storeIfAbsent, delete). `storeIfAbsent` never replaces a key, so two copies of
+  the app starting together end with one key; each binding has to use the OS's own add-if-absent for that.
+- `OsKeyStores.current()` answers null until a binding lands, so nothing changes in a build yet: installed copies
+  still write plain files. The GUI, the command line, the git shim and the wipe's own keyring pass
+  `KeyFileWrap.default()`; SOP scratch keyrings, the self-test and portable copies pass nothing and stay plain.
+- Three states. Sealing; plain (no store, or the store refused to make a key while nothing was sealed); and key
+  gone (sealed files with no key in the OS: no new key is made, reads and writes throw `KeyFileWrapException`,
+  and no plain file is written beside sealed ones).
+- Wipe order: `DesktopKeyEdits.purgeEverything` destroys the OS key as its first act, and both Clear All Data and
+  the duress wipe come through it.
+- Still to do: the three bindings, one stage each (macOS Keychain, Windows DPAPI, Linux Secret Service); what the
+  user sees for the key-gone and store-unreachable cases (new strings, so with the first binding); the same
+  wrap for `platform-keys.json`, the Linux `platform/` blobs and 8.1.4's `ssh/` folder; and a release note that
+  3.1.1 cannot read a data folder once 4.0.0 has sealed it.
+
 Test: unit tests with a fake OS key store (wrap, unwrap, migration, a crash mid-migration, wipe order); per OS,
 the key files copied to another account or computer decrypt nothing; after a duress wipe the old key files,
 restored from a disk image, decrypt nothing.
