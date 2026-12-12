@@ -194,6 +194,15 @@ Built Dec 12 (stage 1, the portable half, no OS binding yet): `KeyFileWrap.kt` a
   data folder copied from another computer with its blob stays plain there until that file is removed by hand.
   `WindowsDpapiKeyStoreTest` runs in every test run on Windows (it writes only to a temporary folder);
   `tools/windows-dpapi-test.cmd` runs it from Explorer. Behind the same switch as the Keychain.
+  Run Dec 12 in the Windows 11 ARM VM from a fresh clone: 3 tests, 0 skipped, 0 failures (the first build there
+  took 17 minutes). Not run on x64 Windows.
+- Stage 4, written Dec 12: `LinuxSecretServiceKeyStore.kt`, libsecret's password calls through JNA, the key as
+  64 hex digits in the default collection. The Secret Service has no add-if-absent, so making a key is done
+  under a file lock in the data folder (`keyfile-wrap.lock`). With no Secret Service or no libsecret every call
+  fails and the files stay plain. `LinuxSecretServiceKeyStoreTest` makes and deletes a real item under an
+  attribute value of its own, with `-DrunSecretService=true`, in a desktop session only. The SecretSchema is
+  laid out by hand for 64-bit Linux and the calls take variable arguments, so this is the binding most in need
+  of its run on both amd64 and arm64.
 - What "destroy the key" is worth, found while building the bindings (Dec 12). The Why above says destroying
   one OS-held key closes the gap "whatever the disk does". That holds only as far as the OS store itself can
   forget. The DPAPI blob is a file on the same disk, and the login keychain and the Secret Service keep their
