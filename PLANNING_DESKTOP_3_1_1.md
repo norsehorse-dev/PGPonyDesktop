@@ -104,3 +104,8 @@ Read from the code at v3.1.0, not tested against the published reproducers.
   key. Why gpg does that is not known, and the app never asks gpg to sign. `KeyEditsTest` failed once on a
   one-millisecond race in its days-left check and passed on every rerun; left as it is.
 - Still to do before a tag: a hardware key decrypt by hand, and the newer Temurin 17 for the Mac builds.
+- 12 December 2026: tagged v3.1.1 and released. The branch was then merged into main (5d7106e), so main has
+  Bouncy Castle 1.87 and the same vendored edits; the two AUR files were the only conflict. On main the suite
+  passes on 1.87 with the 4.0.0 work in (1,536 tests, 20 skipped). The exception is now recorded in
+  `vendor/README.md`, which this branch did not do. 4.0.0 vendors from Android v4.8.5, the first tag that carries
+  the same change (PLANNING_DESKTOP_4_0_0.md, Theme).

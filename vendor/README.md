@@ -61,6 +61,22 @@ Desktop-side changes it needed:
 - `CertificationService.kt`, `card/KeyToCardService.kt` and the other 4.7.x additions compile here; the
   desktop UI does not call them yet (plan section 3).
 
+Recorded exception, 2026-12-12 (desktop 3.1.1, merged into main the same day): Bouncy Castle 1.85 to 1.87, ahead
+of any Android tag that carries it. Hand edits to vendored files, the one case where this tree is not a verbatim copy
+of a tag:
+- `app-crypto/com/pgpony/android/crypto/BcPqcCompat.kt` is new, byte-identical to the file in the PGPonyAndroid
+  working tree on 2026-12-12 (4.8.5 RC4 material, not yet committed there).
+- 20 files in `app-crypto/` changed: the import lines for the ML-KEM and ML-DSA classes that moved in 1.87 (the
+  twelve files under `crypto/pqc/` that the diff touches), and the `BcPqcCompat` calls in `PGPCryptoService.kt`,
+  `CertificateBindings.kt`, `KeyExpirationService.kt`, `SecretKeyCheck.kt`, `SignerStatus.kt`,
+  `SubkeyAdmission.kt`, `card/CardDecryptService.kt` and `card/KeyToCard.kt`.
+- 12 files in `app-crypto-tests/…/crypto/pqc/` changed: the same import lines, and the test that pinned Bouncy
+  Castle's refusal of a composite primary now pins the compat answer.
+The list is `git diff --stat v3.1.0 v3.1.1 -- vendor`. The reasons and the test runs are in
+PLANNING_DESKTOP_3_1_1.md and PGPonyAndroid's docs/planning/PLANNING_4.8.5.md, section 20. Every other file is still
+the v4.7.3 tag's. The sync to the v4.8.5 tag supersedes all of it; a sync to any earlier tag would undo it and must
+not be run while the build is on 1.87.
+
 Recorded exception, 2026-11-03 (desktop 3.1.0): `app-lock/com/pgpony/android/lock/AppLockCore.kt` taken from
 PGPonyAndroid main ahead of the 4.8.0 tag, the whole file, byte-identical to the Android tree. Its atomic write used
 `File.renameTo`, which fails on Windows when the target exists, so the app lock saved its first PIN and then failed

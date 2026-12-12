@@ -1,6 +1,7 @@
 # PGPony Desktop 4.0.0 Planning
 
-Status: Rev 2, 2026-11-10. Base: 3.1.0, plus the vendor sync to the Android v4.8.0 tag.
+Status: Rev 3, 2026-12-12. Base: 3.1.1 (merged into main on Dec 12, 5d7106e), plus the vendor sync to the Android
+v4.8.5 tag. Where this document says "the v4.8.0 tag" for the sync, read v4.8.5 (decided Dec 12, below).
 Release model: as 3.0.0, no release candidates; each stage is self-tested on the Mac, the Windows VM and Linux.
 
 Size tags: S (an evening), M (a few evenings), L (a week or more of evenings).
@@ -16,6 +17,13 @@ desktop screens for the Android 4.7.0 engine that 3.1.0 already carries (section
 Nov 4: Android 4.8.0 now ships first, so 4.0.0 vendors from the v4.8.0 tag and waits for it (this reverses the
 Nov 2 call that 4.0.0 would not wait). The item parked for 4.8.0 comes back in (section 5), and 4.0.0 gains the new
 recipient picker and recipient groups (section 6), which Android builds first in 4.8.0.
+
+Dec 12: 4.0.0 vendors from the Android v4.8.5 tag, not v4.8.0. Desktop 3.1.1 shipped Bouncy Castle 1.87 with
+`BcPqcCompat`, and main took it by merging release-3.1.1. The v4.8.0 engine is written for 1.85 (the old ML-KEM and
+ML-DSA packages, no `BcPqcCompat`) and does not compile on 1.87, so a sync to v4.8.0 would force Bouncy Castle back
+to 1.85 or a third hand port of the same edits. Android carries the 1.87 work from 4.8.5 RC4, so the first tag
+desktop can sync to without leaving 1.87 is v4.8.5. One sync, when that tag exists. Until then `vendor/` stays at
+v4.7.3 with the 3.1.1 exception recorded in `vendor/README.md`.
 
 ## 0. Rules for this cycle
 
@@ -80,6 +88,11 @@ Work:
    THIS COMPUTER badge on the key row, in eleven languages. Decided Nov 10: the keyring row stays a plain public
    key and desktop's own screens ask the store whether a fingerprint is in the chip, so nothing vendored changes
    and a backup or pairing carries it as the public key it is.
+   Decided Dec 12: `PlatformKey.kt`, `P256KeyPackets.kt`, `PlatformPgp.kt` and the generalized entry points go into
+   PGPonyAndroid in 4.8.5 RC4, and desktop takes them with the v4.8.5 sync. As of Dec 12 none of it is in any
+   Android tag (checked v4.8.0 and v4.8.4) or in the Android working tree. Checked the same day on main: the signer
+   and the decryptor factory are called from nowhere outside `PlatformPgp.kt`, and nothing gates the Generate choice
+   (it shows whenever the chip answers), so the rule below still has to be enforced before a release.
    Sign and decrypt with a chip key wait for the v4.8.0 tag (decided Nov 10): they are built upstream, as the
    generalized entry points above, and not as desktop copies. Until then a chip key can be generated and listed
    but not used, so the Generate choice must not ship in a release before that lands. Not yet run in the app on
@@ -201,6 +214,10 @@ Test: per item, the Android 4.7.0 test cases replayed on desktop, plus the round
 
 ## 5. Vendor sync to Android v4.8.0, and the SOP v5 signers
 
+Dec 12: the sync goes to the v4.8.5 tag (see Theme). `tools/sync-vendor.sh` and `tools/sync-strings.sh` copy from
+the PGPonyAndroid folder they are given as it is on disk, not from a tag, so the sync is run against a separate
+checkout of the tag (a `git worktree` outside both repos), never against a working tree with uncommitted work.
+
 Back in 4.0.0 on Nov 4 (it was parked on Nov 2 while 4.0.0 was not going to wait for 4.8.0). The vendor sync moves
 `vendor/` from v4.7.3 to the v4.8.0 tag. What each 4.8.0 item needs on the desktop side is noted per item in
 PGPonyAndroid's docs/planning/PLANNING_4.8.0.md ("Desktop takes it from the sync" or "desktop changes it itself").
@@ -262,6 +279,11 @@ Test: a package of several files made on desktop opens on Android and on desktop
 opens on desktop; signed and unsigned; a package over 512 MB.
 
 ## 8. The desktop side of Android 4.8.0 (Nov 10)
+
+Dec 12: with the base at v4.8.5, this section covers 4.8.0 only. Android 4.8.1 to 4.8.5 change 38 files in the
+vendored trees (about 2,950 lines added, measured v4.8.0 to v4.8.5-rc3) and have NOT been read for what desktop
+has to build. That read (PLANNING_4.8.1.md to PLANNING_4.8.5.md) is done once v4.8.5 is tagged and before the sync,
+and lands here as section 8.9.
 
 Section 5 moves `vendor/` to the v4.8.0 tag. This section lists what desktop has to build itself for 4.8.0, read
 from PGPonyAndroid's PLANNING_4.8.0.md (through RC10), BEFORE_DESKTOP_4_0_0.md, PGPONY_BACKUP_FORMAT.md and
@@ -500,6 +522,10 @@ the five-tab change, #103, #72, #67 and #106 (Android share and picker entry poi
 
 ### 8.5 Order
 
+Dec 12, from the code on main: of the items before the tag, 8.0, 8.1.6, 8.2.2's backup check, 8.2.8, 8.2.9 and the
+card import fix in 8.1.1 are built. 8.7 is the one left, and is next. Sections 2 and 3 need nothing from the sync
+and fill the time until v4.8.5 is tagged. "At the tag" below now means the v4.8.5 tag, with the 8.9 read first.
+
 Before the v4.8.0 tag, beside sections 1 to 3: 8.0 (the Android side, first, since the tag waits on it), 8.1.6,
 8.2.2's backup check, 8.2.8, 8.2.9, 8.7 and the card import fix in 8.1.1. None of them needs 4.8.0
 code.
@@ -585,9 +611,22 @@ Answered Nov 10:
 - Q8. The tab layout: the Message and Files split shipped in 1.1.0, so nothing changes in 4.0.0 (8.6). The
   package option goes on the Files tab with an optional message field (section 7).
 
-Open: none.
+Answered Dec 12:
+
+- Q9. How main takes the 3.1.1 Bouncy Castle work: merge release-3.1.1 now, and vendor 4.0.0 from v4.8.5 (Theme).
+- Q10. Where the chip key sign and decrypt entry points land: PGPonyAndroid 4.8.5 RC4 (section 1).
+
+Open:
+
+- Q11. Arabic. Android has `values-ar` from 4.8.5, so the v4.8.5 string sync brings it into `vendor/app-strings/`.
+  Either desktop gains a thirteenth language (its own strings translated in the same pass as Polish) or the
+  folder is left unmounted for 4.0.0. To answer before the sync.
 
 ## 10. Status of this document
+
+Rev 3 (Dec 12): 3.1.1 merged into main; the vendor base moves from v4.8.0 to v4.8.5 (Theme, sections 5 and 8);
+the platform key engine work goes to Android 4.8.5 RC4 (section 1); 8.5 records what is built; Q9 and Q10
+answered, Q11 (Arabic) open.
 
 Dec 12: section 8.8 added (Microsoft Store: findings, recommendation, and the checks that are in 4.0.0); the 8.6
 backlog line points to it.
