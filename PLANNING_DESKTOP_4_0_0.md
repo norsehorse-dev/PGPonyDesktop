@@ -182,6 +182,13 @@ Built Dec 12 (stage 1, the portable half, no OS binding yet): `KeyFileWrap.kt` a
   and no plain file is written beside sealed ones).
 - Wipe order: `DesktopKeyEdits.purgeEverything` destroys the OS key as its first act, and both Clear All Data and
   the duress wipe come through it.
+- Stage 2, written Dec 12: `MacKeychainKeyStore.kt`, a generic password item in the login keychain through JNA
+  (service `app.pgpony.desktop.keyfiles`). The login keychain needs no entitlement, so the binding runs from a
+  dev build; `MacKeychainKeyStoreTest` makes and deletes a real item under a service name of its own, with
+  `-DrunKeychain=true`. Sealing stays off in every build unless it is started with `-Dpgpony.keyFileWrap=true`
+  (`OsKeyStores.SWITCH`), because a dev build shares its data folder with the installed app and 3.1.1 cannot read
+  sealed files. Open for the signed build, by hand: whether the `pgpony` command and the git shim inside the app
+  read the item without a Keychain prompt of their own, and what a locked login keychain does over ssh.
 - Still to do: the three bindings, one stage each (macOS Keychain, Windows DPAPI, Linux Secret Service); what the
   user sees for the key-gone and store-unreachable cases (new strings, so with the first binding); the same
   wrap for `platform-keys.json`, the Linux `platform/` blobs and 8.1.4's `ssh/` folder; and a release note that

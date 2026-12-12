@@ -7,9 +7,10 @@
 // wipe destroy that one key first. Whatever the disk still holds afterwards opens nothing.
 //
 // This file is the portable half: the file format, the key's life, and the seam the OS bindings
-// sit behind (OsKeyStore). Stage 1 ships no binding, so OsKeyStores.current() answers null and
-// installed copies keep writing plain armored files until one lands. Portable copies and a
-// --data-dir on a drive never wrap (3.1.0 plan 3e.5: passphrase only there).
+// sit behind (OsKeyStore). While the section is being built, OsKeyStores.current() answers null
+// unless a build is started with its switch, so installed copies keep writing plain armored
+// files. Portable copies and a --data-dir on a drive never wrap (3.1.0 plan 3e.5: passphrase
+// only there).
 //
 // A wrapped file:  "PGPonyKW" 0x01 | 12-octet nonce | AES-256-GCM ciphertext and tag
 // The associated data is the nine header octets followed by the file's name in UTF-8, so a
@@ -166,6 +167,20 @@ class KeyFileWrap(private val os: OsKeyStore) {
 
 /** The OS key store of the computer this copy runs on. */
 object OsKeyStores {
-    /** Null until the bindings land (plan section 2: Keychain, DPAPI, Secret Service, one stage each). */
-    fun current(): OsKeyStore? = null
+
+    /**
+     * The system property that turns sealing on while section 2 is being built. Without it no
+     * build seals anything, so a dev build never seals the data folder an installed 3.1.1 still
+     * reads. It goes away when the section is finished and sealing becomes the default.
+     */
+    const val SWITCH = "pgpony.keyFileWrap"
+
+    /** Null where there is no binding yet (Windows DPAPI and the Linux Secret Service are later stages). */
+    fun current(): OsKeyStore? {
+        if (System.getProperty(SWITCH) != "true") return null
+        return when {
+            MacKeychainKeyStore.isSupported() -> MacKeychainKeyStore()
+            else -> null
+        }
+    }
 }

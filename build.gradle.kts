@@ -367,11 +367,12 @@ tasks.matching { it.name == "run" }.configureEach {
 //   -Dpgpony.gpg=…       explicit gpg binary path for the desktop gpg harness
 //   -DrunNetwork=true    enables the live keyserver/WKD tests (D4) — real network traffic
 //   -DrunTpm=true        enables the tests that make and delete keys in this computer's TPM (4.0.0)
+//   -DrunKeychain=true   enables the test that makes and deletes an item in the macOS login keychain (4.0.0)
 tasks.withType<Test>().configureEach {
     // D7 — the DesktopCardTest and any card code path need java.smartcardio in the test JVM's
     // root module set (see the compilerOptions note above).
     jvmArgs("--add-modules=java.smartcardio")
-    listOf("runInterop", "iosSecPass", "pgpony.gpg", "runNetwork", "runTpm").forEach { k ->
+    listOf("runInterop", "iosSecPass", "pgpony.gpg", "runNetwork", "runTpm", "runKeychain").forEach { k ->
         System.getProperty(k)?.let { systemProperty(k, it) }
     }
 }
