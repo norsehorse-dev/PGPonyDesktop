@@ -59,6 +59,8 @@ object BcPqcCompat {
 
     private const val ALGO_MLDSA65_ED25519 = 30
     private const val ALGO_MLDSA87_ED448 = 31
+    private const val ALGO_SLHDSA_FIRST = 32
+    private const val ALGO_SLHDSA_LAST = 34
     private const val ALGO_MLKEM768_X25519 = 35
     private const val ALGO_MLKEM1024_X448 = 36
 
@@ -85,6 +87,13 @@ object BcPqcCompat {
     private fun refuseCompositePrimary(algorithm: Int) {
         if (isCompositePrimary(algorithm)) {
             throw IOException("composite primary key (algorithm $algorithm) is not read as a Bouncy Castle ring")
+        }
+        // An SLH-DSA primary (32 to 34) also builds as a ring on 1.87. PGPony
+        // has no SLH-DSA code yet (4.9.0, #142), and nothing here can check
+        // such a key's self-signatures, so it is refused as it was unreadable
+        // before. Not tested against a real SLH-DSA key.
+        if (algorithm in ALGO_SLHDSA_FIRST..ALGO_SLHDSA_LAST) {
+            throw IOException("SLH-DSA keys (algorithm $algorithm) are not supported yet")
         }
     }
 

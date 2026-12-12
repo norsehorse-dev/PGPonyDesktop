@@ -208,7 +208,9 @@ object SecretKeyCheck {
             bytes = CompositeKeyFacade.v4Algo35BaseBytes(bytes) ?: return SecretMatch.UNREADABLE
         }
         val ring = runCatching {
-            PGPSecretKeyRing(ByteArrayInputStream(LibrePGPV5Interop.toBcFormat(bytes)), JcaKeyFingerprintCalculator())
+            BcPqcCompat.secretRing(
+                PGPSecretKeyRing(ByteArrayInputStream(LibrePGPV5Interop.toBcFormat(bytes)), JcaKeyFingerprintCalculator())
+            )
         }.getOrNull() ?: return SecretMatch.UNREADABLE
         var proven = 0
         for (key in ring.secretKeys) {

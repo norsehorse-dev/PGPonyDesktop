@@ -95,6 +95,12 @@ Read from the code at v3.1.0, not tested against the published reproducers.
   regenerated from an empty Gradle home: the only change is the three Bouncy Castle components (bcprov, bcpg,
   bcutil) from 1.85 to 1.87. `createDistributable` stopped in codesign ("internal error in Code Signing
   subsystem"), which is the login keychain being locked, not the change.
-- Still to do before a tag: the review of untested parse
-  paths listed in the Android plan, a hardware key decrypt by hand, and the newer Temurin 17 for the Mac
-  builds.
+- Review of the untested paths done in Android (its plan, section 20) and carried here: `SecretKeyCheck` goes
+  through `BcPqcCompat` too, and an SLH-DSA primary is refused. Signature routing does not depend on Bouncy
+  Castle failing, so 1.87 reading ML-DSA signatures changes no route. Not compiled since.
+- 12 December 2026: `./gradlew test` passes with those edits in (1,488 tests, 13 skipped). Two failures on the way
+  were not from this change. `GnupgImportGpgTest` failed because gpg 2.5.21 on the build Mac found no default
+  secret key in the test's fresh home ("no default secret key: No public key"); the test now names its signing
+  key. Why gpg does that is not known, and the app never asks gpg to sign. `KeyEditsTest` failed once on a
+  one-millisecond race in its days-left check and passed on every rerun; left as it is.
+- Still to do before a tag: a hardware key decrypt by hand, and the newer Temurin 17 for the Mac builds.
