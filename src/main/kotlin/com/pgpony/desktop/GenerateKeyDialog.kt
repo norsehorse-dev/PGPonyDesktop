@@ -163,6 +163,14 @@ fun GenerateKeyDialog(
                 if (!emailOk) {
                     Text(tr("keyring_error_email_invalid"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                 }
+                // 4.0.0 (plan 8.7): key servers mail a verification link to the address, so an
+                // invented one sends that mail to a stranger. The iOS wording.
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    tr("d_generate_identity_note"),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
 
                 if (platformChip != null) {
                     Spacer(Modifier.height(10.dp))

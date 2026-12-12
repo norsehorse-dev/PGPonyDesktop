@@ -402,6 +402,7 @@
     <string name="d_platform_badge">THIS COMPUTER</string>
     <string name="d_platform_generate_toggle">Generate in this computer\'s %1$s</string>
     <string name="d_platform_generate_caption">The private key is made inside the %1$s and never leaves it. It cannot be backed up, exported or moved to another computer. Clearing the %1$s or replacing this computer loses the key, so encrypt anything you need to keep to a second key as well.</string>
+    <string name="d_generate_identity_note">This information is embedded in your public key and visible to anyone you share it with. Key servers send a verification link to the email, so use your real address or leave it blank. Without an address, key servers cannot find the key by email.</string>
     <string name="d_keydetail_badge_expired">EXPIRED</string>
 
     <!-- ── Identity ────────────────────────────────────── -->
@@ -666,6 +667,8 @@
     <string name="d_publish_no_servers">No publish-enabled servers. Enable one in Settings → Network.</string>
     <string name="d_publish_may_not_accept">May not accept %1$s keys</string>
     <string name="d_publish_warning">Only the PUBLIC key is uploaded. Key servers are public, permanent directories, so publishing is hard to undo.</string>
+    <string name="d_publish_verify_one">Verification emails go to %1$s. If that isn\'t your address, click Not now.</string>
+    <string name="d_publish_verify_many">If an address on this key isn\'t yours, click Not now.</string>
     <string name="d_publish_in_progress">Publishing…</string>
     <string name="d_publish_outcome_ok">%1$s: published ✓</string>
     <string name="d_publish_outcome_pending">. Verification email sent to %1$s (click the link there to become searchable by email)</string>

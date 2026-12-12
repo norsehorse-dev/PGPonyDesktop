@@ -325,6 +325,7 @@
     <string name="d_platform_badge">ESTE COMPUTADOR</string>
     <string name="d_platform_generate_toggle">Gerar no chip %1$s deste computador</string>
     <string name="d_platform_generate_caption">A chave secreta é criada dentro do chip %1$s e nunca sai dele. Não é possível fazer backup dela, exportá-la nem movê-la para outro computador. Se o chip %1$s for limpo ou este computador for substituído, a chave será perdida. Por isso, criptografe também para uma segunda chave tudo o que você precisa manter.</string>
+    <string name="d_generate_identity_note">Estas informações são incorporadas à sua chave pública e ficam visíveis para qualquer pessoa com quem você a compartilhe. Os servidores de chaves enviam um link de verificação para o e-mail, então use seu endereço real ou deixe em branco. Sem um endereço, os servidores de chaves não conseguem encontrar a chave pelo endereço de e-mail.</string>
     <string name="d_keydetail_badge_expired">EXPIRADA</string>
 
     <!-- ── Identity ────────────────────────────────────── -->
@@ -558,6 +559,8 @@
     <string name="d_publish_no_servers">Nenhum servidor com publicação ativada. Ative um em Ajustes → Rede.</string>
     <string name="d_publish_may_not_accept">Pode não aceitar chaves %1$s</string>
     <string name="d_publish_warning">Apenas a chave PÚBLICA é enviada. Servidores de chaves são diretórios públicos e permanentes, então publicar é difícil de desfazer.</string>
+    <string name="d_publish_verify_one">Os e-mails de verificação vão para %1$s. Se esse endereço não for seu, clique em Agora não.</string>
+    <string name="d_publish_verify_many">Se algum endereço desta chave não for seu, clique em Agora não.</string>
     <string name="d_publish_in_progress">Publicando…</string>
     <string name="d_publish_outcome_ok">%1$s: publicada ✓</string>
     <string name="d_publish_outcome_pending">. E-mail de verificação enviado para %1$s (clique no link desse e-mail para que a chave possa ser encontrada pelo endereço)</string>

@@ -323,6 +323,7 @@
     <string name="d_platform_badge">此电脑</string>
     <string name="d_platform_generate_toggle">在此电脑的 %1$s 中生成</string>
     <string name="d_platform_generate_caption">私钥在 %1$s 内部生成，永远不会离开它。私钥无法备份、导出或转移到其他电脑。清除 %1$s 或更换此电脑都会导致密钥丢失，因此请将需要保留的内容同时加密给另一个密钥。</string>
+    <string name="d_generate_identity_note">这些信息会嵌入你的公钥，任何收到你公钥的人都能看到。密钥服务器会向该邮箱发送验证链接，因此请使用你的真实地址或留空。没有地址，密钥服务器就无法按邮箱地址找到该密钥。</string>
     <string name="d_keydetail_badge_expired">已过期</string>
 
     <!-- ── Identity ────────────────────────────────────── -->
@@ -541,6 +542,8 @@
     <string name="d_publish_no_servers">没有已启用发布的服务器。请在「设置 → 网络」中启用一个。</string>
     <string name="d_publish_may_not_accept">可能不接受 %1$s 密钥</string>
     <string name="d_publish_warning">只会上传公钥。密钥服务器是公开、永久的目录，发布后很难撤回。</string>
+    <string name="d_publish_verify_one">验证邮件将发送至 %1$s。如果这不是你的地址，请点击「暂不」。</string>
+    <string name="d_publish_verify_many">如果此密钥上有不属于你的地址，请点击「暂不」。</string>
     <string name="d_publish_in_progress">正在发布…</string>
     <string name="d_publish_outcome_ok">%1$s：已发布 ✓</string>
     <string name="d_publish_outcome_pending">。验证邮件已发送至 %1$s（点击邮件中的链接后，即可通过邮箱搜索到该密钥）</string>

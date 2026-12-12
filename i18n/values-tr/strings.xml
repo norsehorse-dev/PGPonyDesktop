@@ -325,6 +325,7 @@
     <string name="d_platform_badge">BU BİLGİSAYAR</string>
     <string name="d_platform_generate_toggle">Bu bilgisayarın %1$s yongasında oluştur</string>
     <string name="d_platform_generate_caption">Gizli anahtar %1$s yongasının içinde oluşturulur ve oradan hiç çıkmaz. Yedeklenemez, dışa aktarılamaz veya başka bir bilgisayara taşınamaz. %1$s yongası temizlenirse veya bu bilgisayar değiştirilirse anahtar kaybolur. Bu nedenle saklamanız gereken her şeyi ikinci bir anahtara da şifreleyin.</string>
+    <string name="d_generate_identity_note">Bu bilgiler açık anahtarınıza gömülür ve anahtarı paylaştığınız herkes tarafından görülebilir. Anahtar sunucuları e-posta adresine bir doğrulama bağlantısı gönderir, bu yüzden gerçek adresinizi kullanın veya alanı boş bırakın. Adres olmadan anahtar sunucuları anahtarı e-postaya göre bulamaz.</string>
     <string name="d_keydetail_badge_expired">SÜRESİ DOLDU</string>
 
     <!-- ── Identity ────────────────────────────────────── -->
@@ -558,6 +559,8 @@
     <string name="d_publish_no_servers">Yayımlama için etkinleştirilmiş sunucu yok. Ayarlar → Ağ bölümünden birini etkinleştirin.</string>
     <string name="d_publish_may_not_accept">%1$s anahtarlarını kabul etmeyebilir</string>
     <string name="d_publish_warning">Yalnızca AÇIK anahtar yüklenir. Anahtar sunucuları herkese açık ve kalıcı dizinlerdir, bu yüzden yayımlamayı geri almak zordur.</string>
+    <string name="d_publish_verify_one">Doğrulama e-postaları %1$s adresine gönderilir. Bu adres sizin değilse “Şimdi değil” düğmesine tıklayın.</string>
+    <string name="d_publish_verify_many">Bu anahtardaki adreslerden biri sizin değilse “Şimdi değil” düğmesine tıklayın.</string>
     <string name="d_publish_in_progress">Yayımlanıyor…</string>
     <string name="d_publish_outcome_ok">%1$s: yayımlandı ✓</string>
     <string name="d_publish_outcome_pending">. Doğrulama e-postası %1$s adresine gönderildi (e-postayla aranabilir olmak için oradaki bağlantıya tıklayın)</string>

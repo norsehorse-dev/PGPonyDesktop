@@ -336,6 +336,11 @@ fun PublishKeyDialog(state: DesktopState, key: PGPKeyEntity, onDismiss: () -> Un
                     }
                 }
                 if (outcomes == null) {
+                    // 4.0.0 (plan 8.7): say where the verification mail goes before anything is sent.
+                    publishVerifyNote(addresses)?.let { note ->
+                        Spacer(Modifier.height(6.dp))
+                        Text(note, style = MaterialTheme.typography.bodySmall)
+                    }
                     Spacer(Modifier.height(6.dp))
                     Text(
                         tr("d_publish_warning"),
@@ -389,6 +394,17 @@ fun PublishKeyDialog(state: DesktopState, key: PGPKeyEntity, onDismiss: () -> Un
 }
 
 private val PUBLISH_DATE = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
+
+/**
+ * 4.0.0 (plan 8.7): the line on the publish dialog that names where verification mail goes. One
+ * address is named; several are not listed again (the rows above show them); a key with no
+ * address has nothing to verify and gets no line.
+ */
+internal fun publishVerifyNote(addresses: List<String>): String? = when (addresses.size) {
+    0 -> null
+    1 -> tr("d_publish_verify_one", addresses.single())
+    else -> tr("d_publish_verify_many")
+}
 
 /** 3.0.0 (Android 4.6.0 item 9): what this server holds, per address of the key. */
 @Composable

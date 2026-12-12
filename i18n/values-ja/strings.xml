@@ -323,6 +323,7 @@
     <string name="d_platform_badge">このコンピューター</string>
     <string name="d_platform_generate_toggle">このコンピューターの %1$s で作成</string>
     <string name="d_platform_generate_caption">秘密鍵は %1$s の内部で作成され、外に出ることはありません。バックアップ、エクスポート、別のコンピューターへの移動はできません。%1$s を消去したり、このコンピューターを交換したりすると鍵は失われます。残しておく必要があるデータは、別の鍵にもあわせて暗号化してください。</string>
+    <string name="d_generate_identity_note">この情報は公開鍵に埋め込まれ、鍵を共有した相手全員に見えます。鍵サーバーはメールアドレスに確認リンクを送信するため、実際のアドレスを入力するか、空欄のままにしてください。アドレスがないと、鍵サーバーはメールアドレスで鍵を検索できません。</string>
     <string name="d_keydetail_badge_expired">期限切れ</string>
 
     <!-- ── Identity ────────────────────────────────────── -->
@@ -541,6 +542,8 @@
     <string name="d_publish_no_servers">公開が有効なサーバーがありません。「設定 → ネットワーク」で有効にしてください。</string>
     <string name="d_publish_may_not_accept">%1$s 鍵を受け付けない可能性があります</string>
     <string name="d_publish_warning">アップロードされるのは公開鍵だけです。鍵サーバーは公開された恒久的なディレクトリであり、公開の取り消しは困難です。</string>
+    <string name="d_publish_verify_one">確認メールは %1$s に送信されます。自分のアドレスでない場合は「今はしない」をクリックしてください。</string>
+    <string name="d_publish_verify_many">この鍵に自分のものではないアドレスがある場合は、「今はしない」をクリックしてください。</string>
     <string name="d_publish_in_progress">公開中…</string>
     <string name="d_publish_outcome_ok">%1$s: 公開しました ✓</string>
     <string name="d_publish_outcome_pending">。%1$s に確認メールを送信しました（メール内のリンクをクリックすると、メールアドレスで検索できるようになります）</string>

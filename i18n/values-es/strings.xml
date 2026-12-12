@@ -325,6 +325,7 @@
     <string name="d_platform_badge">ESTE ORDENADOR</string>
     <string name="d_platform_generate_toggle">Generar en el chip %1$s de este ordenador</string>
     <string name="d_platform_generate_caption">La clave secreta se crea dentro del chip %1$s y nunca sale de él. No se puede incluir en una copia de seguridad, exportar ni mover a otro ordenador. Si se borra el chip %1$s o se sustituye este ordenador, la clave se pierde, así que cifra también para una segunda clave todo lo que necesites conservar.</string>
+    <string name="d_generate_identity_note">Esta información se incrusta en tu clave pública y es visible para cualquiera con quien la compartas. Los servidores de claves envían un enlace de verificación al correo, así que usa tu dirección real o deja el campo en blanco. Sin una dirección, los servidores de claves no pueden encontrar la clave por la dirección de correo.</string>
     <string name="d_keydetail_badge_expired">CADUCADA</string>
 
     <!-- ── Identity ────────────────────────────────────── -->
@@ -558,6 +559,8 @@
     <string name="d_publish_no_servers">No hay servidores habilitados para publicar: activa uno en Ajustes → Red.</string>
     <string name="d_publish_may_not_accept">Puede que no acepte claves %1$s</string>
     <string name="d_publish_warning">Solo se sube la clave PÚBLICA. Los servidores de claves son directorios públicos y permanentes: publicar es difícil de deshacer.</string>
+    <string name="d_publish_verify_one">Los correos de verificación se envían a %1$s. Si esa no es tu dirección, haz clic en Ahora no.</string>
+    <string name="d_publish_verify_many">Si alguna dirección de esta clave no es tuya, haz clic en Ahora no.</string>
     <string name="d_publish_in_progress">Publicando…</string>
     <string name="d_publish_outcome_ok">%1$s: publicada ✓</string>
     <string name="d_publish_outcome_pending">. Se envió un correo de verificación a %1$s (haz clic en el enlace que contiene para que la clave se pueda buscar por correo)</string>

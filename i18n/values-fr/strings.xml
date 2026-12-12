@@ -325,6 +325,7 @@
     <string name="d_platform_badge">CET ORDINATEUR</string>
     <string name="d_platform_generate_toggle">Générer dans la puce %1$s de cet ordinateur</string>
     <string name="d_platform_generate_caption">La clé secrète est créée dans la puce %1$s et ne la quitte jamais. Elle ne peut pas être sauvegardée, exportée ni déplacée vers un autre ordinateur. Si la puce %1$s est effacée ou si cet ordinateur est remplacé, la clé est perdue. Chiffrez donc aussi pour une deuxième clé tout ce que vous devez conserver.</string>
+    <string name="d_generate_identity_note">Ces informations sont intégrées à votre clé publique et visibles par toute personne avec qui vous la partagez. Les serveurs de clés envoient un lien de vérification à l\'adresse e-mail indiquée, alors utilisez votre vraie adresse ou laissez le champ vide. Sans adresse, les serveurs de clés ne peuvent pas trouver la clé à partir de l\'adresse e-mail.</string>
     <string name="d_keydetail_badge_expired">EXPIRÉE</string>
 
     <!-- ── Identity ────────────────────────────────────── -->
@@ -558,6 +559,8 @@
     <string name="d_publish_no_servers">Aucun serveur activé pour la publication. Activez-en un dans Réglages → Réseau.</string>
     <string name="d_publish_may_not_accept">N\'accepte peut-être pas les clés %1$s</string>
     <string name="d_publish_warning">Seule la clé PUBLIQUE est envoyée. Les serveurs de clés sont des annuaires publics et permanents, la publication est donc difficile à annuler.</string>
+    <string name="d_publish_verify_one">Les e-mails de vérification sont envoyés à %1$s. Si ce n\'est pas votre adresse, cliquez sur « Pas maintenant ».</string>
+    <string name="d_publish_verify_many">Si une adresse de cette clé n\'est pas la vôtre, cliquez sur « Pas maintenant ».</string>
     <string name="d_publish_in_progress">Publication…</string>
     <string name="d_publish_outcome_ok">%1$s : publiée ✓</string>
     <string name="d_publish_outcome_pending">. E-mail de vérification envoyé à %1$s (cliquez sur le lien qu\'il contient pour que la clé soit trouvable par e-mail)</string>

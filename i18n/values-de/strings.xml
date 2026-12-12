@@ -325,6 +325,7 @@
     <string name="d_platform_badge">DIESER COMPUTER</string>
     <string name="d_platform_generate_toggle">Im Sicherheitschip dieses Computers erzeugen (%1$s)</string>
     <string name="d_platform_generate_caption">Der geheime Schlüssel wird im Sicherheitschip (%1$s) erzeugt und verlässt ihn nie. Er kann nicht gesichert, exportiert oder auf einen anderen Computer übertragen werden. Wenn der Sicherheitschip (%1$s) gelöscht oder dieser Computer ersetzt wird, geht der Schlüssel verloren. Alles, was erhalten bleiben muss, sollte daher zusätzlich für einen zweiten Schlüssel verschlüsselt werden.</string>
+    <string name="d_generate_identity_note">Diese Angaben werden in deinen öffentlichen Schlüssel eingebettet und sind für jeden sichtbar, mit dem du ihn teilst. Schlüsselserver senden einen Bestätigungslink an die E-Mail-Adresse, also verwende deine echte Adresse oder lass das Feld leer. Ohne Adresse können Schlüsselserver den Schlüssel nicht anhand der E-Mail-Adresse finden.</string>
     <string name="d_keydetail_badge_expired">ABGELAUFEN</string>
 
     <!-- ── Identity ────────────────────────────────────── -->
@@ -558,6 +559,8 @@
     <string name="d_publish_no_servers">Keine Server zum Veröffentlichen aktiviert. Aktiviere einen unter Einstellungen → Netzwerk.</string>
     <string name="d_publish_may_not_accept">Akzeptiert %1$s-Schlüssel möglicherweise nicht</string>
     <string name="d_publish_warning">Es wird nur der ÖFFENTLICHE Schlüssel hochgeladen. Schlüsselserver sind öffentliche, dauerhafte Verzeichnisse, daher lässt sich eine Veröffentlichung kaum rückgängig machen.</string>
+    <string name="d_publish_verify_one">Bestätigungs-E-Mails werden an %1$s gesendet. Wenn das nicht deine Adresse ist, klicke auf „Nicht jetzt“.</string>
+    <string name="d_publish_verify_many">Wenn eine Adresse dieses Schlüssels nicht dir gehört, klicke auf „Nicht jetzt“.</string>
     <string name="d_publish_in_progress">Wird veröffentlicht…</string>
     <string name="d_publish_outcome_ok">%1$s: veröffentlicht ✓</string>
     <string name="d_publish_outcome_pending">. Bestätigungs-E-Mail an %1$s gesendet (klicke auf den Link darin, damit der Schlüssel über die E-Mail-Adresse auffindbar wird)</string>
