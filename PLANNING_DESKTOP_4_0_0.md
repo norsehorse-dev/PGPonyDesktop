@@ -457,6 +457,31 @@ committed there before the tag. Desktop then takes `BackupFileSniff` from the sy
 - 4g (#110): a message whose first partial chunk is under 512 octets opens, in the GUI, `pgpony` and `pgpony sop`.
 - 4j: signing with an ML-DSA subkey on a classical primary, in every desktop sign path (text, files, the git
   shim, SOP, the watch folder).
+- 4j, the verify half, does NOT come with the sync (found Dec 8 from a 3.1.0 CLI report): Android's fix is in
+  `KeyRepository.loadCompositeSignerCerts`, which desktop does not vendor. The desktop twin,
+  `DesktopCompositeVerify.certificates`, still lists only rows labelled `isCompositeSign`, so a signature from an
+  ML-DSA subkey on a classical v6 primary reads "Signed by a key not in the keyring" with the public key imported.
+  After the sync, mirror upstream there: take `isCompositeSign || isV6Key` rows and keep a classical one only when
+  `CompositeSignerGate.hasCompositeSigningKey(cert)` is true (new in the v4.8.0 engine). Test with a message signed
+  on Android by such a key (Ed25519 v6 primary, ML-DSA-87 signing subkey), in the GUI, `pgpony verify` and decrypt.
+- 4j, the report behind both halves (a tester's emails, Dec 8 and 9, Desktop 3.1.0 Linux portable, CLI). Signing: a
+  key made with `gen-key --subkey mldsa-87 --subkey mlkem-1024` (Ed25519 v6 primary) fails `sign --sign-as` and
+  `encrypt --sign-as` with "Incorrect passphrase for signing key", though the passphrase is right and a composite
+  `--algo mldsa-87` key signs. Treat that as the test for the signing half that comes with the sync, and check the
+  message itself: a wrong-passphrase error for a key shape the engine cannot sign with is its own bug if it is still
+  there afterwards. Verifying: the tester sent a sample on Dec 9, a message signed and encrypted on Android 4.8.5 RC2
+  by such a key (Ed25519 v6 certify-only primary; Ed25519 sign, ML-DSA-87 sign, Ed25519 auth and ML-KEM-1024 encrypt
+  subkeys) plus its public key, reading "Signed by a key not in the keyring (D29342E797CED921)" on 3.1.0. The files
+  stay out of the repo (private mail); make an equivalent throwaway key for the fixture. A signed-only sample, one
+  signature from each signing subkey, was asked for in the reply.
+- 4j, the signed-only sample (same tester, Dec 9 evening): clear-signed text "combo-key signature test" from the
+  ML-DSA-87 subkey. Checked: a v6 signature, type 0x01, algorithm 31 (ML-DSA-87 + Ed448), SHA-256, issuer fingerprint
+  the ML-DSA-87 subkey's. So desktop verify must find a composite signing SUBKEY by its fingerprint under a classical
+  v6 primary. Android 4.8.5 RC3 moves ML-DSA-87 document signatures to SHA-512, so test verify with both hashes. A
+  second sample from the Ed25519 signing subkey followed (v6, Ed25519, SHA-256, issuer the Ed25519 subkey; it verifies
+  against the public key), so the test has both: desktop must name the signer for each. Android's sign screen picker
+  did not offer that subkey; he set it on Key Details instead (Android 4.8.5 plan, item 17).
+  The key has an X25519 encryption subkey as well as ML-KEM-1024 + X448, though the first report said no X25519.
 - #108: encrypt adds a recipient's ADSKs; a secret ADSK decrypts; a card decrypts through its authentication slot
   with MSE over PC/SC (Token2).
 - #88 and #90: algorithm labels for keys the enum does not model, and Check across the lookup servers in order.
