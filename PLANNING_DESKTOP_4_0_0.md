@@ -189,6 +189,20 @@ Built Dec 12 (stage 1, the portable half, no OS binding yet): `KeyFileWrap.kt` a
   (`OsKeyStores.SWITCH`), because a dev build shares its data folder with the installed app and 3.1.1 cannot read
   sealed files. Open for the signed build, by hand: whether the `pgpony` command and the git shim inside the app
   read the item without a Keychain prompt of their own, and what a locked login keychain does over ssh.
+- Stage 3, written Dec 12: `WindowsDpapiKeyStore.kt`, `CryptProtectData` for the current user through JNA, with
+  the sealed key as `keyfile-wrap.dpapi` in the data folder. A blob that does not open is never replaced, so a
+  data folder copied from another computer with its blob stays plain there until that file is removed by hand.
+  `WindowsDpapiKeyStoreTest` runs in every test run on Windows (it writes only to a temporary folder);
+  `tools/windows-dpapi-test.cmd` runs it from Explorer. Behind the same switch as the Keychain.
+- What "destroy the key" is worth, found while building the bindings (Dec 12). The Why above says destroying
+  one OS-held key closes the gap "whatever the disk does". That holds only as far as the OS store itself can
+  forget. The DPAPI blob is a file on the same disk, and the login keychain and the Secret Service keep their
+  items in files too, so old blocks of the key can outlive the delete like any other file's. What section 2
+  does give: the leftover is one small item, not every key file, and it opens only with the user's OS sign-in
+  (the Windows account, the login keychain password), where a plain key file needed nothing. The duress setup
+  text must say that much and no more. A key a chip can be told to forget would close the gap for real
+  (section 1's TPM and Secure Enclave keys are the nearest thing); wrapping the wrapping key with one is a
+  possible later step, not in this plan.
 - Still to do: the three bindings, one stage each (macOS Keychain, Windows DPAPI, Linux Secret Service); what the
   user sees for the key-gone and store-unreachable cases (new strings, so with the first binding); the same
   wrap for `platform-keys.json`, the Linux `platform/` blobs and 8.1.4's `ssh/` folder; and a release note that

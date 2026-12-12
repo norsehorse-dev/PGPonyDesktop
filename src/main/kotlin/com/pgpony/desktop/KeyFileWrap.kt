@@ -175,11 +175,12 @@ object OsKeyStores {
      */
     const val SWITCH = "pgpony.keyFileWrap"
 
-    /** Null where there is no binding yet (Windows DPAPI and the Linux Secret Service are later stages). */
+    /** Null where there is no binding yet (the Linux Secret Service is a later stage). */
     fun current(): OsKeyStore? {
         if (System.getProperty(SWITCH) != "true") return null
         return when {
             MacKeychainKeyStore.isSupported() -> MacKeychainKeyStore()
+            WindowsDpapiKeyStore.isSupported() -> WindowsDpapiKeyStore(Config.dataDir.resolve(WindowsDpapiKeyStore.FILE_NAME))
             else -> null
         }
     }
