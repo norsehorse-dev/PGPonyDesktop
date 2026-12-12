@@ -58,7 +58,10 @@ class KeyEditsTest {
         edits.softDelete(k.fingerprint)
         assertNull(repo.byFingerprint(k.fingerprint), "binned keys leave the keyring")
         assertEquals(1, edits.deletedCount())
-        assertEquals(DesktopKeyEdits.RETENTION_DAYS, edits.daysLeft(edits.deletedKeys().single()) + 1)
+        // One millisecond after the delete, by a clock the test sets: read off the real clock, the
+        // delete and this check can land in the same millisecond, and then a full day count is left.
+        val binned = edits.deletedKeys().single()
+        assertEquals(DesktopKeyEdits.RETENTION_DAYS, edits.daysLeft(binned, binned.deletedAt!! + 1) + 1)
 
         edits.restore(edits.deletedKeys().single().id)
         assertNotNull(repo.byFingerprint(k.fingerprint), "restored")
