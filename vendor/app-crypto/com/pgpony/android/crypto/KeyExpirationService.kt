@@ -108,7 +108,7 @@ class KeyExpirationService private constructor() {
             .filter { it.issue == SubkeyAdmission.Issue.WEAK_HASH }
             .map { it.subkey.fingerprintHex.uppercase() }.toSet()
         for (pub in fromSecret.publicKeys) {
-            if (pub.isMasterKey) continue
+            if (BcPqcCompat.isMasterKey(pub)) continue
             val fp = org.bouncycastle.util.encoders.Hex.toHexString(pub.fingerprint).uppercase()
             if (fp !in weak || base.getPublicKey(pub.fingerprint) != null) continue
             val sec = secretRing.getSecretKey(pub.keyID) ?: continue
@@ -244,7 +244,7 @@ class KeyExpirationService private constructor() {
         val nowMs = System.currentTimeMillis()
         val subkeyIds = mutableListOf<Long>()
         publicRing.publicKeys.forEach { sub ->
-            if (sub.isMasterKey) return@forEach
+            if (BcPqcCompat.isMasterKey(sub)) return@forEach
             val wanted = when (target) {
                 is Target.Subkey -> sub.keyID == target.keyId
                 is Target.Primary -> target.currentSubkeys && isCurrent(sub, nowMs)

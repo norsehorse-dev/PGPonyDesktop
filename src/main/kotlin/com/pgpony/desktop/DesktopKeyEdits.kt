@@ -719,7 +719,7 @@ class DesktopKeyEdits(private val repo: DesktopKeyRepository) {
             return
         }
         val pubRing = publicRing(fingerprint)
-        val target = secRing.publicKeys.asSequence().firstOrNull { !it.isMasterKey && fpHex(it) == targetHex }
+        val target = secRing.publicKeys.asSequence().firstOrNull { !com.pgpony.android.crypto.BcPqcCompat.isMasterKey(it) && fpHex(it) == targetHex }
             ?: throw KeyEditException(tr("d_edit_err_subkey_not_found", targetHex))
         val last = isLastUsableEncryption(fingerprint, targetHex) ?: isLastEncryptionSubkey(pubRing, target.keyID)
         if (!allowLastEncryptionSubkey && last) throw LastEncryptionSubkeyException(targetHex)
@@ -762,7 +762,7 @@ class DesktopKeyEdits(private val repo: DesktopKeyRepository) {
             return
         }
         val secRing = secretRing(fingerprint)
-        val target = secRing.publicKeys.asSequence().firstOrNull { !it.isMasterKey && fpHex(it) == targetHex }
+        val target = secRing.publicKeys.asSequence().firstOrNull { !com.pgpony.android.crypto.BcPqcCompat.isMasterKey(it) && fpHex(it) == targetHex }
             ?: throw KeyEditException(tr("d_edit_err_subkey_not_found", targetHex))
         val last = isLastUsableEncryption(fingerprint, targetHex)
             ?: isLastEncryptionSubkey(PGPPublicKeyRing(secRing.publicKeys.asSequence().toList()), target.keyID)
@@ -791,7 +791,7 @@ class DesktopKeyEdits(private val repo: DesktopKeyRepository) {
 
     private fun isLastEncryptionSubkey(ring: PGPPublicKeyRing, targetKeyId: Long): Boolean {
         val enc = ring.publicKeys.asSequence()
-            .filter { !it.isMasterKey && it.isEncryptionKey && !it.hasRevocation() }.map { it.keyID }.toList()
+            .filter { !com.pgpony.android.crypto.BcPqcCompat.isMasterKey(it) && com.pgpony.android.crypto.BcPqcCompat.isEncryptionKey(it) && !it.hasRevocation() }.map { it.keyID }.toList()
         return enc.isNotEmpty() && enc.all { it == targetKeyId }
     }
 

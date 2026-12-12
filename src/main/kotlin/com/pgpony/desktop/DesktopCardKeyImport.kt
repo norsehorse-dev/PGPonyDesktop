@@ -71,7 +71,7 @@ object DesktopCardKeyImport {
         val iterator = ring.secretKeys
         while (iterator.hasNext()) {
             val sk = iterator.next()
-            if (sk.publicKey.isMasterKey) continue
+            if (com.pgpony.android.crypto.BcPqcCompat.isMasterKey(sk.publicKey)) continue
             if (sk.publicKey.algorithm !in intArrayOf(RSA_GENERAL, RSA_ENCRYPT, RSA_SIGN)) continue
             val caps = SubkeyCapability.fromPgpPublicKey(sk.publicKey, algorithmOf(sk.publicKey), false)
             when {
