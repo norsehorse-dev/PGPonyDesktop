@@ -1008,6 +1008,16 @@
     <string name="d_applock_idle_never">Solo al iniciar, cuando se bloquea el ordenador o manualmente</string>
     <string name="d_applock_not_touched">No se tocan: las claves de una llave de seguridad (tiene su propio PIN), las copias de seguridad que guardaste fuera de PGPony y las copias del disco de este ordenador hechas antes de introducir el PIN.</string>
     <string name="d_applock_disk_note">En un SSD o en un sistema de archivos copy-on-write (APFS, btrfs), sobrescribir un archivo no garantiza que los datos antiguos desaparezcan, así que alguien que tenga el disco podría recuperar una clave secreta sin frase de contraseña. Las claves con frase de contraseña siguen protegidas por ella.</string>
+    <string name="d_applock_disk_note_sealed">En este ordenador, los archivos de claves también están sellados con una clave que guarda %1$s, y un borrado elimina primero esa clave. Lo que el disco aún conserve de ellos después solo se abre con tu inicio de sesión en este ordenador.</string>
+    <string name="d_keywrap_err_missing">Los archivos de claves de este ordenador están sellados con una clave que guarda el sistema operativo, y esa clave ya no existe. No se pueden abrir.</string>
+    <string name="d_keywrap_err_unavailable">Los archivos de claves de este ordenador están sellados con una clave que guarda el sistema operativo, y ahora mismo no se puede acceder a su almacén de claves.</string>
+    <string name="d_keywrap_err_damaged">Un archivo de claves sellado no se abre con la clave de este ordenador. Se ha modificado, o procede de otro ordenador o de otra cuenta de usuario.</string>
+    <string name="d_keywrap_problem_title">No se pueden abrir los archivos de claves</string>
+    <string name="d_keywrap_help_missing">Esto ocurre cuando se ha vaciado el almacén de claves o cuando la carpeta de datos se copió desde otro ordenador u otra cuenta de usuario. Para empezar de nuevo, usa Borrar todos los datos y después restaura tus claves desde una copia de seguridad de PGPony.</string>
+    <string name="d_keywrap_help_unavailable">Desbloquea o inicia el almacén de claves (en Linux, el llavero de tu sesión de escritorio) y vuelve a abrir PGPony.</string>
+    <string name="d_about_keywrap_label">Archivos de claves</string>
+    <string name="d_about_keywrap_on">Sellados con una clave que guarda %1$s</string>
+    <string name="d_about_keywrap_off">Sin sellar: ningún almacén de claves respondió en este ordenador</string>
     <!-- 3.1.0 (plan 3b): English that used to skip tr(). -->
     <string name="d_err_unexpected">Algo salió mal de forma inesperada. Inténtalo de nuevo y, si sigue pasando, informa del problema.</string>
     <string name="d_net_err_onion_no_proxy">Una dirección .onion solo se puede alcanzar a través de Tor y no hay ningún proxy configurado, así que no se envió nada.</string>

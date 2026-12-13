@@ -203,6 +203,24 @@ Built Dec 12 (stage 1, the portable half, no OS binding yet): `KeyFileWrap.kt` a
   attribute value of its own, with `-DrunSecretService=true`, in a desktop session only. The SecretSchema is
   laid out by hand for 64-bit Linux and the calls take variable arguments, so this is the binding most in need
   of its run on both amd64 and arm64.
+  Run Dec 12 in the Debian VM, in a desktop session: 2 tests, 0 skipped, 0 failures. Not run on amd64.
+- Stage 5, written Dec 12: the messages, and who seals.
+  - Decided Dec 12: only the packaged app seals (`OsKeyStores.sealsByDefault`, from `jpackage.app-path`). A
+    development run shares its data folder with the installed app, which on 3.1.1 cannot read sealed files, so
+    `gradlew run` and the tests keep plain files. `-Dpgpony.keyFileWrap=true` seals from a development run and
+    `=false` keeps a packaged app plain. From this stage on, ANY packaged build from main seals the data folder
+    of the user who runs it, the build made for the signed-build checks included.
+  - `KeyFileWrapException` carries a sentence the user can read (key gone, store not reachable, file does not
+    open), so the command line and a failed operation say it. The store finds the first two once, when it
+    opens (`KeyMaterialStore.wrapProblem`), and the app says it in one dialog at start (`KeyFileWrapNotice`)
+    with what to do: Clear All Data and restore from a backup, or unlock or start the key store.
+  - About gets a Key files line: sealed and by which store, not sealed because no store answered, or the
+    problem. Nothing is shown for a portable copy or a development run.
+  - The duress PIN setup keeps its 3.1.0 disk note and, where the files are sealed, adds what that gives and
+    no more: the wipe removes the OS-held key first, and what the disk still holds opens only with the user's
+    sign-in to the computer.
+  - Ten new strings in English and the eleven current languages, re-read by a second reader; Polish in the
+    final sweep.
 - What "destroy the key" is worth, found while building the bindings (Dec 12). The Why above says destroying
   one OS-held key closes the gap "whatever the disk does". That holds only as far as the OS store itself can
   forget. The DPAPI blob is a file on the same disk, and the login keychain and the Secret Service keep their
@@ -212,8 +230,7 @@ Built Dec 12 (stage 1, the portable half, no OS binding yet): `KeyFileWrap.kt` a
   text must say that much and no more. A key a chip can be told to forget would close the gap for real
   (section 1's TPM and Secure Enclave keys are the nearest thing); wrapping the wrapping key with one is a
   possible later step, not in this plan.
-- Still to do: the three bindings, one stage each (macOS Keychain, Windows DPAPI, Linux Secret Service); what the
-  user sees for the key-gone and store-unreachable cases (new strings, so with the first binding); the same
+- Still to do: the same
   wrap for `platform-keys.json`, the Linux `platform/` blobs and 8.1.4's `ssh/` folder; and a release note that
   3.1.1 cannot read a data folder once 4.0.0 has sealed it.
 

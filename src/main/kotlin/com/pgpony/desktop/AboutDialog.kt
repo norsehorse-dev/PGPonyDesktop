@@ -94,6 +94,22 @@ fun AboutDialog(state: DesktopState, onDismiss: () -> Unit) {
                 LabeledValue(label = tr("d_about_portable_label"), value = dir.toString(), monospace = true)
             }
 
+            // 4.0.0 (plan section 2): whether the key files are sealed with a key the OS holds.
+            // Nothing is shown where sealing does not apply (a portable copy, a development run).
+            val materials = state.repository.materials
+            val wrapProblem = materials.wrapProblem
+            val sealedBy = materials.sealedBy
+            val keyFilesLine = when {
+                wrapProblem != null -> tr(wrapProblem.stringKey)
+                sealedBy != null -> tr("d_about_keywrap_on", sealedBy)
+                materials.wrapRefused -> tr("d_about_keywrap_off")
+                else -> null
+            }
+            if (keyFilesLine != null) {
+                Spacer(Modifier.height(Spacing.Medium))
+                LabeledValue(label = tr("d_about_keywrap_label"), value = keyFilesLine)
+            }
+
             Spacer(Modifier.height(Spacing.Medium))
             // The first thing anyone will be asked for in a bug report, and the last thing a user
             // can be expected to assemble on their own.

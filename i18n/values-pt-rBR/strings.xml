@@ -1008,6 +1008,16 @@
     <string name="d_applock_idle_never">Só ao abrir, quando o computador é bloqueado ou manualmente</string>
     <string name="d_applock_not_touched">Não são afetados: chaves em uma chave de segurança de hardware (ela tem o próprio PIN), backups que você salvou fora do PGPony e cópias do disco deste computador feitas antes de o PIN ser digitado.</string>
     <string name="d_applock_disk_note">Em um SSD ou em um sistema de arquivos copy-on-write (APFS, btrfs), sobrescrever um arquivo não garante que os dados antigos sumam, então uma chave secreta sem frase-senha pode ser recuperada por alguém que tenha o disco. Chaves com frase-senha continuam protegidas por ela.</string>
+    <string name="d_applock_disk_note_sealed">Neste computador, os arquivos de chave também estão selados com uma chave guardada por %1$s, e uma limpeza remove essa chave primeiro. O que o disco ainda guardar deles depois só abre com o seu login neste computador.</string>
+    <string name="d_keywrap_err_missing">Os arquivos de chave deste computador estão selados com uma chave guardada pelo sistema operacional, e essa chave não existe mais. Não é possível abri-los.</string>
+    <string name="d_keywrap_err_unavailable">Os arquivos de chave deste computador estão selados com uma chave guardada pelo sistema operacional, e o armazenamento de chaves dele não pode ser acessado no momento.</string>
+    <string name="d_keywrap_err_damaged">Um arquivo de chave selado não abre com a chave deste computador. Ele foi alterado ou veio de outro computador ou de outra conta de usuário.</string>
+    <string name="d_keywrap_problem_title">Não é possível abrir os arquivos de chave</string>
+    <string name="d_keywrap_help_missing">Isso acontece quando o armazenamento de chaves foi limpo ou quando a pasta de dados foi copiada de outro computador ou de outra conta de usuário. Para recomeçar, use Limpar todos os dados e depois restaure suas chaves a partir de um backup do PGPony.</string>
+    <string name="d_keywrap_help_unavailable">Desbloqueie ou inicie o armazenamento de chaves (no Linux, o chaveiro da sua sessão de desktop) e abra o PGPony novamente.</string>
+    <string name="d_about_keywrap_label">Arquivos de chave</string>
+    <string name="d_about_keywrap_on">Selados com uma chave guardada por %1$s</string>
+    <string name="d_about_keywrap_off">Não selados: nenhum armazenamento de chaves respondeu neste computador</string>
     <!-- 3.1.0 (plan 3b): English that used to skip tr(). -->
     <string name="d_err_unexpected">Algo inesperado deu errado. Tente de novo e, se continuar acontecendo, relate o problema.</string>
     <string name="d_net_err_onion_no_proxy">Um endereço .onion só pode ser acessado pelo Tor, e nenhum proxy está definido, então nada foi enviado.</string>

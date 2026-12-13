@@ -979,6 +979,16 @@
     <string name="d_applock_idle_never">仅在启动时、电脑锁定时或手动锁定</string>
     <string name="d_applock_not_touched">不受影响的内容：硬件密钥上的密钥（它有自己的 PIN）、你存储在 PGPony 之外的备份，以及在输入 PIN 之前制作的此电脑磁盘副本。</string>
     <string name="d_applock_disk_note">在 SSD 或写时复制文件系统（APFS、btrfs）上，覆盖文件并不能保证旧数据被清除，因此拿到磁盘的人可能恢复没有口令的私钥。有口令的密钥仍受口令保护。</string>
+    <string name="d_applock_disk_note_sealed">在此电脑上，密钥文件还由 %1$s 保管的密钥封存，清除时会先删除该密钥。此后磁盘上可能残留的内容，只有用你的账户登录此电脑后才能打开。</string>
+    <string name="d_keywrap_err_missing">此电脑上的密钥文件由操作系统保管的密钥封存，而该密钥已不存在。这些文件无法打开。</string>
+    <string name="d_keywrap_err_unavailable">此电脑上的密钥文件由操作系统保管的密钥封存，但目前无法访问其密钥存储。</string>
+    <string name="d_keywrap_err_damaged">封存的密钥文件无法用此电脑的密钥打开。该文件已被更改，或来自其他电脑或其他用户账户。</string>
+    <string name="d_keywrap_problem_title">无法打开密钥文件</string>
+    <string name="d_keywrap_help_missing">密钥存储被清空，或数据文件夹是从其他电脑或其他用户账户复制而来时，会出现这种情况。如需重新开始，请使用「清除所有数据」，然后从 PGPony 备份中恢复你的密钥。</string>
+    <string name="d_keywrap_help_unavailable">请解锁或启动密钥存储（在 Linux 上是桌面会话的密钥环），然后重新打开 PGPony。</string>
+    <string name="d_about_keywrap_label">密钥文件</string>
+    <string name="d_about_keywrap_on">已用 %1$s 保管的密钥封存</string>
+    <string name="d_about_keywrap_off">未封存：此电脑上没有密钥存储响应</string>
     <!-- 3.1.0 (plan 3b): English that used to skip tr(). -->
     <string name="d_err_unexpected">发生了意外错误。请重试，如果问题反复出现，请报告此问题。</string>
     <string name="d_net_err_onion_no_proxy">.onion 地址只能通过 Tor 访问，但未设置代理，因此未发送任何内容。</string>

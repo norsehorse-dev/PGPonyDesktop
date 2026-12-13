@@ -71,6 +71,9 @@ class KeyFileWrapTest {
         val os = FakeOsKeyStore()
         val store = KeyMaterialStore(dir, wrap = KeyFileWrap(os))
         assertTrue(store.sealsFiles)
+        assertEquals("Fake", store.sealedBy)
+        assertNull(store.wrapProblem)
+        assertFalse(store.wrapRefused)
         assertEquals(KeyFileWrap.KEY_BYTES, os.key?.size, "the first start makes the key")
         store.storePublic(fpA, pubA)
         store.storeSecret(fpA, secA)
@@ -169,6 +172,8 @@ class KeyFileWrapTest {
         val elsewhere = FakeOsKeyStore()
         val store = KeyMaterialStore(dir, wrap = KeyFileWrap(elsewhere))
         assertFalse(store.sealsFiles)
+        assertNull(store.sealedBy)
+        assertEquals(KeyFileWrapException.Reason.KEY_MISSING, store.wrapProblem, "said once, when the store opens")
         assertNull(elsewhere.key, "a new key would open none of the files, so none is made")
         val read = assertFailsWith<KeyFileWrapException> { store.loadSecret(fpA) }
         assertEquals(KeyFileWrapException.Reason.KEY_MISSING, read.reason)
@@ -182,8 +187,15 @@ class KeyFileWrapTest {
         assertEquals(KeyFileWrapException.Reason.DAMAGED, wrong.reason)
 
         // With no OS key store at all in this run, a sealed file is named as such.
-        val none = assertFailsWith<KeyFileWrapException> { KeyMaterialStore(dir).loadSecret(fpA) }
+        val plain = KeyMaterialStore(dir)
+        assertEquals(KeyFileWrapException.Reason.NOT_AVAILABLE, plain.wrapProblem)
+        val none = assertFailsWith<KeyFileWrapException> { plain.loadSecret(fpA) }
         assertEquals(KeyFileWrapException.Reason.NOT_AVAILABLE, none.reason)
+
+        // A store that is there and does not answer: the same, and the files are not given up on.
+        val silent = KeyMaterialStore(dir, wrap = KeyFileWrap(FakeOsKeyStore().apply { broken = true }))
+        assertEquals(KeyFileWrapException.Reason.NOT_AVAILABLE, silent.wrapProblem)
+        assertFalse(silent.wrapRefused)
     }
 
     @Test
@@ -192,9 +204,26 @@ class KeyFileWrapTest {
         val os = FakeOsKeyStore().apply { broken = true }
         val store = KeyMaterialStore(dir, wrap = KeyFileWrap(os))
         assertFalse(store.sealsFiles)
+        assertTrue(store.wrapRefused, "About says the files are not sealed")
+        assertNull(store.wrapProblem)
         store.storeSecret(fpA, secA)
         assertFalse(sealed(sec(dir, fpA)))
         assertEquals(secA, store.loadSecret(fpA))
+    }
+
+    @Test
+    fun theMessagesAreSentencesAndADevelopmentRunDoesNotSeal() {
+        for (reason in KeyFileWrapException.Reason.entries) {
+            val message = KeyFileWrapException(reason).message.orEmpty()
+            assertTrue(message.length > 40 && !message.startsWith("d_"), "a sentence, not a key: $message")
+            assertFalse(tr(keyFileWrapHelpKey(reason)).startsWith("d_"))
+        }
+        // A test run is not the packaged app, so unless the switch is set nothing here seals.
+        if (System.getProperty(OsKeyStores.SWITCH) == null) {
+            assertFalse(OsKeyStores.sealsByDefault())
+            assertNull(OsKeyStores.current())
+            assertNull(KeyFileWrap.default())
+        }
     }
 
     @Test

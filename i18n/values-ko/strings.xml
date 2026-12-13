@@ -979,6 +979,16 @@
     <string name="d_applock_idle_never">실행할 때, 컴퓨터가 잠길 때, 직접 잠글 때만</string>
     <string name="d_applock_not_touched">영향을 받지 않는 것: 하드웨어 보안 키에 있는 키(자체 PIN이 있음), PGPony 밖에 저장한 백업, PIN을 입력하기 전에 만들어진 이 컴퓨터 디스크의 사본.</string>
     <string name="d_applock_disk_note">SSD나 copy-on-write 파일 시스템(APFS, btrfs)에서는 파일을 덮어써도 이전 데이터가 사라진다고 보장할 수 없으므로, 비밀구절이 없는 개인 키는 디스크를 손에 넣은 사람이 복구할 수 있습니다. 비밀구절이 있는 키는 계속 비밀구절로 보호됩니다.</string>
+    <string name="d_applock_disk_note_sealed">이 컴퓨터에서는 키 파일이 %1$s에 보관된 키로도 봉인되어 있으며, 초기화할 때 그 키부터 삭제됩니다. 그 뒤에 디스크에 남아 있을 수 있는 데이터는 본인 계정으로 이 컴퓨터에 로그인해야만 열 수 있습니다.</string>
+    <string name="d_keywrap_err_missing">이 컴퓨터의 키 파일은 운영 체제가 보관하는 키로 봉인되어 있는데, 그 키가 없어졌습니다. 키 파일을 열 수 없습니다.</string>
+    <string name="d_keywrap_err_unavailable">이 컴퓨터의 키 파일은 운영 체제가 보관하는 키로 봉인되어 있는데, 지금은 그 키 저장소에 접근할 수 없습니다.</string>
+    <string name="d_keywrap_err_damaged">봉인된 키 파일이 이 컴퓨터의 키로 열리지 않습니다. 파일이 변경되었거나, 다른 컴퓨터 또는 다른 사용자 계정의 파일입니다.</string>
+    <string name="d_keywrap_problem_title">키 파일을 열 수 없습니다</string>
+    <string name="d_keywrap_help_missing">키 저장소가 지워졌거나, 데이터 폴더를 다른 컴퓨터 또는 다른 사용자 계정에서 복사해 온 경우에 발생합니다. 다시 시작하려면 ‘모든 데이터 지우기’를 실행한 다음 PGPony 백업에서 키를 복구하세요.</string>
+    <string name="d_keywrap_help_unavailable">키 저장소(Linux에서는 데스크톱 세션의 키링)를 잠금 해제하거나 시작한 다음 PGPony를 다시 여세요.</string>
+    <string name="d_about_keywrap_label">키 파일</string>
+    <string name="d_about_keywrap_on">%1$s에 보관된 키로 봉인됨</string>
+    <string name="d_about_keywrap_off">봉인되지 않음: 이 컴퓨터에서 응답한 키 저장소가 없습니다</string>
     <!-- 3.1.0 (plan 3b): English that used to skip tr(). -->
     <string name="d_err_unexpected">예상하지 못한 문제가 발생했습니다. 다시 시도해 보시고, 계속 발생하면 신고해 주세요.</string>
     <string name="d_net_err_onion_no_proxy">.onion 주소는 Tor를 통해서만 접속할 수 있는데 프록시가 설정되어 있지 않아 아무것도 보내지 않았습니다.</string>

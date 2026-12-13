@@ -7,10 +7,9 @@
 // wipe destroy that one key first. Whatever the disk still holds afterwards opens nothing.
 //
 // This file is the portable half: the file format, the key's life, and the seam the OS bindings
-// sit behind (OsKeyStore). While the section is being built, OsKeyStores.current() answers null
-// unless a build is started with its switch, so installed copies keep writing plain armored
-// files. Portable copies and a --data-dir on a drive never wrap (3.1.0 plan 3e.5: passphrase
-// only there).
+// sit behind (OsKeyStore). Only the packaged app seals: a development run keeps plain files
+// unless it is started with the switch (OsKeyStores has the reason). Portable copies and a
+// --data-dir on a drive never wrap (3.1.0 plan 3e.5: passphrase only there).
 //
 // A wrapped file:  "PGPonyKW" 0x01 | 12-octet nonce | AES-256-GCM ciphertext and tag
 // The associated data is the nine header octets followed by the file's name in UTF-8, so a
@@ -45,14 +44,15 @@ interface OsKeyStore {
     fun delete()
 }
 
-class KeyFileWrapException(val reason: Reason, cause: Throwable? = null) : IOException(reason.text, cause) {
-    enum class Reason(val text: String) {
+class KeyFileWrapException(val reason: Reason, cause: Throwable? = null) : IOException(tr(reason.stringKey), cause) {
+    /** [stringKey] names the message the user reads, in the app and on the command line. */
+    enum class Reason(val stringKey: String) {
         /** Wrapped files exist and the OS no longer holds their key (cleared, another account, another computer). */
-        KEY_MISSING("The key files are wrapped with a key held by this computer, and that key is gone."),
+        KEY_MISSING("d_keywrap_err_missing"),
         /** Wrapped files exist and no OS key store answers in this run. */
-        NOT_AVAILABLE("The key files are wrapped with a key held by this computer, and its store cannot be reached."),
+        NOT_AVAILABLE("d_keywrap_err_unavailable"),
         /** The file does not open with this computer's key: changed, cut short, renamed, or from another computer. */
-        DAMAGED("A wrapped key file does not open with this computer's key.")
+        DAMAGED("d_keywrap_err_damaged")
     }
 }
 
@@ -66,6 +66,14 @@ class KeyFileWrap(private val os: OsKeyStore) {
 
     /** True when the OS holds the wrapping key. False after [destroyKey] and when the store cannot be read. */
     fun hasKey(): Boolean = runCatching { synchronized(lock) { loadLocked() } != null }.getOrDefault(false)
+
+    /** Why there is no key to use: gone from a store that answers, or a store that does not answer. */
+    fun missingReason(): KeyFileWrapException.Reason = try {
+        synchronized(lock) { loadLocked() }
+        KeyFileWrapException.Reason.KEY_MISSING
+    } catch (e: KeyFileWrapException) {
+        e.reason
+    }
 
     /** Make the wrapping key when the OS holds none. An existing key is kept. */
     fun createKey() {
@@ -169,15 +177,25 @@ class KeyFileWrap(private val os: OsKeyStore) {
 object OsKeyStores {
 
     /**
-     * The system property that turns sealing on while section 2 is being built. Without it no
-     * build seals anything, so a dev build never seals the data folder an installed 3.1.1 still
-     * reads. It goes away when the section is finished and sealing becomes the default.
+     * A system property that overrides the rule below: "true" seals from a development run,
+     * "false" keeps a packaged app's files plain.
      */
     const val SWITCH = "pgpony.keyFileWrap"
 
+    /**
+     * True for the packaged app (the launcher sets `jpackage.app-path`), false for `gradlew run`
+     * and the tests. A development run shares its data folder with the installed app, and an
+     * installed 3.1.1 cannot read sealed files, so only the packaged app seals (decided Dec 12).
+     */
+    fun sealsByDefault(): Boolean = !System.getProperty("jpackage.app-path").isNullOrBlank()
+
     /** The binding for this operating system. Whether its store answers is only known by asking it. */
     fun current(): OsKeyStore? {
-        if (System.getProperty(SWITCH) != "true") return null
+        when (System.getProperty(SWITCH)) {
+            "true" -> Unit
+            "false" -> return null
+            else -> if (!sealsByDefault()) return null
+        }
         return when {
             MacKeychainKeyStore.isSupported() -> MacKeychainKeyStore()
             WindowsDpapiKeyStore.isSupported() -> WindowsDpapiKeyStore(Config.dataDir.resolve(WindowsDpapiKeyStore.FILE_NAME))

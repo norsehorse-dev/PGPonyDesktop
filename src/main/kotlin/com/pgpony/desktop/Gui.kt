@@ -850,6 +850,8 @@ private fun guiApplication() = application {
                 AppLockScreen(state)
             } else {
                 App(state)
+                // 4.0.0 (plan section 2): sealed key files that cannot be opened are said once, at start.
+                KeyFileWrapNotice(state)
                 if (showAbout) AboutDialog(state) { showAbout = false }
                 // 3.0.0: a secret key for a held contact, from any import, waits here for its passphrase.
                 val waitingSecrets by state.repository.pendingSecrets.collectAsState()

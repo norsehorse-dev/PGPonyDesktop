@@ -63,14 +63,32 @@ class KeyMaterialStore(
 
     private val wrapState: WrapState
 
+    /**
+     * Why sealed files in this folder cannot be opened, or null when nothing is wrong: their key
+     * is gone, or no OS key store answers in this run. Found once, when the store opens.
+     */
+    val wrapProblem: KeyFileWrapException.Reason?
+
     init {
         OwnerOnlyPaths.createPrivateDirectories(dir)
         OwnerOnlyPaths.restrictTree(dir)
-        wrapState = if (wrap == null) WrapState.OFF else openWrap(wrap)
+        if (wrap == null) {
+            wrapState = WrapState.OFF
+            wrapProblem = if (keyFiles().any { isSealed(it) }) KeyFileWrapException.Reason.NOT_AVAILABLE else null
+        } else {
+            wrapState = openWrap(wrap)
+            wrapProblem = if (wrapState == WrapState.LOST) wrap.missingReason() else null
+        }
     }
 
     /** True when this store writes sealed files. */
     val sealsFiles: Boolean get() = wrapState == WrapState.ON
+
+    /** The name of the OS key store the files are sealed with ("Keychain"), or null when they are plain. */
+    val sealedBy: String? get() = if (wrapState == WrapState.ON) wrap?.storeName else null
+
+    /** True when an OS key store was there to use and the files stayed plain, because it would not make a key. */
+    val wrapRefused: Boolean get() = wrap != null && wrapState == WrapState.OFF
 
     /**
      * Destroy the key the files are sealed with (Clear All Data and the duress wipe, before any

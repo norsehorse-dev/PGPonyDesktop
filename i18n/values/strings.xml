@@ -1139,6 +1139,16 @@
     <string name="d_applock_idle_never">Only at launch, when the computer locks, or by hand</string>
     <string name="d_applock_not_touched">Not touched: keys on a hardware security key (it keeps its own PIN), backups you saved outside PGPony, and copies of this computer\'s disk made before the PIN was entered.</string>
     <string name="d_applock_disk_note">On an SSD or a copy-on-write file system (APFS, btrfs), overwriting a file does not guarantee the old data is gone, so a secret key without a passphrase may be recoverable by someone who has the disk. Keys with a passphrase stay protected by it.</string>
+    <string name="d_applock_disk_note_sealed">On this computer the key files are also sealed with a key kept by %1$s, and a wipe removes that key first. What the disk may still hold of them afterwards opens only with your sign-in to this computer.</string>
+    <string name="d_keywrap_err_missing">The key files on this computer are sealed with a key kept by the operating system, and that key is gone. They cannot be opened.</string>
+    <string name="d_keywrap_err_unavailable">The key files on this computer are sealed with a key kept by the operating system, and its key store cannot be reached right now.</string>
+    <string name="d_keywrap_err_damaged">A sealed key file does not open with this computer\'s key. It was changed, or it comes from another computer or user account.</string>
+    <string name="d_keywrap_problem_title">Key files cannot be opened</string>
+    <string name="d_keywrap_help_missing">This happens when the key store was cleared, or the data folder was copied from another computer or user account. To start again, use Clear All Data, then restore your keys from a PGPony backup.</string>
+    <string name="d_keywrap_help_unavailable">Unlock or start the key store (on Linux, the keyring of your desktop session), then open PGPony again.</string>
+    <string name="d_about_keywrap_label">Key files</string>
+    <string name="d_about_keywrap_on">Sealed with a key kept by %1$s</string>
+    <string name="d_about_keywrap_off">Not sealed: no key store answered on this computer</string>
     <!-- 3.1.0 (plan 3b): English that used to skip tr(). -->
     <string name="d_err_unexpected">Something unexpected went wrong. Try again, and if it keeps happening, please report it.</string>
     <string name="d_net_err_onion_no_proxy">An .onion address can only be reached through Tor, and no proxy is set, so nothing was sent.</string>

@@ -322,6 +322,7 @@ fun AppLockSection(state: DesktopState) {
             onDone = { action = null; refreshTick++ }
         )
         LockAction.SET_DURESS -> DuressSetupFlow(
+            sealedBy = state.repository.materials.sealedBy,
             onDismiss = { action = null },
             onDone = { action = null; refreshTick++ }
         )
@@ -509,7 +510,7 @@ private fun PinEntryDialog(
 
 /** The duress PIN: what it does and what it cannot reach first, then the PIN itself. */
 @Composable
-private fun DuressSetupFlow(onDismiss: () -> Unit, onDone: () -> Unit) {
+private fun DuressSetupFlow(sealedBy: String?, onDismiss: () -> Unit, onDone: () -> Unit) {
     var understood by remember { mutableStateOf(false) }
     if (!understood) {
         BrandDialog(
@@ -523,6 +524,11 @@ private fun DuressSetupFlow(onDismiss: () -> Unit, onDone: () -> Unit) {
                     Text(tr("d_applock_not_touched"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.height(Spacing.Small))
                     Text(tr("d_applock_disk_note"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    // 4.0.0 (plan section 2): what sealing adds to a wipe, and no more than that.
+                    if (sealedBy != null) {
+                        Spacer(Modifier.height(Spacing.Small))
+                        Text(tr("d_applock_disk_note_sealed", sealedBy), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
             },
             confirmButton = { TextButton(onClick = { understood = true }) { Text(tr("common_button_continue")) } },

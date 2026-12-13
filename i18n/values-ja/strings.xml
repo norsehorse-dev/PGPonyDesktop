@@ -979,6 +979,16 @@
     <string name="d_applock_idle_never">起動時、コンピューターのロック時、手動でロックしたときのみ</string>
     <string name="d_applock_not_touched">影響を受けないもの: ハードウェアキー上の鍵（キー独自の PIN もそのまま残ります）、PGPony の外に保存したバックアップ、PIN の入力前に取得されたこのコンピューターのディスクのコピー。</string>
     <string name="d_applock_disk_note">SSD やコピーオンライト方式のファイルシステム（APFS、btrfs）では、ファイルを上書きしても古いデータが消えるとは限りません。そのため、パスフレーズのない秘密鍵は、ディスクを入手した人に復元される可能性があります。パスフレーズのある鍵は、引き続きパスフレーズで保護されます。</string>
+    <string name="d_applock_disk_note_sealed">このコンピューターでは、鍵ファイルは %1$s が保管する鍵でも封印されており、消去の際にはまずその鍵が削除されます。その後もディスクに残っている可能性のあるデータは、このコンピューターにご自身のアカウントでサインインしなければ開けません。</string>
+    <string name="d_keywrap_err_missing">このコンピューターの鍵ファイルは、オペレーティングシステムが保管する鍵で封印されていますが、その鍵がなくなっています。鍵ファイルを開くことはできません。</string>
+    <string name="d_keywrap_err_unavailable">このコンピューターの鍵ファイルは、オペレーティングシステムが保管する鍵で封印されていますが、現在その鍵の保管場所にアクセスできません。</string>
+    <string name="d_keywrap_err_damaged">封印された鍵ファイルを、このコンピューターの鍵で開けません。ファイルが変更されたか、別のコンピューターまたは別のユーザーアカウントのものです。</string>
+    <string name="d_keywrap_problem_title">鍵ファイルを開けません</string>
+    <string name="d_keywrap_help_missing">鍵の保管場所が消去された場合や、データフォルダーを別のコンピューターまたは別のユーザーアカウントからコピーした場合に起こります。やり直すには、「すべてのデータを削除」を実行してから、PGPony のバックアップから鍵を復元してください。</string>
+    <string name="d_keywrap_help_unavailable">鍵の保管場所（Linux ではデスクトップセッションのキーリング）のロックを解除するか起動してから、PGPony を開き直してください。</string>
+    <string name="d_about_keywrap_label">鍵ファイル</string>
+    <string name="d_about_keywrap_on">%1$s が保管する鍵で封印されています</string>
+    <string name="d_about_keywrap_off">封印されていません: このコンピューターでは鍵の保管場所が応答しませんでした</string>
     <!-- 3.1.0 (plan 3b): English that used to skip tr(). -->
     <string name="d_err_unexpected">予期しない問題が発生しました。もう一度お試しください。繰り返し発生する場合は報告してください。</string>
     <string name="d_net_err_onion_no_proxy">.onion アドレスには Tor 経由でしか接続できませんが、プロキシが設定されていないため、何も送信されませんでした。</string>

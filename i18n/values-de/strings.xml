@@ -1008,6 +1008,16 @@
     <string name="d_applock_idle_never">Nur beim Start, wenn der Computer gesperrt wird, oder von Hand</string>
     <string name="d_applock_not_touched">Nicht betroffen: Schlüssel auf einem Hardware-Sicherheitsschlüssel (er hat seine eigene PIN), Backups, die du außerhalb von PGPony gespeichert hast, und Kopien des Datenträgers dieses Computers, die vor der Eingabe der PIN angefertigt wurden.</string>
     <string name="d_applock_disk_note">Auf einer SSD oder einem Copy-on-Write-Dateisystem (APFS, btrfs) garantiert das Überschreiben einer Datei nicht, dass die alten Daten weg sind. Ein geheimer Schlüssel ohne Passphrase kann daher für jemanden, der den Datenträger hat, wiederherstellbar sein. Schlüssel mit Passphrase bleiben durch sie geschützt.</string>
+    <string name="d_applock_disk_note_sealed">Auf diesem Computer sind die Schlüsseldateien zusätzlich mit einem Schlüssel versiegelt, den %1$s verwahrt, und beim Löschen wird dieser Schlüssel zuerst entfernt. Was der Datenträger danach noch von ihnen enthält, lässt sich nur mit deiner Anmeldung an diesem Computer öffnen.</string>
+    <string name="d_keywrap_err_missing">Die Schlüsseldateien auf diesem Computer sind mit einem Schlüssel versiegelt, den das Betriebssystem verwahrt, und dieser Schlüssel ist nicht mehr vorhanden. Sie lassen sich nicht öffnen.</string>
+    <string name="d_keywrap_err_unavailable">Die Schlüsseldateien auf diesem Computer sind mit einem Schlüssel versiegelt, den das Betriebssystem verwahrt, und dessen Schlüsselspeicher ist gerade nicht erreichbar.</string>
+    <string name="d_keywrap_err_damaged">Eine versiegelte Schlüsseldatei lässt sich mit dem Schlüssel dieses Computers nicht öffnen. Sie wurde verändert oder stammt von einem anderen Computer oder Benutzerkonto.</string>
+    <string name="d_keywrap_problem_title">Schlüsseldateien lassen sich nicht öffnen</string>
+    <string name="d_keywrap_help_missing">Das passiert, wenn der Schlüsselspeicher geleert wurde oder der Datenordner von einem anderen Computer oder Benutzerkonto kopiert wurde. Um neu zu beginnen, wähle „Alle Daten löschen“ und stelle deine Schlüssel danach aus einer PGPony-Sicherung wieder her.</string>
+    <string name="d_keywrap_help_unavailable">Entsperre oder starte den Schlüsselspeicher (unter Linux den Schlüsselbund deiner Desktop-Sitzung) und öffne PGPony dann erneut.</string>
+    <string name="d_about_keywrap_label">Schlüsseldateien</string>
+    <string name="d_about_keywrap_on">Versiegelt mit einem Schlüssel, den %1$s verwahrt</string>
+    <string name="d_about_keywrap_off">Nicht versiegelt: Auf diesem Computer hat kein Schlüsselspeicher geantwortet</string>
     <!-- 3.1.0 (plan 3b): English that used to skip tr(). -->
     <string name="d_err_unexpected">Etwas Unerwartetes ist schiefgegangen. Versuch es noch einmal, und wenn es weiter passiert, melde es bitte.</string>
     <string name="d_net_err_onion_no_proxy">Eine .onion-Adresse ist nur über Tor erreichbar, und es ist kein Proxy festgelegt, daher wurde nichts gesendet.</string>

@@ -1008,6 +1008,16 @@
     <string name="d_applock_idle_never">Yalnızca açılışta, bilgisayar kilitlendiğinde veya elle</string>
     <string name="d_applock_not_touched">Dokunulmayanlar: donanım güvenlik anahtarındaki anahtarlar (kendi PIN\'i vardır), PGPony dışına kaydettiğiniz yedekler ve PIN girilmeden önce alınmış bu bilgisayarın disk kopyaları.</string>
     <string name="d_applock_disk_note">SSD\'de veya yazarken kopyalayan (copy-on-write) bir dosya sisteminde (APFS, btrfs) bir dosyanın üzerine yazmak eski verilerin gittiğini garanti etmez; bu yüzden parola ifadesi olmayan bir gizli anahtar, diski eline geçiren biri tarafından kurtarılabilir. Parola ifadesi olan anahtarlar onunla korunmaya devam eder.</string>
+    <string name="d_applock_disk_note_sealed">Bu bilgisayarda anahtar dosyaları ayrıca %1$s tarafından saklanan bir anahtarla mühürlüdür ve silme işlemi önce o anahtarı kaldırır. Sonrasında diskte onlardan kalabilecek veriler yalnızca bu bilgisayardaki oturum açma bilgilerinizle açılır.</string>
+    <string name="d_keywrap_err_missing">Bu bilgisayardaki anahtar dosyaları, işletim sisteminin sakladığı bir anahtarla mühürlü ve o anahtar artık yok. Dosyalar açılamaz.</string>
+    <string name="d_keywrap_err_unavailable">Bu bilgisayardaki anahtar dosyaları, işletim sisteminin sakladığı bir anahtarla mühürlü ve anahtar deposuna şu anda erişilemiyor.</string>
+    <string name="d_keywrap_err_damaged">Mühürlü bir anahtar dosyası bu bilgisayarın anahtarıyla açılmıyor. Dosya değiştirilmiş ya da başka bir bilgisayardan veya kullanıcı hesabından gelmiş.</string>
+    <string name="d_keywrap_problem_title">Anahtar dosyaları açılamıyor</string>
+    <string name="d_keywrap_help_missing">Bu durum, anahtar deposu temizlendiğinde veya veri klasörü başka bir bilgisayardan ya da kullanıcı hesabından kopyalandığında ortaya çıkar. Baştan başlamak için “Tüm Verileri Temizle” seçeneğini kullanın, ardından anahtarlarınızı bir PGPony yedeğinden geri yükleyin.</string>
+    <string name="d_keywrap_help_unavailable">Anahtar deposunun (Linux\'ta masaüstü oturumunuzun anahtarlığının) kilidini açın veya onu başlatın, sonra PGPony\'yi yeniden açın.</string>
+    <string name="d_about_keywrap_label">Anahtar dosyaları</string>
+    <string name="d_about_keywrap_on">%1$s tarafından saklanan bir anahtarla mühürlü</string>
+    <string name="d_about_keywrap_off">Mühürlü değil: bu bilgisayarda hiçbir anahtar deposu yanıt vermedi</string>
     <!-- 3.1.0 (plan 3b): English that used to skip tr(). -->
     <string name="d_err_unexpected">Beklenmedik bir sorun oluştu. Yeniden deneyin, sorun devam ederse lütfen bildirin.</string>
     <string name="d_net_err_onion_no_proxy">Bir .onion adresine yalnızca Tor üzerinden ulaşılabilir ancak proxy belirlenmemiş, bu yüzden hiçbir şey gönderilmedi.</string>
