@@ -73,6 +73,16 @@ class LinuxTpm(
     private val openDevice: () -> TpmDevice = { TpmrmDevice.open() }
 ) {
 
+    /**
+     * 4.0.0 (plan section 2): seals each key file with the key the operating system holds, like
+     * the OpenPGP key files. The blobs open only in the TPM that made them, but that TPM stays in
+     * the computer, so a blob the disk still holds after a wipe could be loaded again. Sealed, it
+     * also needs the OS-held key, which the wipe destroys first. Null, or a wrap with no key,
+     * leaves the files as they are (a portable copy never gets here, and a development run does
+     * not seal).
+     */
+    internal var wrap: KeyFileWrap? = null
+
     /** What is in a key's file: what it is for, and the two blobs TPM2_Create returned. */
     internal class Blob(val use: PlatformKeyUse, val privateBlob: ByteArray, val publicArea: ByteArray)
 
@@ -88,7 +98,7 @@ class LinuxTpm(
             }
         }
         val point = Tpm2.pointOf(publicArea)
-        OwnerOnlyPaths.writeAtomically(file, encode(Blob(use, privateBlob, publicArea)))
+        OwnerOnlyPaths.writeAtomically(file, seal(file, encode(Blob(use, privateBlob, publicArea))))
         return LinuxTpmKey(this, name, use, point)
     }
 
@@ -199,7 +209,29 @@ class LinuxTpm(
     private fun read(name: String): Blob {
         val file = fileOf(name)
         if (!Files.exists(file)) throw PlatformKeyException.KeyMissing("no TPM key is stored under this name")
-        return decode(Files.readAllBytes(file))
+        val stored = Files.readAllBytes(file)
+        if (!KeyFileWrap.isWrapped(stored)) {
+            // A file from before sealing: sealed now, so a later wipe covers it too.
+            runCatching {
+                val sealed = seal(file, stored)
+                if (sealed !== stored) OwnerOnlyPaths.writeAtomically(file, sealed)
+            }
+            return decode(stored)
+        }
+        val opened = try {
+            val w = wrap ?: throw KeyFileWrapException(KeyFileWrapException.Reason.NOT_AVAILABLE)
+            w.unwrap(file.fileName.toString(), stored)
+        } catch (e: KeyFileWrapException) {
+            // The key that sealed the file is gone or out of reach: to the caller, the TPM key is.
+            throw PlatformKeyException.KeyMissing(e.message ?: "the TPM key's file cannot be opened", e)
+        }
+        return decode(opened)
+    }
+
+    /** [bytes] sealed for [file] when there is an OS-held key to seal with, and as they are when not. */
+    private fun seal(file: Path, bytes: ByteArray): ByteArray {
+        val w = wrap ?: return bytes
+        return if (w.hasKey()) w.wrap(file.fileName.toString(), bytes) else bytes
     }
 
     companion object {
@@ -244,7 +276,7 @@ private class LinuxTpmKey(
 object LinuxTpmProvider : PlatformKeyProvider {
     const val FOLDER = "platform"
 
-    private val tpm by lazy { LinuxTpm(Config.dataDir.resolve(FOLDER)) }
+    private val tpm by lazy { LinuxTpm(Config.dataDir.resolve(FOLDER)).also { it.wrap = KeyFileWrap.default() } }
 
     fun isSupported(): Boolean = System.getProperty("os.name").orEmpty().startsWith("Linux", ignoreCase = true)
 

@@ -37,6 +37,20 @@ import kotlin.test.assertTrue
  * A TPM in software, for the six commands PGPony sends. Keys made by one instance load only in
  * that instance, as a real TPM's blobs load only in the TPM that made them.
  */
+/** The OS key store, in memory, for the test of sealed TPM key files. */
+private class TpmTestOsKeyStore : OsKeyStore {
+    private var key: ByteArray? = null
+    override val name = "Test"
+    override fun load(): ByteArray? = key?.copyOf()
+    override fun storeIfAbsent(key: ByteArray): ByteArray {
+        if (this.key == null) this.key = key.copyOf()
+        return this.key!!.copyOf()
+    }
+    override fun delete() {
+        key = null
+    }
+}
+
 internal class SoftwareTpm {
 
     private val created = HashMap<String, Pair<Int, SoftwareP256Key>>()   // private blob (hex) -> attributes, key
@@ -320,6 +334,48 @@ class LinuxTpmKeyTest {
         assertFalse(moved.exists("PGPony-test-sign"))
         assertFailsWith<PlatformKeyException.KeyMissing> { moved.open("PGPony-test-sign", PlatformKeyUse.SIGN) }
         moved.delete("PGPony-test-sign")
+    }
+
+    @Test
+    fun aKeyFileIsSealedWithTheOsHeldKeyAndIsMissingOnceThatKeyIsGone() {
+        val chip = SoftwareTpm()
+        val dir = tempDir()
+        val os = TpmTestOsKeyStore()
+        val wrap = KeyFileWrap(os).also { it.createKey() }
+        val tpm = LinuxTpm(dir, chip::open).also { it.wrap = wrap }
+
+        val key = tpm.generate("PGPony-test-sign", PlatformKeyUse.SIGN)
+        val file = dir.resolve("PGPony-test-sign.tpm")
+        assertTrue(KeyFileWrap.isWrapped(Files.readAllBytes(file)), "the file on disk is sealed")
+        key.sign(ByteArray(32) { 1 })
+        // Another copy of the app, with the same OS key, uses it too.
+        LinuxTpm(dir, chip::open).also { it.wrap = KeyFileWrap(os) }
+            .open("PGPony-test-sign", PlatformKeyUse.SIGN).sign(ByteArray(32) { 2 })
+
+        // A file written before sealing is sealed the first time it is read, and still works.
+        val oldDir = tempDir()
+        LinuxTpm(oldDir, chip::open).generate("PGPony-test-old", PlatformKeyUse.SIGN)
+        val oldFile = oldDir.resolve("PGPony-test-old.tpm")
+        assertFalse(KeyFileWrap.isWrapped(Files.readAllBytes(oldFile)))
+        val later = LinuxTpm(oldDir, chip::open).also { it.wrap = KeyFileWrap(os) }
+        later.open("PGPony-test-old", PlatformKeyUse.SIGN).sign(ByteArray(32) { 3 })
+        assertTrue(KeyFileWrap.isWrapped(Files.readAllBytes(oldFile)))
+        later.open("PGPony-test-old", PlatformKeyUse.SIGN).sign(ByteArray(32) { 4 })
+
+        // A store with no key seals nothing: the file is written as before.
+        val plainDir = tempDir()
+        LinuxTpm(plainDir, chip::open).also { it.wrap = KeyFileWrap(TpmTestOsKeyStore()) }
+            .generate("PGPony-test-plain", PlatformKeyUse.SIGN)
+        assertFalse(KeyFileWrap.isWrapped(Files.readAllBytes(plainDir.resolve("PGPony-test-plain.tpm"))))
+
+        // The wipe destroys the OS-held key first. The file, still on disk, is then a missing key,
+        // in the same TPM that made it.
+        wrap.destroyKey()
+        val after = LinuxTpm(dir, chip::open).also { it.wrap = KeyFileWrap(os) }
+        assertFailsWith<PlatformKeyException.KeyMissing> { after.open("PGPony-test-sign", PlatformKeyUse.SIGN) }
+        assertFailsWith<PlatformKeyException.KeyMissing> { LinuxTpm(dir, chip::open).open("PGPony-test-sign", PlatformKeyUse.SIGN) }
+        after.delete("PGPony-test-sign")
+        assertFalse(after.exists("PGPony-test-sign"))
     }
 
     @Test

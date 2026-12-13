@@ -230,9 +230,16 @@ Built Dec 12 (stage 1, the portable half, no OS binding yet): `KeyFileWrap.kt` a
   text must say that much and no more. A key a chip can be told to forget would close the gap for real
   (section 1's TPM and Secure Enclave keys are the nearest thing); wrapping the wrapping key with one is a
   possible later step, not in this plan.
-- Still to do: the same
-  wrap for `platform-keys.json`, the Linux `platform/` blobs and 8.1.4's `ssh/` folder; and a release note that
-  3.1.1 cannot read a data folder once 4.0.0 has sealed it.
+- Stage 6, written Dec 12: the Linux TPM key files (`platform/*.tpm`, section 1) are sealed with the same key.
+  A blob opens only in the TPM that made it, but that TPM stays in the computer, so a blob the disk still
+  holds after a wipe could be loaded again; sealed, it also needs the OS-held key. A file from before sealing is
+  sealed the first time it is read. A sealed file whose key is gone reads as a missing TPM key. Tested with the
+  software TPM and a key store in memory. Decided the same day: `platform-keys.json` stays plain. It is an
+  index of fingerprints and chip key names with no key material, and the Windows and macOS keys it names are
+  deleted in the chip's own store.
+- Still to do: the same wrap for 8.1.4's `ssh/` folder, when that is built; the signed-build checks on the
+  Mac (stage 2); the runs on x64 Windows and amd64 Linux; and a release note that 3.1.1 cannot read a data
+  folder once 4.0.0 has sealed it.
 
 Test: unit tests with a fake OS key store (wrap, unwrap, migration, a crash mid-migration, wipe order); per OS,
 the key files copied to another account or computer decrypt nothing; after a duress wipe the old key files,
