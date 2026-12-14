@@ -1047,6 +1047,7 @@
     <string name="d_status_portable_secret_skipped">Для %1$s сохранён только открытый ключ</string>
     <string name="d_about_portable_label">Портативная версия, данные в</string>
     <string name="d_settings_updates_portable_hint">Это портативная копия: скачайте портативную версию и замените ею приложение. Папку PGPony-data сохраните.</string>
+    <string name="d_settings_updates_apt_hint">Эта копия установлена через apt. Чтобы обновить её, выполните в терминале: %1$s</string>
     <!-- 3.1.0 (plan section 2): app lock. The PIN, duress and wipe wording is Android's (applock_*); these are the desktop-only lines. -->
     <string name="d_settings_section_app_lock">Блокировка приложения</string>
     <string name="d_settings_app_lock_note">Блокируйте PGPony с помощью PIN PGPony. Пока приложение заблокировано, в окне ничего не отображается, а SSH-агент, подпись git и команда pgpony отказываются использовать ваши ключи.</string>

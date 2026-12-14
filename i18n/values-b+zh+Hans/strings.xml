@@ -963,6 +963,7 @@
     <string name="d_status_portable_secret_skipped">仅保留了 %1$s 的公钥</string>
     <string name="d_about_portable_label">便携版，数据位于</string>
     <string name="d_settings_updates_portable_hint">这是便携版：请下载便携版并用它替换当前应用，保留 PGPony-data 文件夹。</string>
+    <string name="d_settings_updates_apt_hint">此应用是通过 apt 安装的。要更新，请在终端中运行：%1$s</string>
     <!-- 3.1.0 (plan section 2): app lock. The PIN, duress and wipe wording is Android's (applock_*); these are the desktop-only lines. -->
     <string name="d_settings_section_app_lock">应用锁</string>
     <string name="d_settings_app_lock_note">用 PGPony PIN 锁定 PGPony。锁定期间，窗口中不显示任何内容，SSH 代理、Git 签名和 pgpony 命令都会拒绝使用你的密钥。</string>

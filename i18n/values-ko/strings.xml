@@ -963,6 +963,7 @@
     <string name="d_status_portable_secret_skipped">%1$s의 공개 키만 보관함</string>
     <string name="d_about_portable_label">휴대용 판, 데이터 위치</string>
     <string name="d_settings_updates_portable_hint">휴대용 판입니다. 휴대용 판을 다운로드해 지금 앱과 교체하세요. PGPony-data 폴더는 그대로 두세요.</string>
+    <string name="d_settings_updates_apt_hint">이 앱은 apt로 설치되었습니다. 업데이트하려면 터미널에서 다음 명령을 실행하세요: %1$s</string>
     <!-- 3.1.0 (plan section 2): app lock. The PIN, duress and wipe wording is Android's (applock_*); these are the desktop-only lines. -->
     <string name="d_settings_section_app_lock">앱 잠금</string>
     <string name="d_settings_app_lock_note">PGPony PIN으로 PGPony를 잠급니다. 잠겨 있는 동안에는 창에 아무것도 표시되지 않으며, SSH 에이전트, Git 서명, pgpony 명령은 키 사용을 거부합니다.</string>

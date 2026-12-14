@@ -991,6 +991,7 @@
     <string name="d_status_portable_secret_skipped">Seule la clé publique de %1$s a été conservée</string>
     <string name="d_about_portable_label">Portable, données dans</string>
     <string name="d_settings_updates_portable_hint">Ceci est une copie portable : téléchargez la version portable et remplacez l\'application par celle-ci. Conservez le dossier PGPony-data.</string>
+    <string name="d_settings_updates_apt_hint">Cette copie a été installée avec apt. Pour la mettre à jour, exécutez ceci dans un terminal : %1$s</string>
     <!-- 3.1.0 (plan section 2): app lock. The PIN, duress and wipe wording is Android's (applock_*); these are the desktop-only lines. -->
     <string name="d_settings_section_app_lock">Verrouillage de l\'app</string>
     <string name="d_settings_app_lock_note">Verrouillez PGPony avec un PIN PGPony. Tant qu\'il est verrouillé, la fenêtre n\'affiche rien, et l\'agent SSH, la signature git et la commande pgpony refusent d\'utiliser vos clés.</string>

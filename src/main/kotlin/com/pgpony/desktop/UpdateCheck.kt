@@ -33,6 +33,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -45,6 +46,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
+import java.nio.file.Files
+import java.nio.file.Path
 import java.util.prefs.Preferences
 
 object UpdateCheck {
@@ -193,9 +196,56 @@ object UpdateCheck {
 // Lives here rather than in SettingsScreen.kt so the screen's edit stays a single SectionCard
 // call — same-package, so no import is needed there.
 
+/**
+ * 4.0.0 (plan section 3): whether this copy gets its updates from the apt repository on
+ * pgpony.app, in which case the update notice gives the apt command and no download link.
+ *
+ * Two things have to be true. dpkg installed the app (its file list is in dpkg's database; the
+ * AUR package also lives in /opt/pgpony, and dpkg knows nothing of it), and a source list on
+ * this computer names the repository. A .deb installed by hand with no source list is not
+ * upgraded by apt, so it keeps the download link.
+ */
+object AptInstall {
+
+    /** Shown as it is, in every language. */
+    const val UPGRADE_COMMAND = "sudo apt update && sudo apt upgrade"
+
+    private const val REPOSITORY = "pgpony.app/apt"
+
+    fun updatesThroughApt(
+        linux: Boolean = System.getProperty("os.name").orEmpty().startsWith("Linux", ignoreCase = true),
+        dpkgFileList: Path = Path.of("/var/lib/dpkg/info/pgpony.list"),
+        sourceLists: List<Path> = listOf(Path.of("/etc/apt/sources.list"), Path.of("/etc/apt/sources.list.d"))
+    ): Boolean {
+        if (!linux || PortableMode.active) return false
+        return runCatching { Files.isRegularFile(dpkgFileList) && sourceLists.any { namesRepository(it) } }
+            .getOrDefault(false)
+    }
+
+    /** True when [path], a source list or a folder of them, has a line in use that names the repository. */
+    private fun namesRepository(path: Path): Boolean = when {
+        Files.isDirectory(path) -> Files.newDirectoryStream(path).use { stream ->
+            stream.any { file ->
+                val name = file.fileName.toString()
+                (name.endsWith(".list") || name.endsWith(".sources")) && Files.isRegularFile(file) && fileNamesRepository(file)
+            }
+        }
+        Files.isRegularFile(path) -> fileNamesRepository(path)
+        else -> false
+    }
+
+    private fun fileNamesRepository(file: Path): Boolean = runCatching {
+        Files.readAllLines(file).any { line ->
+            val text = line.trim()
+            !text.startsWith("#") && text.contains(REPOSITORY)
+        }
+    }.getOrDefault(false)
+}
+
 @Composable
 fun UpdateSection(state: DesktopState) {
     val scope = rememberCoroutineScope()
+    val throughApt = remember { AptInstall.updatesThroughApt() }
     val status = UpdateCheck.status
     val latest = UpdateCheck.latestVersion
 
@@ -221,6 +271,15 @@ fun UpdateSection(state: DesktopState) {
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
+    // 4.0.0 (plan section 3): a copy that apt keeps up to date is updated with apt.
+    if (status == UpdateCheck.Status.Available && throughApt) {
+        Spacer(Modifier.height(Spacing.Small))
+        Text(
+            tr("d_settings_updates_apt_hint", AptInstall.UPGRADE_COMMAND),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
 
     Spacer(Modifier.height(Spacing.Medium))
 
@@ -231,7 +290,7 @@ fun UpdateSection(state: DesktopState) {
         ) {
             Text(tr("d_settings_updates_check_now"))
         }
-        if (status == UpdateCheck.Status.Available) {
+        if (status == UpdateCheck.Status.Available && !throughApt) {
             OutlinedButton(onClick = { openUri(Links.DESKTOP_DOWNLOAD, state) }) {
                 Text(tr("d_settings_updates_download"))
             }

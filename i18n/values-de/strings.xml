@@ -991,6 +991,7 @@
     <string name="d_status_portable_secret_skipped">Nur den öffentlichen Schlüssel für %1$s behalten</string>
     <string name="d_about_portable_label">Portabel, Daten in</string>
     <string name="d_settings_updates_portable_hint">Dies ist eine portable Kopie: Lade die portable Version herunter und ersetze die App damit. Behalte den Ordner PGPony-data.</string>
+    <string name="d_settings_updates_apt_hint">Diese Kopie wurde mit apt installiert. Führe zum Aktualisieren diesen Befehl in einem Terminal aus: %1$s</string>
     <!-- 3.1.0 (plan section 2): app lock. The PIN, duress and wipe wording is Android's (applock_*); these are the desktop-only lines. -->
     <string name="d_settings_section_app_lock">App-Sperre</string>
     <string name="d_settings_app_lock_note">Sperre PGPony mit einer PGPony-PIN. Solange es gesperrt ist, zeigt das Fenster nichts an, und der SSH-Agent, das Signieren mit git und der Befehl pgpony verweigern die Nutzung deiner Schlüssel.</string>

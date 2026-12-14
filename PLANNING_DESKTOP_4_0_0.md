@@ -299,6 +299,14 @@ its own). The same input gives the same output.
   folder in place of `/var/www/pgpony`, two releases and a rollback; it has NOT run on the server. Not known
   until the first real upload: whether the site's web server hands out `/apt/` files as they are (the checks
   after the upload say so). A rollback does not downgrade a machine that already upgraded.
+- Stage 4, written Dec 14: the in-app update notice. `AptInstall.updatesThroughApt` (UpdateCheck.kt) is true
+  when dpkg installed the app (`/var/lib/dpkg/info/pgpony.list` exists; the AUR package also lives in
+  `/opt/pgpony`, and dpkg knows nothing of it) AND a source list in use names `pgpony.app/apt`. Then the notice
+  shows `sudo apt update && sudo apt upgrade` and no Download button. A .deb installed by hand with no source
+  list keeps the download link, since apt would not upgrade it; this is narrower than the work item above, which
+  said every .deb install. A source list that names the onion or i2p address also keeps the link. One new
+  string in English and the eleven languages, re-read by a second reader with nothing to change; Polish in the
+  final sweep. Unit test on a scratch folder. Not seen on screen: it needs a .deb install with the repository.
 - No `Valid-Until` in `Release`, so an old signed `Release` stays acceptable to apt. That is what makes the
   rollback in the last work item possible, and it is also what a replay would use. Left as the plan has it.
 - The pool holds its own copy of each .deb (about 220 MB a release) beside the ones in `downloads/`.

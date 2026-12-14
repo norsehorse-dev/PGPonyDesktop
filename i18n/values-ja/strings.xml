@@ -963,6 +963,7 @@
     <string name="d_status_portable_secret_skipped">%1$s の公開鍵だけを残しました</string>
     <string name="d_about_portable_label">ポータブル版、データの保存先</string>
     <string name="d_settings_updates_portable_hint">これはポータブル版です。ポータブル版をダウンロードして、今のアプリと置き換えてください。PGPony-data フォルダーはそのまま残してください。</string>
+    <string name="d_settings_updates_apt_hint">このアプリは apt でインストールされています。更新するには、ターミナルで次のコマンドを実行してください: %1$s</string>
     <!-- 3.1.0 (plan section 2): app lock. The PIN, duress and wipe wording is Android's (applock_*); these are the desktop-only lines. -->
     <string name="d_settings_section_app_lock">アプリのロック</string>
     <string name="d_settings_app_lock_note">PGPony PIN で PGPony をロックします。ロック中はウィンドウに何も表示されず、SSH エージェント、Git 署名、pgpony コマンドは鍵の使用を拒否します。</string>

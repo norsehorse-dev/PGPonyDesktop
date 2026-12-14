@@ -15,6 +15,54 @@ import kotlin.test.assertTrue
 
 class UpdateCheckTest {
 
+    // ── 4.0.0 (plan section 3): which copies are told to update with apt ──
+
+    private fun aptFolder(): java.nio.file.Path = java.nio.file.Files.createTempDirectory("pgpony-apt-test")
+
+    private fun through(dir: java.nio.file.Path, linux: Boolean = true) = AptInstall.updatesThroughApt(
+        linux = linux,
+        dpkgFileList = dir.resolve("pgpony.list"),
+        sourceLists = listOf(dir.resolve("sources.list"), dir.resolve("sources.list.d"))
+    )
+
+    @Test
+    fun onlyADebInstallWithTheRepositoryInASourceListUpdatesThroughApt() {
+        val dir = aptFolder()
+        val lists = java.nio.file.Files.createDirectory(dir.resolve("sources.list.d"))
+        val line = "deb [signed-by=/usr/share/keyrings/pgpony.gpg] https://pgpony.app/apt stable main\n"
+
+        // The repository is named, but dpkg did not install the app (a tarball, the AUR package).
+        java.nio.file.Files.writeString(lists.resolve("pgpony.list"), line)
+        assertFalse(through(dir))
+
+        // dpkg installed it and the repository is named.
+        java.nio.file.Files.writeString(dir.resolve("pgpony.list"), "/opt/pgpony/bin/PGPony\n")
+        assertTrue(through(dir))
+        assertFalse(through(dir, linux = false))
+
+        // The line is commented out: apt does not use it, so the download link stays.
+        java.nio.file.Files.writeString(lists.resolve("pgpony.list"), "# $line")
+        assertFalse(through(dir))
+
+        // The newer .sources format, and the one sources.list file, both count.
+        java.nio.file.Files.writeString(lists.resolve("pgpony.sources"), "Types: deb\nURIs: https://pgpony.app/apt\nSuites: stable\n")
+        assertTrue(through(dir))
+        java.nio.file.Files.delete(lists.resolve("pgpony.sources"))
+        java.nio.file.Files.writeString(dir.resolve("sources.list"), line)
+        assertTrue(through(dir))
+
+        // A file apt does not read is not a source list.
+        java.nio.file.Files.delete(dir.resolve("sources.list"))
+        java.nio.file.Files.writeString(lists.resolve("pgpony.list.save"), line)
+        assertFalse(through(dir))
+
+        // A .deb installed by hand, no repository anywhere.
+        val bare = aptFolder()
+        java.nio.file.Files.writeString(bare.resolve("pgpony.list"), "/opt/pgpony/bin/PGPony\n")
+        assertFalse(through(bare))
+        assertTrue(tr("d_settings_updates_apt_hint", AptInstall.UPGRADE_COMMAND).contains(AptInstall.UPGRADE_COMMAND))
+    }
+
     private fun older(a: String, b: String) =
         assertTrue(UpdateCheck.compareVersions(a, b) < 0, "expected $a to sort older than $b")
 
