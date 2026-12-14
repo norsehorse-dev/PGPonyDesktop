@@ -117,6 +117,11 @@ jobs:
       # (Ubuntu 24.04), where two packages carry a "t64" suffix that Debian 12 and Ubuntu 22.04 do
       # not have, so the .deb could not be installed there. tools/linux-deb-depends.py offers
       # either name. The control file is not in md5sums, so nothing else changes.
+      #
+      # 4.0.0: and it makes the package offer the PGPony apt repository
+      # (tools/linux-deb-apt-source.py: the keyring inside the app folder, the debconf question,
+      # and the parts added to postinst and postrm). The keyring is a file in the package, so it
+      # goes in before md5sums is written again.
       - name: Wrap the deb launcher
         run: |
           chmod +x tools/linux-wrap-launcher.sh
@@ -126,6 +131,7 @@ jobs:
           approot=$(dirname "$(dirname "$launcher")")
           echo "deb app root -> $approot"
           tools/linux-wrap-launcher.sh "$approot"
+          python3 tools/linux-deb-apt-source.py debwrap "$approot" packaging/apt/pgpony.gpg
           python3 tools/linux-deb-depends.py debwrap/DEBIAN/control
           if [ -f debwrap/DEBIAN/md5sums ]; then
             ( cd debwrap && find . -type f ! -path './DEBIAN/*' -printf '%P\0' | xargs -0 md5sum > DEBIAN/md5sums )
@@ -151,6 +157,25 @@ jobs:
           done
           dpkg-deb -f ${{ matrix.deb }} Maintainer
           dpkg-deb -f ${{ matrix.deb }} Maintainer | grep -q 'NorseHorse@norsehor.se'
+
+      # The package must carry the question, the scripts that act on it, and the release key and
+      # no other: a wrong key here would make every .deb install distrust the real repository.
+      - name: Verify deb offers the apt repository with the release key
+        run: |
+          rm -rf /tmp/debapt && mkdir -p /tmp/debapt/ctl
+          dpkg-deb -e ${{ matrix.deb }} /tmp/debapt/ctl
+          dpkg-deb -x ${{ matrix.deb }} /tmp/debapt/data
+          test -x /tmp/debapt/ctl/config
+          grep -q '^Template: pgpony/add-repository' /tmp/debapt/ctl/templates
+          grep -q 'PGPony apt source: begin' /tmp/debapt/ctl/postinst
+          grep -q 'PGPony apt source: begin' /tmp/debapt/ctl/postrm
+          sh -n /tmp/debapt/ctl/postinst
+          sh -n /tmp/debapt/ctl/postrm
+          dpkg-deb -f ${{ matrix.deb }} Depends | grep -q 'debconf'
+          keyring=$(find /tmp/debapt/data -type f -path '*/lib/apt/pgpony.gpg')
+          grep -q "pgpony_packaged_keyring=${keyring#/tmp/debapt/data}" /tmp/debapt/ctl/postinst
+          gpg --show-keys --with-colons "$keyring" | grep '^fpr:'
+          gpg --show-keys --with-colons "$keyring" | grep -q '^fpr:::::::::A0CBC8F65AACE56F1C5B767753F9798E4919DE62:'
 
       # The OS half of the D9 file-association work: the .desktop entry must claim the types or
       # the routing DesktopFileRouter already implements never gets handed a file.

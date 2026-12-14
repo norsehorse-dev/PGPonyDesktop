@@ -1,0 +1,12 @@
+Template: pgpony/add-repository
+Type: boolean
+Default: true
+Description: Add the PGPony apt repository?
+ PGPony can add its own apt repository (https://pgpony.app/apt) to this
+ computer's software sources. Then "apt upgrade" keeps PGPony up to date
+ together with the rest of the system. The repository is signed with the
+ PGPony release key, which this package installs for that source only.
+ .
+ With the repository added, "apt update" contacts pgpony.app each time it
+ runs. If you decline, nothing is added and PGPony is updated by installing
+ a newer package by hand.

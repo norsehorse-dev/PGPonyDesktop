@@ -3,3 +3,5 @@
 # which broke the GnuPG v5 tests on a Windows checkout (3.1.0).
 vendor/app-test-resources/** -text
 src/test/resources/** -text
+# The apt keyring is a binary OpenPGP key (4.0.0): never converted, never diffed as text.
+packaging/apt/pgpony.gpg binary

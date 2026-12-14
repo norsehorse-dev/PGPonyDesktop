@@ -307,6 +307,27 @@ its own). The same input gives the same output.
   said every .deb install. A source list that names the onion or i2p address also keeps the link. One new
   string in English and the eleven languages, re-read by a second reader with nothing to change; Polish in the
   final sweep. Unit test on a scratch folder. Not seen on screen: it needs a .deb install with the repository.
+- Stage 5, written Dec 14: the .deb offers the repository itself.
+  - CI adds it in the repack step (`tools/linux-deb-apt-source.py`, parts in `packaging/deb/`): the release
+    key's keyring inside the app folder (`/opt/pgpony/lib/apt/pgpony.gpg`), a debconf question
+    `pgpony/add-repository` (default yes; its text says `apt update` will then contact pgpony.app), and parts
+    inserted at the top of jpackage's postinst and postrm. `Depends` gains debconf.
+  - On a first install, or the first upgrade from a version older than 4.0.0, a yes writes
+    `/etc/apt/sources.list.d/pgpony.list` and copies the keyring to `/usr/share/keyrings/pgpony.gpg`. A source
+    list that is already there (`pgpony.list` or `pgpony.sources`) is left alone, and one the user removed
+    later is not put back. On every later upgrade the keyring is refreshed for a list this package wrote, so a
+    new release key reaches it. A remove keeps both, so `apt install pgpony` still works; a purge removes both,
+    and only when the list is the package's own.
+  - The keyring is `packaging/apt/pgpony.gpg` in the repo, the binary export of the release key. The build
+    fails when it is missing, armored or another key (a CI step compares its fingerprint).
+  - Checked Dec 14 on Ubuntu 22.04: the tool applied to the real 3.1.1 arm64 .deb gives a package `dpkg-deb`
+    builds and lists with its config and templates, and all three scripts parse. The inserted parts were run
+    as they are, with the paths they use mounted over and debconf's answers fed in by hand, through ten
+    cases: yes, no, upgrade from 4.0.0 with the list removed, upgrade from 3.1.1, a hand-made list, a renewed
+    key, a `.sources` file, remove then purge, purge beside a hand-made list, and a package with no keyring.
+    NOT done: a real `dpkg -i` or `apt install`, so the question has never been shown by a real debconf, and
+    jpackage's own postinst has not run after the inserted part. That needs the Debian VM and a .deb built
+    by CI or repacked by hand.
 - No `Valid-Until` in `Release`, so an old signed `Release` stays acceptable to apt. That is what makes the
   rollback in the last work item possible, and it is also what a replay would use. Left as the plan has it.
 - The pool holds its own copy of each .deb (about 220 MB a release) beside the ones in `downloads/`.

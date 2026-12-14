@@ -1,0 +1,7 @@
+#!/bin/sh
+# config script for pgpony: asks once whether to add the PGPony apt repository.
+# The answer is read by the postinst. packaging/deb in the PGPonyDesktop repository.
+set -e
+. /usr/share/debconf/confmodule
+db_input high pgpony/add-repository || true
+db_go || true
