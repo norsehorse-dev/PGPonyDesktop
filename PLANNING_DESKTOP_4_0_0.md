@@ -328,6 +328,13 @@ its own). The same input gives the same output.
     NOT done: a real `dpkg -i` or `apt install`, so the question has never been shown by a real debconf, and
     jpackage's own postinst has not run after the inserted part. That needs the Debian VM and a .deb built
     by CI or repacked by hand.
+  - Run Dec 14 in the Debian 13 arm64 VM, on a .deb built there with `packageDeb` and repacked by hand with
+    both tools: `apt install` went through with no hang at "Setting up pgpony", so jpackage's own postinst runs
+    after the inserted part; the source list had its two lines and the keyring was 644 and root-owned; `apt
+    purge` removed both and `debconf-show pgpony` then printed nothing. The VM's debconf is the Dialog
+    frontend at priority high. STILL OPEN from that run: whether the question was displayed (nobody was
+    watching for it, and the answer was purged before `debconf-show` was run), and whether the app is in the
+    menu and starts after this install. One more install in the VM settles both.
 - No `Valid-Until` in `Release`, so an old signed `Release` stays acceptable to apt. That is what makes the
   rollback in the last work item possible, and it is also what a replay would use. Left as the plan has it.
 - The pool holds its own copy of each .deb (about 220 MB a release) beside the ones in `downloads/`.
