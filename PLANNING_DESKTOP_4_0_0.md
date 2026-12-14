@@ -292,6 +292,13 @@ its own). The same input gives the same output.
   - `Maintainer` is `NorseHorse <NorseHorse@norsehor.se>` (`debMaintainer` in `build.gradle.kts`), checked by
     the same CI step.
   - The package description's em dash is a colon. It is also the app's description on macOS and Windows.
+- Stage 3, written Dec 14: the release procedure. RELEASING.md section 5 gains "The apt repository": build in
+  `~/pgpony-release/apt`, sign `Release` as `InRelease` and `Release.gpg`, export the release key as
+  `apt/pgpony.gpg` for `signed-by`, check, upload pool before index, verify from the site, and the rollback
+  (the previous index is kept on the server as `dists.prev`). The server half was run here against a scratch
+  folder in place of `/var/www/pgpony`, two releases and a rollback; it has NOT run on the server. Not known
+  until the first real upload: whether the site's web server hands out `/apt/` files as they are (the checks
+  after the upload say so). A rollback does not downgrade a machine that already upgraded.
 - No `Valid-Until` in `Release`, so an old signed `Release` stays acceptable to apt. That is what makes the
   rollback in the last work item possible, and it is also what a replay would use. Left as the plan has it.
 - The pool holds its own copy of each .deb (about 220 MB a release) beside the ones in `downloads/`.

@@ -36,6 +36,11 @@ rules (no AI attribution, command blocks with only runnable commands) apply thro
    mirror: all fourteen files, their `.asc` files and `SHA256SUMS` (~1.9 GB) into
    `/var/www/pgpony/downloads/` via the `/tmp` + `sudo` pattern. Full site procedure:
    `PonyHTML/DEPLOY.md`.
+   Since 4.0.0 the site step also publishes the apt repository (`RELEASING.md` section 5, "The
+   apt repository"): `tools/build-apt-repo.py` on the two `.deb` files in `~/pgpony-release`,
+   `Release` signed twice with the release key, the keyring exported beside it, then pool
+   before index onto `/var/www/pgpony/apt/`, keeping `dists.prev` for a rollback. It needs
+   `zstd` on the Mac.
 8. **No winget.** PGPony has never been submitted there; `winget/1.0.0` is an unsent draft.
 9. **AUR last** (§7): bump `packaging/aur/PKGBUILD` and `.SRCINFO`, push to the AUR repo's
    **master** branch. Last because the PKGBUILD 404s while the release is a draft.

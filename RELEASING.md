@@ -342,6 +342,88 @@ ssh apps 'sudo cp /tmp/desktop.json /var/www/pgpony/downloads/desktop.json \
 5. **winget:** PGPony has never been submitted to winget. `winget/1.0.0` is a draft from 1.0.0
    that was never sent; there is no winget step in a release.
 
+### The apt repository (4.0.0)
+
+`pgpony.app/apt/` is an apt repository signed with the release key, so `apt upgrade` brings a
+`.deb` install up to date. It is built on the Mac after section 4, from the two `.deb` files that
+`SHA256SUMS` already covers, because the release key signs here. `tools/build-apt-repo.py` needs
+Python 3 and the `zstd` command (`brew install zstd`): CI's `dpkg-deb` compresses the control
+archive with zstd.
+
+Build the tree, sign `Release` both ways, add the keyring and check it. The output folder must
+not exist yet, which a clean `~/pgpony-release` guarantees:
+
+```sh
+cd ~/pgpony-release
+python3 ~/Apps/PGPonyDesktop/tools/build-apt-repo.py --out apt PGPony-linux.deb PGPony-linux-arm64.deb
+gpg -u A0CBC8F65AACE56F1C5B767753F9798E4919DE62 --clearsign -o apt/dists/stable/InRelease apt/dists/stable/Release
+gpg -u A0CBC8F65AACE56F1C5B767753F9798E4919DE62 --armor --detach-sign -o apt/dists/stable/Release.gpg apt/dists/stable/Release
+gpg --export A0CBC8F65AACE56F1C5B767753F9798E4919DE62 > apt/pgpony.gpg
+gpg --verify apt/dists/stable/InRelease
+gpg --verify apt/dists/stable/Release.gpg apt/dists/stable/Release
+python3 ~/Apps/PGPonyDesktop/tools/build-apt-repo.py --check apt
+grep -A1 '^Filename' apt/dists/stable/main/binary-amd64/Packages
+```
+
+Both `gpg --verify` lines must say Good signature, and `--check` must end with `ok:` and no
+"not signed yet" line. `pgpony.gpg` is the binary export, not armored: that is what `signed-by`
+in a source list reads. The two SHA-256 values in `Packages` are the ones in `SHA256SUMS`.
+
+Upload it. The pool only ever gains files, so the previous version's `.deb` stays on the server.
+The previous index is kept as `dists.prev`, which is what a rollback puts back:
+
+```sh
+cd ~/pgpony-release
+tar -cf /tmp/pgpony-apt.tar apt
+scp /tmp/pgpony-apt.tar apps:/tmp/
+ssh apps 'set -e
+rm -rf /tmp/apt-new && mkdir /tmp/apt-new && tar -xf /tmp/pgpony-apt.tar -C /tmp/apt-new
+sudo mkdir -p /var/www/pgpony/apt/pool
+sudo cp -R /tmp/apt-new/apt/pool/. /var/www/pgpony/apt/pool/
+sudo install -m 644 /tmp/apt-new/apt/pgpony.gpg /var/www/pgpony/apt/pgpony.gpg
+sudo rm -rf /var/www/pgpony/apt/dists.prev
+if [ -d /var/www/pgpony/apt/dists ]; then sudo mv /var/www/pgpony/apt/dists /var/www/pgpony/apt/dists.prev; fi
+sudo cp -R /tmp/apt-new/apt/dists /var/www/pgpony/apt/dists
+sudo chmod -R a+rX /var/www/pgpony/apt
+rm -rf /tmp/apt-new /tmp/pgpony-apt.tar'
+rm /tmp/pgpony-apt.tar
+```
+
+The pool goes up before the index, so apt never reads an index that names a file the server
+does not have yet. Between the `mv` and the `cp` the index is missing for a moment; an
+`apt update` in that moment fails and works on the next try.
+
+Check it from the Mac, then from a Linux machine that has the repository added:
+
+```sh
+curl -fsS https://pgpony.app/apt/dists/stable/InRelease | gpg --verify
+curl -fsS https://pgpony.app/apt/pgpony.gpg | gpg --show-keys
+curl -fsSI https://pgpony.app/apt/dists/stable/main/binary-amd64/Packages.gz
+```
+
+```sh
+sudo apt update
+apt policy pgpony
+sudo apt upgrade
+```
+
+The first `curl` must say Good signature and the third must answer 200 with a length, not the
+site's own not-found page. `apt policy pgpony` must name the new version as the candidate.
+
+**Rolling back a bad release.** Put the previous index back. New installs and upgrades then get
+the previous version again:
+
+```sh
+ssh apps 'set -e
+sudo mv /var/www/pgpony/apt/dists /var/www/pgpony/apt/dists.bad
+sudo mv /var/www/pgpony/apt/dists.prev /var/www/pgpony/apt/dists'
+```
+
+This does not downgrade anyone: apt never moves an installed package to a lower version on its
+own. A machine that already took the bad version keeps it until a higher version is published,
+so the real fix for those users is the next release. `Release` carries no `Valid-Until`, which is
+why the older signed index is still accepted.
+
 ## 6. Verification checklist
 
 Artifacts:
@@ -350,6 +432,8 @@ Artifacts:
 - [ ] `shasum -a 256 -c SHA256SUMS` passes (macOS has no `sha256sum`; the format is identical,
       so Linux users verifying later can still use `sha256sum -c`)
 - [ ] the published checksums match what `downloads/desktop.json` claims
+- [ ] the apt repository (4.0.0): `InRelease` from the site verifies with the release key, and
+      `apt policy pgpony` on a machine with the repository names the new version
 - [ ] `dpkg-deb -f PGPony-linux.deb Depends` mentions `pcsc` — and the same for
       `PGPony-linux-arm64.deb`. CI asserts both, but the ARM lane is the newer one
 - [ ] the portable tarball extracts and `PGPony/bin/PGPony version` prints (CI asserts this on
