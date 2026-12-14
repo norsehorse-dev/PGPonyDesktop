@@ -264,6 +264,30 @@ Work:
   link.
 - RELEASING.md: the repository step, and how to roll back a bad release (republish the previous `Release`).
 
+Built Dec 12 (stage 1, the repository builder): `tools/build-apt-repo.py` takes the release's .deb files and
+writes the unsigned tree (`pool/main/p/pgpony/`, `dists/stable/main/binary-amd64` and `binary-arm64` with
+`Packages` and `Packages.gz`, and `Release`); `--check` re-hashes a tree against its own files. It runs on the Mac
+at release time, not in CI, because the release key signs there: Python 3 and its standard library, plus the
+`zstd` command (the CI's Ubuntu `dpkg-deb` compresses the control archive with zstd, which Python cannot read on
+its own). The same input gives the same output.
+- Checked Dec 12 against the two 3.1.1 .deb files, on Ubuntu 22.04: the SHA-256 values match `SHA256SUMS`; the
+  entries match `apt-ftparchive packages`; with `InRelease` and `Release.gpg` made by a throwaway key, `apt-get
+  update` accepts the repository for amd64 and for arm64 and `apt-get download pgpony` fetches the file through
+  it; with any other key in `signed-by`, apt refuses it as not signed. Not checked: a real install from it, and
+  `apt upgrade` from one version to the next.
+- Found on the way, in the .deb itself (none of it new in 4.0.0):
+  - `Depends` names `libasound2t64` and `libpng16-16t64`, the names Ubuntu 24.04 and Debian 13 use. Debian 12 and
+    Ubuntu 22.04 have no such packages, so the .deb does not install there, from the repository or by hand. To
+    decide: say so on `/desktop`, or build the .deb on an older base.
+  - The .deb is zstd-compressed, which dpkg reads from Debian 12 and Ubuntu 21.10 on.
+  - `Maintainer` reads `NorseHorse <Unknown>`, and `Description` carries an em dash. Both show in `apt show`.
+- No `Valid-Until` in `Release`, so an old signed `Release` stays acceptable to apt. That is what makes the
+  rollback in the last work item possible, and it is also what a replay would use. Left as the plan has it.
+- The pool holds its own copy of each .deb (about 220 MB a release) beside the ones in `downloads/`.
+- Still to do: the signing and upload steps with the keyring file in RELEASING.md and on the server; the install
+  lines on `/desktop` and in the README; the source list and keyring installed by the .deb (debconf); the
+  in-app notice on a .deb install.
+
 Test: a fresh Debian and Ubuntu VM (amd64) and a Raspberry Pi OS (arm64): add the repository, install, publish a
 test version to a staging path, `apt upgrade` picks it up, and `apt` refuses a `Release` file signed with any other
 key.
@@ -666,6 +690,40 @@ behave in general and are NOT tested:
 - The in-app update notice is off in the Store build, and portable mode does not apply.
 - Hardware keys over PC/SC, the ssh-agent and the file associations each get a test in a full-trust package.
 
+### 8.9 From a user report (Dec 14): the CLI drops carriage returns, and a card row with no encryption subkey
+
+Decided Dec 14: the CLI fix is in 4.0.0. No 3.1.2 for it.
+
+**CLI `encrypt` removes every `\r` (S, a bug that changes data).** On 3.1.1 (Linux portable, reported with a
+reproduction) `pgpony encrypt` reading stdin turns `\r\n` into `\n` and drops a lone `\r`. Every other byte comes
+through. `gpg --list-packets` on the result shows a literal packet of format `u` with the shorter length, so the
+bytes are gone before the packet is written. The CLI is being used to re-encrypt stored secrets, so a round trip
+hands back a different secret with no warning.
+
+- Find where the CLI reads its input as text (stdin, and check `--input`) and read bytes there.
+- Default to a binary literal (`b`) with the bytes unchanged, as `gpg --encrypt` does.
+- Text mode, if 4.0.0 has one, is an explicit option that converts to `<CR><LF>` as RFC 9580 section 5.9 says and
+  never removes a byte (Q12).
+- Check the same path in the Windows CLI (`pgpony-cli.exe`), in `sign`, and in the GUI's Encrypt text and Encrypt
+  files. If the conversion sits in the vendored engine, fix it upstream in PGPonyAndroid and take it with the
+  v4.8.5 sync.
+
+Test: for each of `a\r\nb\r\n`, `lone\rcr`, `\x00\xff\x80binary`, trailing spaces, no final newline and UTF-8,
+encrypt from stdin and from `--input`, decrypt with PGPony and with gpg, and compare the bytes. On Linux, macOS
+and the Windows VM.
+
+**A card key that is not offered for a message encrypted to it (to trace, not sized).** Same report, 3.1.1 on
+Windows: an RSA 4096 key on a YubiKey 4 beside a post-quantum key. A v6 message is encrypted to both, and PGPony
+does not offer the card for it. On the Keyring screen the card row shows one key and no subkeys, and its key ID is
+not the RSA key ID the message names. Asked: is that ID the encryption subkey of the key on the card, how was the
+card row added, and does importing the full public key give the row its subkeys and let the card decrypt.
+
+- If the row was made from the card alone, linking a card should read all three slots, and when the public key
+  is not in the keyring it should say so and offer to fetch it (the card's URL field, or a keyserver).
+- Decrypt should be able to match a message's recipient key ID against the card's decryption slot, not only
+  against keyring rows.
+- Wait for the answers before putting a size on it.
+
 ## 9. Questions for Kevin
 
 Answered Nov 10:
@@ -695,7 +753,13 @@ Open:
   Either desktop gains a thirteenth language (its own strings translated in the same pass as Polish) or the
   folder is left unmounted for 4.0.0. To answer before the sync.
 
+- Q12. A `--text` option on CLI `encrypt` (8.9): 4.0.0 makes binary the default either way. Either add the
+  option in 4.0.0 or leave text mode out of the CLI until someone asks.
+
 ## 10. Status of this document
+
+Dec 14: section 8.9 added (CLI `encrypt` dropping carriage returns, fixed in 4.0.0; a card row with no encryption
+subkey, to trace); Q12 (a `--text` option) open.
 
 Rev 3 (Dec 12): 3.1.1 merged into main; the vendor base moves from v4.8.0 to v4.8.5 (Theme, sections 5 and 8);
 the platform key engine work goes to Android 4.8.5 RC4 (section 1); 8.5 records what is built; Q9 and Q10
