@@ -281,6 +281,17 @@ its own). The same input gives the same output.
     decide: say so on `/desktop`, or build the .deb on an older base.
   - The .deb is zstd-compressed, which dpkg reads from Debian 12 and Ubuntu 21.10 on.
   - `Maintainer` reads `NorseHorse <Unknown>`, and `Description` carries an em dash. Both show in `apt show`.
+- Stage 2, written Dec 14: the three things found in the .deb, decided the same day.
+  - Either name in `Depends`: `tools/linux-deb-depends.py` rewrites a dependency whose name ends in `t64` as
+    `libasound2t64 | libasound2`, and CI runs it in the step that already repacks the .deb for the launcher
+    wrap. A new CI step fails the build when a `t64` name has no older name beside it. Checked on Ubuntu 22.04
+    arm64 with the 3.1.1 control file in a package of its own: as shipped, apt says both dependencies are not
+    installable; with the rewrite, the simulated install goes through. That is the dependency check only. Not
+    done: a real install and a first run on Debian 12 or Ubuntu 22.04 (the app and its bundled runtime are
+    still built on Ubuntu 24.04), and the CI steps themselves, which first run at the next tag.
+  - `Maintainer` is `NorseHorse <NorseHorse@norsehor.se>` (`debMaintainer` in `build.gradle.kts`), checked by
+    the same CI step.
+  - The package description's em dash is a colon. It is also the app's description on macOS and Windows.
 - No `Valid-Until` in `Release`, so an old signed `Release` stays acceptable to apt. That is what makes the
   rollback in the last work item possible, and it is also what a replay would use. Left as the plan has it.
 - The pool holds its own copy of each .deb (about 220 MB a release) beside the ones in `downloads/`.

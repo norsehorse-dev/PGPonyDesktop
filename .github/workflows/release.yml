@@ -112,6 +112,11 @@ jobs:
       # app image, so this cannot ride on the tarball copy above — it has to happen on the packed
       # .deb: unpack, wrap, regenerate md5sums so integrity checks stay honest, repack with root
       # ownership. --root-owner-group keeps files root:root without needing fakeroot here.
+      #
+      # 4.0.0: the same repack also rewrites Depends. jpackage names the libraries of this runner
+      # (Ubuntu 24.04), where two packages carry a "t64" suffix that Debian 12 and Ubuntu 22.04 do
+      # not have, so the .deb could not be installed there. tools/linux-deb-depends.py offers
+      # either name. The control file is not in md5sums, so nothing else changes.
       - name: Wrap the deb launcher
         run: |
           chmod +x tools/linux-wrap-launcher.sh
@@ -121,6 +126,7 @@ jobs:
           approot=$(dirname "$(dirname "$launcher")")
           echo "deb app root -> $approot"
           tools/linux-wrap-launcher.sh "$approot"
+          python3 tools/linux-deb-depends.py debwrap/DEBIAN/control
           if [ -f debwrap/DEBIAN/md5sums ]; then
             ( cd debwrap && find . -type f ! -path './DEBIAN/*' -printf '%P\0' | xargs -0 md5sum > DEBIAN/md5sums )
           fi
@@ -133,6 +139,18 @@ jobs:
         run: |
           dpkg-deb -f ${{ matrix.deb }} Depends
           dpkg-deb -f ${{ matrix.deb }} Depends | grep -q pcsc
+
+      # A "t64" package name with no older name beside it would bring back the .deb that Debian 12
+      # and Ubuntu 22.04 cannot install. The maintainer check is the one that would notice
+      # debMaintainer falling out of the build.
+      - name: Verify deb installs on releases before the t64 renames
+        run: |
+          deps=$(dpkg-deb -f ${{ matrix.deb }} Depends)
+          for term in $(echo "$deps" | tr ',' '\n' | tr -d ' ' | grep 't64' || true); do
+            echo "$term" | grep -q '|' || { echo "no older name offered for $term"; exit 1; }
+          done
+          dpkg-deb -f ${{ matrix.deb }} Maintainer
+          dpkg-deb -f ${{ matrix.deb }} Maintainer | grep -q 'NorseHorse@norsehor.se'
 
       # The OS half of the D9 file-association work: the .desktop entry must claim the types or
       # the routing DesktopFileRouter already implements never gets handed a file.

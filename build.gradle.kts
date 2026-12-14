@@ -244,7 +244,7 @@ compose.desktop {
             targetFormats(TargetFormat.Dmg, TargetFormat.Deb, TargetFormat.Msi)
             packageName = "PGPony"
             packageVersion = "3.1.1"
-            description = "OpenPGP on the desktop — encrypt, decrypt, sign, verify, manage keys"
+            description = "OpenPGP on the desktop: encrypt, decrypt, sign, verify, manage keys"
             vendor = "NorseHorse"
             copyright = "Copyright 2026 NorseHorse"
             // D7 opens smart cards over PC/SC via javax.smartcardio. The JDK module that
@@ -281,6 +281,9 @@ compose.desktop {
             }
             linux {
                 packageName = "pgpony"                                 // lowercase for the .deb package id
+                // 4.0.0 (plan section 3): without this the .deb says "Maintainer: NorseHorse <Unknown>",
+                // which is what `apt show pgpony` prints. jpackage puts the vendor name in front.
+                debMaintainer = "NorseHorse@norsehor.se"
                 iconFile.set(project.file("packaging/pgpony.png"))
                 pgponyDocTypes.forEach { (mime, ext, desc) -> fileAssociation(mime, ext, desc) }
             }
