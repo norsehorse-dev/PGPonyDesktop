@@ -714,11 +714,17 @@ class DesktopKeyEdits(private val repo: DesktopKeyRepository) {
             }
         }
         val ring = repo.loadPublicKeyRing(entity.fingerprint) ?: return emptyList()
+        // 4.0.0 (Android 4.8.1 item 6, #120): the expiry shown is the one in the subkey's newest
+        // verified binding, the binding validity is judged by. Bouncy Castle's validSeconds takes
+        // the latest expiry in any binding, verified or not, so a subkey whose expiry was shortened
+        // showed a date still to come while it had expired.
+        val report = runCatching { CertificateBindings.analyze(raw) }.getOrNull()
         return ring.publicKeys.asSequence().drop(1).mapNotNull { k ->
             runCatching {
                 val algo = crypto.detectAlgorithm(k)
+                val fpHex = k.fingerprint.joinToString("") { String.format("%02X", it) }
                 SubkeyRow(
-                    k.fingerprint.joinToString("") { String.format("%02X", it) },
+                    fpHex,
                     String.format("%016X", k.keyID),
                     when (k.algorithm) {
                         org.bouncycastle.bcpg.PublicKeyAlgorithmTags.ECDH -> "X25519"
@@ -727,7 +733,9 @@ class DesktopKeyEdits(private val repo: DesktopKeyRepository) {
                     },
                     SubkeyCapability.fromPgpPublicKey(k, algo, false),
                     k.creationTime.time,
-                    k.validSeconds.takeIf { it > 0 }?.let { k.creationTime.time + it * 1000L },
+                    com.pgpony.android.crypto.SubkeyAdmission.shownExpiry(
+                        report, fpHex, k.validSeconds.takeIf { it > 0 }?.let { k.creationTime.time + it * 1000L }
+                    ),
                     k.hasRevocation()
                 )
             }.getOrNull()
@@ -820,7 +828,14 @@ class DesktopKeyEdits(private val repo: DesktopKeyRepository) {
     }
 
     /** Remove a subkey locally (no revocation). People who already hold the key keep it. */
-    suspend fun removeSubkey(fingerprint: String, subkeyFingerprint: String, allowLastEncryptionSubkey: Boolean = false) {
+    suspend fun removeSubkey(fingerprint: String, subkeyFingerprint: String, allowLastEncryptionSubkey: Boolean = false) =
+        // 4.0.0 (Android 4.8.1 item 7): the one edit that may take a bound subkey out of the stored
+        // public key, and only the one it names.
+        repo.materials.removingSubkeys(fingerprint, setOf(subkeyFingerprint)) {
+            removeSubkeyEdit(fingerprint, subkeyFingerprint, allowLastEncryptionSubkey)
+        }
+
+    private suspend fun removeSubkeyEdit(fingerprint: String, subkeyFingerprint: String, allowLastEncryptionSubkey: Boolean) {
         val entity = requireOwnSoftwareKey(fingerprint)
         val targetHex = subkeyFingerprint.uppercase()
         if (targetHex == fingerprint.uppercase()) throw KeyEditException(tr("d_edit_err_primary_as_subkey"))

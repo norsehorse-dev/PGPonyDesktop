@@ -947,6 +947,13 @@ the gpg form, decrypt with the Kyber subkey, a passphrase change, both exports r
 protected and not, to find what, if anything, the desktop has to add. Result: all four pass with no change
 to the app. The item came with the sync. Still worth one hand check before release: a file from a real gpg 2.5.
 
+**Group A, stage 5 (Dec 15): the stored subkeys.** Three small ones. `KeyMaterialStore.storePublic` runs every
+write through the vendored `SubkeyKeep`: a subkey the stored copy verifiably binds and the new copy lacks is carried
+over and the write logged with its caller; `removeSubkey` is the one edit allowed to take a subkey out, and only
+the one it names (4.8.1 item 7). The subkey rows on Key Detail, both lists, show the expiry of the newest verified
+binding through `SubkeyAdmission.shownExpiry` (4.8.1 item 6). And the test that was missing for 4.8.5 item 1: a
+message sent only to a v4 key's ML-KEM subkey decrypts. `StoredSubkeysTest`.
+
 **Order.** Group A before any new screen: A is what a user with an ML-DSA key hits today. Within A, the expiry and
 the other key edits first (4.8.1 items 1 and 2, with the merge), then import (the merge, own subkeys, GnuPG 2.5
 secrets), then the readers (shown expiry, `SubkeyKeep`, the raw key decrypt). Then B, smallest first, then 8.1.2

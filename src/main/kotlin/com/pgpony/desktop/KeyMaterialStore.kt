@@ -135,7 +135,50 @@ class KeyMaterialStore(
     private fun pubFile(fingerprint: String): Path = dir.resolve("${norm(fingerprint)}.pub.asc")
     private fun secFile(fingerprint: String): Path = dir.resolve("${norm(fingerprint)}.sec.asc")
 
-    fun storePublic(fingerprint: String, armored: String) = write(pubFile(fingerprint), PacketFraming.currentArmor(armored))
+    fun storePublic(fingerprint: String, armored: String) =
+        write(pubFile(fingerprint), PacketFraming.currentArmor(keepingBoundSubkeys(fingerprint, armored)))
+
+    // 4.0.0 (Android 4.8.1 item 7, #119, SubkeyKeep): a stored certificate never loses a subkey its
+    // primary bound, except through Remove subkey. Android's report was a key pair that lost every
+    // subkey with no edit; the write that dropped them was never found, so every write of a public
+    // key is checked: a subkey that verifiably bound in the stored copy and is missing from the new
+    // one is carried over with its signatures, and the write is logged.
+
+    /** The key whose Remove subkey is running, and the subkeys (uppercase hex) it takes out. */
+    @Volatile
+    private var removing: Pair<String, Set<String>>? = null
+
+    /** Run [block], a Remove subkey on [fingerprint]: only [subkeys] may leave its stored public key. */
+    suspend fun <T> removingSubkeys(fingerprint: String, subkeys: Set<String>, block: suspend () -> T): T {
+        removing = norm(fingerprint) to subkeys.map { it.uppercase() }.toSet()
+        try {
+            return block()
+        } finally {
+            removing = null
+        }
+    }
+
+    private fun keepingBoundSubkeys(fingerprint: String, armored: String): String {
+        val kept = runCatching {
+            val old = loadPublic(fingerprint)
+            if (old == null) null else {
+                val drop = removing?.takeIf { it.first == norm(fingerprint) }?.second.orEmpty()
+                com.pgpony.android.crypto.SubkeyKeep.keepBound(
+                    com.pgpony.android.crypto.pqc.CompositeSigPacket.dearmor(old),
+                    com.pgpony.android.crypto.pqc.CompositeSigPacket.dearmor(armored),
+                    drop
+                ).takeIf { it.kept.isNotEmpty() }
+            }
+        }.getOrNull() ?: return armored
+        val caller = Throwable().stackTrace.drop(2).take(6).joinToString(" < ") { "${it.fileName}:${it.lineNumber}" }
+        android.util.Log.w(
+            "PGPony",
+            "a write of public key ${norm(fingerprint)} left out ${kept.kept.size} bound subkey(s), kept: ${kept.kept}; from $caller"
+        )
+        return com.pgpony.android.crypto.pqc.CompositeSigPacket.armor(
+            "-----BEGIN PGP PUBLIC KEY BLOCK-----", "-----END PGP PUBLIC KEY BLOCK-----", kept.bytes
+        )
+    }
     /** True when every stored secret key must carry a passphrase (portable mode). */
     val requiresProtectedSecrets: Boolean get() = requireProtectedSecrets()
 

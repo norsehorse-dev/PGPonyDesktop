@@ -1989,11 +1989,16 @@ class DesktopKeyRepository(
         val ring = runCatching { crypto.importArmoredKey(armor).publicKeyRing }.getOrNull()
             ?: return emptyList()
         val infos = mutableListOf<SubkeyInfo>()
+        // 4.0.0 (Android 4.8.1 item 6, #120): a subkey's expiry from its newest verified binding.
+        val report = rawPublicBytes(fingerprint)?.let { runCatching { CertificateBindings.analyze(it) }.getOrNull() }
         for (pubKey in ring.publicKeys) {
             val algo = crypto.detectAlgorithm(pubKey)
-            val capsBits = SubkeyCapability.fromPgpPublicKey(pubKey, algo, com.pgpony.android.crypto.BcPqcCompat.isMasterKey(pubKey))
+            val isPrimaryKey = com.pgpony.android.crypto.BcPqcCompat.isMasterKey(pubKey)
+            val capsBits = SubkeyCapability.fromPgpPublicKey(pubKey, algo, isPrimaryKey)
             val createdMs = pubKey.creationTime.time
-            val expiresMs = pubKey.validSeconds.takeIf { it > 0 }?.let { createdMs + it * 1000L }
+            val bcExpiresMs = pubKey.validSeconds.takeIf { it > 0 }?.let { createdMs + it * 1000L }
+            val expiresMs = if (isPrimaryKey) bcExpiresMs
+            else com.pgpony.android.crypto.SubkeyAdmission.shownExpiry(report, crypto.fingerprintHex(pubKey), bcExpiresMs)
             infos += SubkeyInfo(
                 isPrimary = com.pgpony.android.crypto.BcPqcCompat.isMasterKey(pubKey),
                 keyIdHex = String.format("%016X", pubKey.keyID),
