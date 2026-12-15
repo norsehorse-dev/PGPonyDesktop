@@ -926,6 +926,15 @@ self-signature (4.8.1 item 3, 4.8.5 item 5). An upgrade from contact to key pair
 Still to come in group A's import part: your own public key adding its new subkeys (4.8.5 item 9), and GnuPG 2.5
 secrets with a Kyber subkey.
 
+**Group A, stage 3 (Dec 15): your own public key adds its new subkeys.** 4.8.5 item 9, in the Bouncy Castle import
+path: when the import is the public key of a key pair already held, the subkeys it verifiably binds that the stored
+certificate lacks are added (`SubkeyAdmission.newBoundSubkeys` and `withSubkeys`); their secrets stay where they
+are. `OwnPublicKeyImportTest`. Found while reading for it, and NOT built: the desktop also lacks the three 4.7.0
+import items this one sits beside on Android. Importing your own SECRET key over a key pair already held takes
+nothing from the secret: no new subkeys with their secrets (item 40, #82), no secret for a subkey held only as a
+stub (item 22), no replacing of stored secrets (item 47, #78). The table above sized 4.8.5 item 9 as S on the
+assumption those were there. They are a stage of their own (M), with the offline primary work in section 4.
+
 **Order.** Group A before any new screen: A is what a user with an ML-DSA key hits today. Within A, the expiry and
 the other key edits first (4.8.1 items 1 and 2, with the merge), then import (the merge, own subkeys, GnuPG 2.5
 secrets), then the readers (shown expiry, `SubkeyKeep`, the raw key decrypt). Then B, smallest first, then 8.1.2

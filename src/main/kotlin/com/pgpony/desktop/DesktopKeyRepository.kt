@@ -722,8 +722,51 @@ class DesktopKeyRepository(
                 dao.update(existing.copy(isKeyPair = true, armoredPublicKey = armor ?: existing.armoredPublicKey))
                 ImportResolution.UPGRADED_TO_KEY_PAIR
             }
-            else -> mergeIfNewMaterial(existing, result.publicKeyRing)
+            else -> {
+                val resolution = mergeIfNewMaterial(existing, result.publicKeyRing)
+                // 4.0.0 (Android 4.8.5 item 9): your own public key, imported by you, adds the
+                // subkeys it binds that the keyring lacks. A subkey made elsewhere or moved to a
+                // security key is usually shared as the public key alone.
+                val added = if (existing.isKeyPair && !result.hasPrivateKey) {
+                    addBoundSubkeysFromOwnPublic(existing.fingerprint, result.publicKeyRing)
+                } else 0
+                if (added > 0) ImportResolution.MERGED_NEW_MATERIAL else resolution
+            }
         }
+    }
+
+    /**
+     * 4.0.0 (Android 4.8.5 item 9, KeyRepository.addBoundSubkeysFromImport with no secret): add to
+     * the stored certificate of the key pair [fingerprint] every subkey of [incoming] it lacks and
+     * that the primary verifiably binds (SubkeyAdmission: a verified binding, and for a signing
+     * subkey its back-signature). The subkeys' secrets stay wherever they are. A key server
+     * refresh never comes this way, so it still adds none. Returns how many were added.
+     */
+    private suspend fun addBoundSubkeysFromOwnPublic(fingerprint: String, incoming: PGPPublicKeyRing?): Int {
+        incoming ?: return 0
+        val stored = rawPublicBytes(fingerprint) ?: return 0
+        if (CompositeKeyFacade.isCompositePrimary(stored) || CompositeKeyFacade.hasV4Algo35Subkey(stored)) return 0
+        val incomingBytes = incoming.encoded
+        val candidates = runCatching {
+            com.pgpony.android.crypto.SubkeyAdmission.newBoundSubkeys(stored, incomingBytes, ownImport = true)
+        }.getOrDefault(emptyList())
+        if (candidates.isEmpty()) return 0
+        val merged = com.pgpony.android.crypto.SubkeyAdmission.withSubkeys(
+            stored, incomingBytes, candidates.map { it.fingerprintHex.uppercase() }.toSet()
+        )
+        val added = com.pgpony.android.crypto.SubkeyAdmission.subkeyFingerprints(merged).size -
+            com.pgpony.android.crypto.SubkeyAdmission.subkeyFingerprints(stored).size
+        if (added <= 0) return 0
+        // The merged octets must still read as a certificate before they replace the stored one.
+        runCatching {
+            com.pgpony.android.crypto.BcPqcCompat.publicRing(PGPPublicKeyRing(merged, BcKeyFingerprintCalculator()))
+        }.getOrNull() ?: return 0
+        val armor = CompositeSigPacket.armor(
+            "-----BEGIN PGP PUBLIC KEY BLOCK-----", "-----END PGP PUBLIC KEY BLOCK-----", merged
+        )
+        materials.storePublic(fingerprint, armor)
+        byFingerprint(fingerprint)?.let { dao.update(it.copy(armoredPublicKey = armor)) }
+        return added
     }
 
     /** One key in an import preview (Android ImportPreview): nothing is stored to show it. */
