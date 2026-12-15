@@ -918,6 +918,14 @@ subkey's expiry and Refresh self-signatures (section 4). No new strings. The new
 User ID to, or revoking a subkey of, an ML-DSA key with a passphrase failed with the right passphrase (Android
 fixed it in 4.6.3, item 20; the desktop never took it). Fixed the same way.
 
+**Group A, stage 2 (Dec 15): a copy of a held key is merged.** `importRawKey`, the path for ML-DSA keys and v4 keys
+with an ML-KEM subkey, took nothing from a copy of a key already held. It now calls `mergeImportedPublic`, the twin
+of Android's: a verified union into the stored copy, the owner's own secret export allowed to add what it bound, a
+key pair's stored copy otherwise authoritative, and the row's expiry read from the merged certificate's newest
+self-signature (4.8.1 item 3, 4.8.5 item 5). An upgrade from contact to key pair merges too. `RawKeyImportMergeTest`.
+Still to come in group A's import part: your own public key adding its new subkeys (4.8.5 item 9), and GnuPG 2.5
+secrets with a Kyber subkey.
+
 **Order.** Group A before any new screen: A is what a user with an ML-DSA key hits today. Within A, the expiry and
 the other key edits first (4.8.1 items 1 and 2, with the merge), then import (the merge, own subkeys, GnuPG 2.5
 secrets), then the readers (shown expiry, `SubkeyKeep`, the raw key decrypt). Then B, smallest first, then 8.1.2

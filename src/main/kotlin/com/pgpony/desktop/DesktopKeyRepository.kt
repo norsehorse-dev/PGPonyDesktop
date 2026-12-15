@@ -845,6 +845,40 @@ class DesktopKeyRepository(
 
     /** Store a raw-octet key (armored at rest like every desktop key) and resolve it against
      *  the keyring: insert, upgrade a public-only row to a key pair, or already present. */
+    /**
+     * 4.0.0 (Android 4.8.1 KeyRepository.mergeImportedPublic): fold an imported copy of a key that
+     * is already held (a composite ML-DSA key, or a v4 key with an ML-KEM subkey, neither of which
+     * Bouncy Castle loads) into the stored public copy as a verified union. [ownerCopy] is true
+     * when the import carries the key's own secret material: then subkeys and User IDs the owner
+     * bound are added, as for a public-only key. Otherwise a key pair's stored copy stays
+     * authoritative. The expiry follows the merged certificate's newest valid self-signature
+     * (4.8.5 item 5); a certificate that cannot be verified here keeps the stored date. True when
+     * the stored copy changed.
+     */
+    private suspend fun mergeImportedPublic(existing: PGPKeyEntity, incoming: ByteArray, ownerCopy: Boolean): Boolean {
+        val fp = existing.fingerprint
+        val stored = rawPublicBytes(fp)
+        val merged = if (stored == null || stored.isEmpty()) incoming else CertificateMerge.merge(
+            stored = stored,
+            fetched = incoming,
+            isKeyPair = existing.isKeyPair && !ownerCopy,
+            removedUserIds = RemovedUserIdStore.removed(fp)
+        )
+        if (stored != null && merged.contentEquals(stored)) return false
+        val armor = CompositeSigPacket.armor(
+            "-----BEGIN PGP PUBLIC KEY BLOCK-----", "-----END PGP PUBLIC KEY BLOCK-----", merged
+        )
+        materials.storePublic(fp, armor)
+        val report = runCatching { CertificateBindings.analyze(merged) }.getOrNull()?.takeIf { it.supported }
+        dao.update(
+            (byFingerprint(fp) ?: existing).copy(
+                armoredPublicKey = armor,
+                expiresAt = if (report != null) report.primaryExpiresAtMs else existing.expiresAt
+            )
+        )
+        return true
+    }
+
     private suspend fun importRawKey(
         bytes: ByteArray,
         publicBytes: ByteArray,
@@ -870,11 +904,18 @@ class DesktopKeyRepository(
                     holdUnprotected(existing.fingerprint, labelOf(existing), armoredSecret)
                     return ImportResolution.ALREADY_IN_KEYRING
                 }
+                // 4.0.0 (Android 4.8.1 item 3): the secret's own public half is merged into the
+                // stored copy, which may hold what this copy lacks.
+                mergeImportedPublic(existing, publicBytes, ownerCopy = true)
                 materials.storeSecret(existing.fingerprint, armoredSecret)
-                dao.update(existing.copy(isKeyPair = true, armoredPublicKey = armoredPublic))
+                dao.update((byFingerprint(existing.fingerprint) ?: existing).copy(isKeyPair = true))
                 return ImportResolution.UPGRADED_TO_KEY_PAIR
             }
-            return ImportResolution.ALREADY_IN_KEYRING
+            // 4.0.0 (Android 4.8.1 item 3, 4.8.5 item 5): a copy of a key already held is merged
+            // into the stored one. Before, nothing was taken from it: a subkey or User ID added
+            // elsewhere, a revocation, or an expiry changed elsewhere never arrived.
+            val changed = mergeImportedPublic(existing, publicBytes, ownerCopy = hasPrivate)
+            return if (changed) ImportResolution.MERGED_NEW_MATERIAL else ImportResolution.ALREADY_IN_KEYRING
         }
         materials.storePublic(fingerprint, armoredPublic)
         // 3.1.0 (plan 3e.5): in portable mode an unprotected secret waits for a passphrase.
