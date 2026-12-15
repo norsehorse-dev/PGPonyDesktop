@@ -870,10 +870,10 @@ and is confirmed when the item is built.
 | 4.8.1 item 7 | `SubkeyKeep`: a write of a stored public key may not drop a bound subkey | Not called anywhere (checked). The guard belongs in `KeyMaterialStore.storePublic` or its callers | S |
 | 4.8.1 item 6 | A subkey's shown expiry comes from the same binding as its Expired label (`SubkeyAdmission.shownExpiry`) | Rows read Bouncy Castle's `validSeconds` (checked), the reader that disagreed | S |
 | 4.8.1 item 8 | Keys made by OpenPGP.js (Proton): User ID edits keep the flags, a key with no Key Flags signs | Engine, came with the sync. The report named the desktop too; test it there | test |
-| 4.8.5 items 1, 6 | A v4 key's ML-KEM-768 subkey decrypts (`decryptsWithRawKey`); a key whose encryption flag was dropped still decrypts | `decryptsWithRawKey` is not used (checked); the desktop's raw key path to read. Item 6 is engine | S to M |
+| 4.8.5 items 1, 6 | A v4 key's ML-KEM-768 subkey decrypts (`decryptsWithRawKey`); a key whose encryption flag was dropped still decrypts | Read Dec 15: the desktop does not need `decryptsWithRawKey`. `compositeDecryptRing` hands the raw key over for any key whose stored secret has an ML-KEM subkey, by what the key holds and not by its algorithm label, so the v4 case is covered in code. No desktop test decrypts a message sent only to a v4 key's ML-KEM subkey yet; that test is the work. Item 6 is engine | test |
 | 4.8.5 item 9 | Importing your own public key adds its new bound subkeys (`newBoundSubkeys(ownImport)`) | Not called (checked) | S |
 | 4.8.2 item 2 | An Ed25519 subkey on a protected ML-DSA key | Engine, came with the sync | test |
-| 4.8.3 item 3, 4.8.5 item 14 | Secret keys from GnuPG 2.5 with a Kyber subkey (`GnuCompositeSecret`) | Engine, but the entry points are the repository's import, reload and backup paths; none reference it (checked). The Android plan says the desktop "reads the same file the old way" | M |
+| 4.8.3 item 3, 4.8.5 item 14 | Secret keys from GnuPG 2.5 with a Kyber subkey (`GnuCompositeSecret`) | Came with the sync: the fix is inside the vendored `PGPCryptoService`, which the desktop's import, reload, passphrase change and exports go through. Tested end to end (stage 4) | test, done |
 
 **B. Screens and settings to build (the engine is here).**
 
@@ -934,6 +934,18 @@ import items this one sits beside on Android. Importing your own SECRET key over
 nothing from the secret: no new subkeys with their secrets (item 40, #82), no secret for a subkey held only as a
 stub (item 22), no replacing of stored secrets (item 47, #78). The table above sized 4.8.5 item 9 as S on the
 assumption those were there. They are a stage of their own (M), with the offline primary work in section 4.
+
+**Group A, stage 4 (Dec 15): GnuPG 2.5 secrets with a Kyber subkey, read first.** The table above had this as M, on
+the Android plan's line that the desktop "reads the same file the old way". That line was written before the sync.
+Read from the code: on Android almost all of the fix is inside the vendored `PGPCryptoService` (the import, the
+key data reload, the passphrase change, both exports, the split of a multi-key file) and
+`CompositeLibrePGPKeyMaterial`; the one caller outside the vendored trees is the pairing protection check. So the
+desktop has it wherever it goes through `crypto`. Where it differs: the desktop stores the secret block as it was
+imported and re-reads it through `crypto.importArmoredKey` on every load, where Android stores the converted
+ring; and after an edit it stores the ring's encoding. `GnuKyberSecretImportTest` runs the whole path (import of
+the gpg form, decrypt with the Kyber subkey, a passphrase change, both exports read back) for both suites,
+protected and not, to find what, if anything, the desktop has to add. Result: all four pass with no change
+to the app. The item came with the sync. Still worth one hand check before release: a file from a real gpg 2.5.
 
 **Order.** Group A before any new screen: A is what a user with an ML-DSA key hits today. Within A, the expiry and
 the other key edits first (4.8.1 items 1 and 2, with the merge), then import (the merge, own subkeys, GnuPG 2.5
