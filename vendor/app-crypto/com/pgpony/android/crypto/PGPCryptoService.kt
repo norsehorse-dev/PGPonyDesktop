@@ -232,7 +232,13 @@ data class DecryptResult(
     val signingKeyFingerprint: String? = null,
     /** Primary fingerprint (hex uppercase) of the certificate that validly
      *  holds that key; null when unknown. */
-    val signerPrimaryFingerprint: String? = null
+    val signerPrimaryFingerprint: String? = null,
+    /** 4.8.0 (desktop 3.1.0 plan 3d, SOP): the literal data fields a LibrePGP
+     *  v5 signature hashes (LibrePgpV5Sig.literalExtra: format, raw file name,
+     *  date), read from the decrypted literal packet. Lets a caller that checks
+     *  each of [signaturePackets] itself verify a v5 one; null when the message
+     *  had no literal packet the walk read (the composite paths). */
+    val literalExtra: ByteArray? = null
 )
 
 /**
@@ -271,7 +277,9 @@ data class DecryptStreamResult(
     val signerPrimaryFingerprint: String? = null,
     /** 4.7.0 (item 48, #79): see [DecryptResult.decryptingKeyIdRaw]; set on
      *  the classical public-key path. */
-    val decryptingKeyIdRaw: Long? = null
+    val decryptingKeyIdRaw: Long? = null,
+    /** 4.8.0: see [DecryptResult.literalExtra]. */
+    val literalExtra: ByteArray? = null
 )
 
 
@@ -350,7 +358,8 @@ class PGPCryptoService private constructor() {
         email: String,
         algorithm: KeyAlgorithm,
         passphrase: String?,
-        expirationSeconds: Long? = null
+        expirationSeconds: Long? = null,
+        includeDefaultEncryptionSubkey: Boolean = true
     ): GeneratedKeyResult {
         val userID = com.pgpony.android.data.PGPKeyEntity.composeUserID(name, email)
         val creationDate = Date()
@@ -372,6 +381,18 @@ class PGPCryptoService private constructor() {
                 buildEd25519KeyRingGenerator(userID, passphrase, creationDate, expirationSeconds).let {
                     it.generateSecretKeyRing() to it.generatePublicKeyRing()
                 }
+            // 4.8.0 (4l, #109): v4 ECDSA + ECDH on brainpool or secp256k1.
+            // 4.8.0 RC8 (#109): and on NIST P-256, P-384 or P-521.
+            KeyAlgorithm.ECDSA_NIST_P256,
+            KeyAlgorithm.ECDSA_NIST_P384,
+            KeyAlgorithm.ECDSA_NIST_P521,
+            KeyAlgorithm.ECDSA_BRAINPOOL_P256,
+            KeyAlgorithm.ECDSA_BRAINPOOL_P384,
+            KeyAlgorithm.ECDSA_BRAINPOOL_P512,
+            KeyAlgorithm.ECDSA_SECP256K1 ->
+                buildEcdsaKeyRingGenerator(userID, algorithm, passphrase, creationDate, expirationSeconds).let {
+                    it.generateSecretKeyRing() to it.generatePublicKeyRing()
+                }
             KeyAlgorithm.V6_ED25519 ->
                 buildV6Ed25519X25519KeyRings(userID, passphrase, creationDate, expirationSeconds)
             KeyAlgorithm.MLKEM768_X25519_V6 -> {
@@ -389,8 +410,11 @@ class PGPCryptoService private constructor() {
             KeyAlgorithm.MLKEM768_X25519_LIBREPGP -> {
                 // LibrePGP composite (v5): CompositeKeyGen protects the subkey
                 // (AES-256-CFB, S2K usage 254) when a passphrase is supplied.
-                val baseSec = buildEd25519KeyRingGenerator(userID, passphrase, creationDate, expirationSeconds)
-                    .generateSecretKeyRing()
+                val baseSec = librePgpBase(
+                    buildEd25519KeyRingGenerator(userID, passphrase, creationDate, expirationSeconds)
+                        .generateSecretKeyRing(),
+                    includeDefaultEncryptionSubkey
+                )
                 val ring = com.pgpony.android.crypto.pqc.CompositeKeyGen.addCompositeSubkey(
                     baseSec, com.pgpony.android.crypto.pqc.CompositeKeyGen.Scheme.LIBREPGP_V5,
                     passphrase, creationTime = creationDate
@@ -409,8 +433,11 @@ class PGPCryptoService private constructor() {
             }
             KeyAlgorithm.MLKEM768_BP256_LIBREPGP -> {
                 // 4.6.0 (item 13): LibrePGP ML-KEM-768 + brainpoolP256r1.
-                val baseSec = buildEd25519KeyRingGenerator(userID, passphrase, creationDate, expirationSeconds)
-                    .generateSecretKeyRing()
+                val baseSec = librePgpBase(
+                    buildEd25519KeyRingGenerator(userID, passphrase, creationDate, expirationSeconds)
+                        .generateSecretKeyRing(),
+                    includeDefaultEncryptionSubkey
+                )
                 val ring = com.pgpony.android.crypto.pqc.CompositeKeyGen.addCompositeSubkey(
                     baseSec, com.pgpony.android.crypto.pqc.CompositeSuite.LIBREPGP_768_BP256,
                     passphrase, creationTime = creationDate
@@ -420,8 +447,11 @@ class PGPCryptoService private constructor() {
             KeyAlgorithm.MLKEM1024_X448_LIBREPGP -> {
                 // LibrePGP composite (v5), Kyber-1024 + X448, driven by the
                 // LIBREPGP_1024 suite (v4 EdDSA primary + v5 composite subkey).
-                val baseSec = buildEd25519KeyRingGenerator(userID, passphrase, creationDate, expirationSeconds)
-                    .generateSecretKeyRing()
+                val baseSec = librePgpBase(
+                    buildEd25519KeyRingGenerator(userID, passphrase, creationDate, expirationSeconds)
+                        .generateSecretKeyRing(),
+                    includeDefaultEncryptionSubkey
+                )
                 val ring = com.pgpony.android.crypto.pqc.CompositeKeyGen.addCompositeSubkey(
                     baseSec, com.pgpony.android.crypto.pqc.CompositeSuite.LIBREPGP_1024,
                     passphrase, creationTime = creationDate
@@ -452,7 +482,9 @@ class PGPCryptoService private constructor() {
         bits: Int,
         passphrase: String?,
         creationDate: Date,
-        expirationSeconds: Long?
+        expirationSeconds: Long?,
+        // 4.8.0 RC11 (#109): the composer's "Primary certifies only" passes CAN_CERTIFY alone.
+        primaryKeyFlags: Int = PGPKeyFlags.CAN_SIGN or PGPKeyFlags.CAN_CERTIFY
     ): PGPKeyRingGenerator {
         val rsaGen = org.bouncycastle.crypto.generators.RSAKeyPairGenerator()
         rsaGen.init(org.bouncycastle.crypto.params.RSAKeyGenerationParameters(
@@ -467,8 +499,7 @@ class PGPCryptoService private constructor() {
         val encKeyPair = BcPGPKeyPair(PublicKeyAlgorithmTags.RSA_GENERAL, encBcKeyPair, creationDate)
 
         val sigHashGen = PGPSignatureSubpacketGenerator()
-        sigHashGen.setKeyFlags(false,
-            PGPKeyFlags.CAN_SIGN or PGPKeyFlags.CAN_CERTIFY)
+        sigHashGen.setKeyFlags(false, primaryKeyFlags) // 4.8.0 RC11 (#109)
         sigHashGen.setPreferredSymmetricAlgorithms(false, intArrayOf(
             SymmetricKeyAlgorithmTags.AES_256,
             SymmetricKeyAlgorithmTags.AES_192,
@@ -523,7 +554,9 @@ class PGPCryptoService private constructor() {
         // SEIPDv2 and can reach the algo-35 subkey instead of downgrading to the
         // classical one. Left null for classical and LibrePGP keys, which must
         // NOT advertise SEIPDv2 (their subkeys pair with v3 PKESK + SEIPDv1).
-        features: Byte? = null
+        features: Byte? = null,
+        // 4.8.0 RC11 (#109): the composer's "Primary certifies only" passes CAN_CERTIFY alone.
+        primaryKeyFlags: Int = PGPKeyFlags.CAN_SIGN or PGPKeyFlags.CAN_CERTIFY
     ): PGPKeyRingGenerator {
         // Ed25519 signing key (primary) — BC lightweight + EDDSA_LEGACY (algo 22)
         val edGen = org.bouncycastle.crypto.generators.Ed25519KeyPairGenerator()
@@ -544,8 +577,7 @@ class PGPCryptoService private constructor() {
         )
 
         val sigHashGen = PGPSignatureSubpacketGenerator()
-        sigHashGen.setKeyFlags(false,
-            PGPKeyFlags.CAN_SIGN or PGPKeyFlags.CAN_CERTIFY)
+        sigHashGen.setKeyFlags(false, primaryKeyFlags) // 4.8.0 RC11 (#109)
         sigHashGen.setPreferredSymmetricAlgorithms(false, intArrayOf(
             SymmetricKeyAlgorithmTags.AES_256,
             SymmetricKeyAlgorithmTags.AES_192,
@@ -574,6 +606,93 @@ class PGPCryptoService private constructor() {
         val certSigGen = org.bouncycastle.openpgp.operator.bc.BcPGPContentSignerBuilder(
             masterKeyPair.publicKey.algorithm,
             HashAlgorithmTags.SHA256
+        )
+        val encryptor = passphrase?.let {
+            S2kPolicy.v4EncryptorBuilder().build(it.toCharArray()) // 4.6.0 (item 17.6)
+        }
+
+        val gen = PGPKeyRingGenerator(
+            PGPSignature.POSITIVE_CERTIFICATION,
+            masterKeyPair,
+            userID,
+            sha1Calc,
+            sigHashGen.generate(),
+            null,
+            certSigGen,
+            encryptor
+        )
+
+        gen.addSubKey(encKeyPair, encHashGen.generate(), null)
+        return gen
+    }
+
+    /**
+     * 4.8.0 (4l, #109): a v4 key on brainpoolP256r1, brainpoolP384r1,
+     * brainpoolP512r1 or secp256k1, in the shape gpg makes for these curves
+     * (4.8.0 RC8, #109: and on NIST P-256, P-384 or P-521):
+     *
+     *   - ECDSA (algo 19) primary, certify + sign
+     *   - ECDH (algo 18) encryption subkey on the same curve, with the RFC 6637
+     *     KDF parameters gpg uses for the curve size (see EcdsaKeygen)
+     *
+     * The self-certification and the subkey binding use the hash that matches
+     * the curve size (SHA-256, SHA-384 or SHA-512), as gpg does, so no
+     * signature hash is shorter than the curve. Passphrase protection and the
+     * subpackets follow the Ed25519 v4 builder above.
+     */
+    private fun buildEcdsaKeyRingGenerator(
+        userID: String,
+        algorithm: KeyAlgorithm,
+        passphrase: String?,
+        creationDate: Date,
+        expirationSeconds: Long?,
+        // 4.8.0 RC11 (#109): the composer's "Primary certifies only" passes CAN_CERTIFY alone.
+        primaryKeyFlags: Int = PGPKeyFlags.CAN_SIGN or PGPKeyFlags.CAN_CERTIFY
+    ): PGPKeyRingGenerator {
+        val curve = EcdsaKeygen.curveFor(algorithm)
+            ?: throw PGPCryptoError.KeyGenerationFailed("Cannot generate ${algorithm.displayName} keys")
+        val random = SecureRandom()
+
+        val masterKeyPair = BcPGPKeyPair(
+            org.bouncycastle.bcpg.PublicKeyPacket.VERSION_4,
+            PublicKeyAlgorithmTags.ECDSA,  // 19
+            EcdsaKeygen.generateKeyPair(curve, random),
+            creationDate
+        )
+        val encKeyPair = BcPGPKeyPair(
+            org.bouncycastle.bcpg.PublicKeyPacket.VERSION_4,
+            PublicKeyAlgorithmTags.ECDH,  // 18
+            EcdsaKeygen.kdfParameters(curve),
+            EcdsaKeygen.generateKeyPair(curve, random),
+            creationDate
+        )
+
+        val sigHashGen = PGPSignatureSubpacketGenerator()
+        sigHashGen.setKeyFlags(false, primaryKeyFlags) // 4.8.0 RC11 (#109)
+        sigHashGen.setPreferredSymmetricAlgorithms(false, intArrayOf(
+            SymmetricKeyAlgorithmTags.AES_256,
+            SymmetricKeyAlgorithmTags.AES_192,
+            SymmetricKeyAlgorithmTags.AES_128
+        ))
+        sigHashGen.setPreferredHashAlgorithms(false, intArrayOf(
+            HashAlgorithmTags.SHA256,
+            HashAlgorithmTags.SHA384,
+            HashAlgorithmTags.SHA512
+        ))
+        sigHashGen.setIssuerFingerprint(false, masterKeyPair.publicKey)
+        if (expirationSeconds != null) {
+            sigHashGen.setKeyExpirationTime(false, expirationSeconds)
+        }
+
+        val encHashGen = PGPSignatureSubpacketGenerator()
+        encHashGen.setKeyFlags(false,
+            PGPKeyFlags.CAN_ENCRYPT_COMMS or PGPKeyFlags.CAN_ENCRYPT_STORAGE)
+
+        val sha1Calc = org.bouncycastle.openpgp.operator.bc.BcPGPDigestCalculatorProvider()
+            .get(HashAlgorithmTags.SHA1)
+        val certSigGen = org.bouncycastle.openpgp.operator.bc.BcPGPContentSignerBuilder(
+            masterKeyPair.publicKey.algorithm,
+            curve.hashAlgorithm
         )
         val encryptor = passphrase?.let {
             S2kPolicy.v4EncryptorBuilder().build(it.toCharArray()) // 4.6.0 (item 17.6)
@@ -625,6 +744,21 @@ class PGPCryptoService private constructor() {
      * the callback's hashed-subpackets function runs AFTER the default 5-year
      * set, so setKeyExpirationTime / removePacketsOfType here is authoritative.
      */
+    /**
+     * 4.8.2 (item 4): the base a LibrePGP ML-KEM key is grafted onto, with or
+     * without its classical Cv25519 encryption subkey. GnuPG's own
+     * ky768_cv25519 keys have only the Kyber subkey, which already carries
+     * X25519; with the classical one present, GnuPG and Kleopatra may encrypt
+     * to it instead.
+     */
+    internal fun librePgpBase(ring: PGPSecretKeyRing, includeDefaultEncryptionSubkey: Boolean): PGPSecretKeyRing {
+        if (includeDefaultEncryptionSubkey) return ring
+        val defaultEnc = ring.secretKeys.asSequence().firstOrNull {
+            !BcPqcCompat.isMasterKey(it.publicKey) && BcPqcCompat.isEncryptionKey(it.publicKey)
+        } ?: return ring
+        return ClassicalSubkeyGen.removeSubkey(ring, defaultEnc.keyID)
+    }
+
     /**
      * item 14 (#56): a v4 Ed25519 + Cv25519 base secret ring for the interop
      * keygen, with a Features subpacket advertising SEIPDv1 (MDC) and SEIPDv2
@@ -696,6 +830,109 @@ class PGPCryptoService private constructor() {
             }
         }
         return ring
+    }
+
+    /**
+     * 4.8.0 (item 4i): a granular key on a v4 Ed25519 base. [secret] and
+     * [public] are the stored octets; [publicRing] is set when the key has no
+     * ML-KEM-768 subkey and stays an ordinary Bouncy Castle ring.
+     */
+    class GranularV4Key(
+        val secret: ByteArray,
+        val public: ByteArray,
+        val fingerprintHex: String,
+        val hasV4Algo35: Boolean,
+        val publicRing: PGPPublicKeyRing?
+    )
+
+    /**
+     * 4.8.0 (item 4i): assemble an advanced granular key on a v4 Ed25519 base
+     * (sign + certify), the same primary the normal Ed25519 keygen makes. Its
+     * default Cv25519 encryption subkey is kept or stripped per
+     * [includeDefaultEncryptionSubkey], each classical spec (RSA included) is
+     * added with its own expiry, and an ML-KEM-768 spec is grafted last as the
+     * v4 algorithm 35 interop subkey, because Bouncy Castle can't carry that
+     * subkey through a later edit. A key with that subkey advertises SEIPDv2,
+     * as the v4 interop keygen does; a classical one doesn't. ML-DSA and
+     * ML-KEM-1024 are v6 only, and a v4 key takes one ML-KEM-768 subkey here.
+     *
+     * 4.8.0 RC11 (#109): [primary] is the key type picked in Generate Key, so
+     * the composer keeps it. Ed25519, RSA 2048 or 4096, or ECDSA on any
+     * generated curve: the base is the key plain Generate makes for it (with
+     * its default encryption subkey: Cv25519, RSA of the same size or ECDH on
+     * the same curve), and the subkeys are added through ClassicalSubkeyGen as
+     * Add subkey does. The whole key is built in memory, so a failure leaves
+     * nothing stored. ML-KEM-768 stays Ed25519 only: its v4 binding is an
+     * EdDSA signature (see AddSubkeyChoice.allowedOn).
+     */
+    fun assembleGranularV4(
+        userID: String,
+        includeDefaultEncryptionSubkey: Boolean,
+        subkeys: List<GranularSubkeySpec>,
+        passphrase: String?,
+        creationDate: Date = Date(),
+        expirationSeconds: Long? = null,
+        primary: KeyAlgorithm = KeyAlgorithm.ED25519_CV25519,
+        // 4.8.0 RC11 (#109): "Primary certifies only", for a security key: the
+        // primary gets the Certify flag alone (kept offline, gpg's sec# shape) and
+        // signing goes to a subkey. With no signing subkey composed, one of the
+        // primary's own type is added (AddSubkeyChoice.signingFor), as the
+        // composer's fixed chip says.
+        certifyOnly: Boolean = false
+    ): GranularV4Key {
+        val base = AddSubkeyChoice.composerBaseFor(primary)
+        require(base == AddSubkeyChoice.Base.V4 || base == AddSubkeyChoice.Base.V4_OTHER) {
+            "Cannot compose a v4 key on ${primary.displayName}"
+        }
+        require(subkeys.all { AddSubkeyChoice.allowedOn(base, it.choice) }) {
+            "A ${primary.displayName} key cannot hold some of these subkeys"
+        }
+        val pq = subkeys.filter { it.choice is AddSubkeyChoice.PqEncryption }
+        require(subkeys.none { it.choice is AddSubkeyChoice.PqSigning }) { "ML-DSA signing subkeys need a v6 key" }
+        require(pq.all { (it.choice as AddSubkeyChoice.PqEncryption).suite == com.pgpony.android.crypto.pqc.CompositeSuite.IETF_768 }) {
+            "A v4 key takes ML-KEM-768 only"
+        }
+        require(pq.size <= 1) { "A v4 key takes one ML-KEM-768 subkey" }
+
+        val primaryFlags = if (certifyOnly) PGPKeyFlags.CAN_CERTIFY else PGPKeyFlags.CAN_SIGN or PGPKeyFlags.CAN_CERTIFY
+        var ring = when (primary) {
+            KeyAlgorithm.RSA_2048 ->
+                buildRSAKeyRingGenerator(userID, 2048, passphrase, creationDate, expirationSeconds, primaryFlags).generateSecretKeyRing()
+            KeyAlgorithm.RSA_4096 ->
+                buildRSAKeyRingGenerator(userID, 4096, passphrase, creationDate, expirationSeconds, primaryFlags).generateSecretKeyRing()
+            KeyAlgorithm.ED25519_CV25519 -> buildEd25519KeyRingGenerator(
+                userID, passphrase, creationDate, expirationSeconds,
+                features = if (pq.isEmpty()) null else (0x01 or 0x08).toByte(),
+                primaryKeyFlags = primaryFlags
+            ).generateSecretKeyRing()
+            // 4.8.0 RC11 (#109): ECDSA on the picked curve, with its ECDH subkey.
+            else -> buildEcdsaKeyRingGenerator(userID, primary, passphrase, creationDate, expirationSeconds, primaryFlags)
+                .generateSecretKeyRing()
+        }
+        val toAdd = subkeys + AddSubkeyChoice.addedSigningSubkey(primary, certifyOnly, subkeys.map { it.choice })
+            .map { GranularSubkeySpec(it, expirationSeconds) }
+
+        if (!includeDefaultEncryptionSubkey) {
+            val defaultEnc = ring.secretKeys.asSequence().firstOrNull {
+                !BcPqcCompat.isMasterKey(it.publicKey) && BcPqcCompat.isEncryptionKey(it.publicKey)
+            }
+            if (defaultEnc != null) ring = ClassicalSubkeyGen.removeSubkey(ring, defaultEnc.keyID)
+        }
+        for (spec in toAdd) {
+            val choice = spec.choice as? AddSubkeyChoice.Classical ?: continue
+            ring = ClassicalSubkeyGen.addSubkey(ring, choice.type, passphrase, spec.expirationSeconds)
+        }
+
+        val pqSpec = pq.firstOrNull()
+        if (pqSpec != null) {
+            val rings = com.pgpony.android.crypto.pqc.CompositeKeyGen.addV4Algo35SubkeyRings(
+                ring, passphrase, expirationSeconds = pqSpec.expirationSeconds
+            )
+            return GranularV4Key(rings.secretRaw, rings.publicRaw, rings.primaryFingerprintHex.uppercase(), true, null)
+        }
+        val publicRing = PGPPublicKeyRing(ring.publicKeys.asSequence().toList())
+        val fp = ring.publicKey.fingerprint.joinToString("") { "%02X".format(it) }
+        return GranularV4Key(ring.encoded, publicRing.encoded, fp, false, publicRing)
     }
 
     private fun buildV6Ed25519X25519KeyRings(
@@ -868,7 +1105,9 @@ class PGPCryptoService private constructor() {
             return importArmoredKey(String(data))
         }
         // 3.0.0 (5d-1): a public primary with secret subkeys is read as a key.
-        val bytes = CertificateBindings.stubStrippedPrimary(data)
+        // 4.8.3: a composite subkey as gpg 2.5 exports it is put in the layout
+        // Bouncy Castle parses (a no-op for stored keys, which already are).
+        val bytes = com.pgpony.android.crypto.pqc.GnuCompositeSecret.toBcFormat(CertificateBindings.stubStrippedPrimary(data))
 
         // Try binary secret key ring
         try {
@@ -972,6 +1211,11 @@ class PGPCryptoService private constructor() {
                 protectedRing, org.bouncycastle.openpgp.PGPSecretKey.copyWithNewPassword(key, null, encryptor, digest)
             )
         }
+        // 4.8.3: an unprotected composite subkey from gpg gets the export
+        // passphrase too, in gpg's own protection.
+        val encoded = protectedRing.encoded
+        val gnu = com.pgpony.android.crypto.pqc.GnuCompositeSecret.reprotect(encoded, null, exportPassphrase.toCharArray())
+        if (gnu !== encoded) protectedRing = PGPSecretKeyRing(gnu, JcaKeyFingerprintCalculator())
         return exportArmoredPrivateKey(protectedRing)
     }
 
@@ -1032,6 +1276,9 @@ class PGPCryptoService private constructor() {
             // 4.7.0 (item 22): a stub has no secret to re-protect; it stays
             // byte for byte, so the key still goes back into gpg as sec#.
             if (OfflineStub.isStub(key)) continue
+            // 4.8.3: a composite subkey from gpg holds gpg-agent's S-expression,
+            // which Bouncy Castle cannot re-encrypt. It is done after the loop.
+            if (com.pgpony.android.crypto.pqc.GnuCompositeSecret.isGnuKey(key)) continue
             enforceArgon2Policy(key.s2K)
             val reprotected = when {
                 // Strip: null encryptor removes protection (BC handles v4, v6,
@@ -1061,6 +1308,19 @@ class PGPCryptoService private constructor() {
                 }
             }
             ring = PGPSecretKeyRing.insertSecretKey(ring, reprotected)
+        }
+        if (keys.any { com.pgpony.android.crypto.pqc.GnuCompositeSecret.isGnuKey(it) }) {
+            val moved = try {
+                com.pgpony.android.crypto.pqc.GnuCompositeSecret.reprotect(
+                    ring.encoded,
+                    if (oldPassphrase.isEmpty()) null else oldPassphrase.toCharArray(),
+                    if (strip) null else newChars,
+                    random
+                )
+            } catch (e: com.pgpony.android.crypto.pqc.CompositeLibrePGPKeyMaterial.ProtectedKeyException) {
+                throw org.bouncycastle.openpgp.PGPException(e.message ?: "wrong passphrase")
+            }
+            ring = PGPSecretKeyRing(moved, JcaKeyFingerprintCalculator())
         }
         return ring
     }
@@ -1117,8 +1377,11 @@ class PGPCryptoService private constructor() {
                 CertificateBindings.certificatesWithCriticalUnknownPackets(binary)
             }.getOrDefault(emptySet())
             val stubbed = runCatching { CertificateBindings.stubStrippedPrimary(binary) }.getOrDefault(binary)
+            // 4.8.3: Bouncy Castle drops a gpg 2.5 composite subkey and every
+            // packet after it unless the subkey is in the layout it parses.
+            val framed = runCatching { com.pgpony.android.crypto.pqc.GnuCompositeSecret.toBcFormat(stubbed) }.getOrDefault(stubbed)
             val input = when {
-                stubbed !== binary -> ByteArrayInputStream(stubbed)
+                framed !== binary -> ByteArrayInputStream(framed)
                 isArmored(data) -> ArmoredInputStream(ByteArrayInputStream(data))
                 else -> ByteArrayInputStream(data)
             }
@@ -1156,10 +1419,9 @@ class PGPCryptoService private constructor() {
         // can read fine. 4.6.0 (item 17.1): decided by the key that will
         // actually be used, so a composite subkey that fails its binding
         // check cannot force the container choice.
+        // 4.8.0 (#108): every key the message goes to counts, ADSKs included.
         val anyCompositeRecipient = recipientPublicKeys.any { r ->
-            findEncryptionKey(r, recipientSubkeyChoices[fingerprintHex(r.publicKey)])?.let {
-                com.pgpony.android.crypto.pqc.CompositeSuite.ietfFor(it.algorithm) != null
-            } == true
+            anyCompositeTarget(r, recipientSubkeyChoices[fingerprintHex(r.publicKey)])
         }
         // item 14 (#56): a v4 algo-35 recipient uses a v6 PKESK, which MUST
         // pair with SEIPDv2 (RFC 9580 5.1), so it forces AEAD as well.
@@ -1232,6 +1494,29 @@ class PGPCryptoService private constructor() {
         // every signing parameter above are ignored.
         presignedInline: ByteArray? = null
     ): ByteArray {
+        // 4.8.0 (item 4j): when the signing key picked from a classical ring is
+        // a composite ML-DSA signing subkey, sign through the composite inline
+        // path with that subkey, as for a composite primary.
+        if (presignedInline == null && compositeSignSuite == null && cardSession == null && signingSecretKey != null) {
+            val picked = pickSigningSecretKey(signingSecretKey, signingKeyId)
+                ?: throw noSigningKeyError(signingSecretKey)
+            com.pgpony.android.crypto.pqc.CompositeSubkeySigning.forPicked(picked, passphrase)?.let { c ->
+                return encrypt(
+                    data = data,
+                    recipientPublicKeys = recipientPublicKeys,
+                    signingSecretKey = null,
+                    passphrase = passphrase,
+                    filename = filename,
+                    armor = armor,
+                    recipientSubkeyChoices = recipientSubkeyChoices,
+                    v4Algo35Recipients = v4Algo35Recipients,
+                    compositeSignSuite = c.suite,
+                    compositeSignSecret = c.secret,
+                    compositeSignerFingerprint = c.fingerprint,
+                    compositeSignInSeipdV1 = compositeSignInSeipdV1
+                )
+            }
+        }
         val outputStream = ByteArrayOutputStream()
         val armoredOut = if (armor) ArmoredOutputStream(outputStream).stripVersion() else null
         val targetOut = armoredOut ?: outputStream
@@ -1287,23 +1572,13 @@ class PGPCryptoService private constructor() {
 
             val encryptedGen = PGPEncryptedDataGenerator(encGen)
 
-            // Add each recipient's encryption subkey
+            // Add each recipient's encryption subkey.
+            // 4.8.0 (#108): and every ADSK the recipient's key carries, as GnuPG
+            // does, so a holder of only the ADSK can read the message.
             for (ring in recipientPublicKeys) {
-                val encKey = findEncryptionKey(ring, recipientSubkeyChoices[fingerprintHex(ring.publicKey)])
+                val keys = recipientEncryptionKeys(ring, recipientSubkeyChoices[fingerprintHex(ring.publicKey)])
                     ?: throw noEncryptionKey(ring)
-                if (com.pgpony.android.crypto.pqc.CompositeSuite.ietfFor(encKey.algorithm) != null) {
-                    encryptedGen.addMethod(
-                        com.pgpony.android.crypto.pqc.CompositeEncryptionMethodGenerator(encKey)
-                    )
-                } else if (encKey.algorithm == com.pgpony.android.crypto.pqc.CompositeKemLibrePGP.ALGORITHM_ID) {
-                    encryptedGen.addMethod(
-                        com.pgpony.android.crypto.pqc.CompositeLibrePGPEncryptionMethodGenerator(encKey)
-                    )
-                } else {
-                    // 4.7.3: GnuPG's X448 (bare 56-octet value) gets PGPony's own
-                    // ECDH; Bouncy Castle cannot read that encoding. See GnuPgX448.
-                    encryptedGen.addMethod(GnuPgX448.encryptionMethod(encKey))
-                }
+                for (encKey in keys) addRecipientMethod(encryptedGen, encKey)
             }
 
             // item 14 (#56): add a method generator per v4 algo-35 recipient. The
@@ -1412,7 +1687,9 @@ class PGPCryptoService private constructor() {
                 sigGen = PonySigGen(
                     org.bouncycastle.openpgp.operator.bc.BcPGPContentSignerBuilder(
                         // 3.0.0 (5d-3): the strongest hash every recipient lists.
-                        signingKey.publicKey.algorithm, RecipientPreferences.hashFor(recipientPublicKeys)
+                        signingKey.publicKey.algorithm,
+                        // 4.8.0 (4l, #109): never shorter than an ECDSA signer's curve.
+                        EcCurveOid.signatureHash(signingKey.publicKey, RecipientPreferences.hashFor(recipientPublicKeys))
                     ),
                     signingKey.publicKey
                 )
@@ -1546,6 +1823,32 @@ class PGPCryptoService private constructor() {
         compositeSignerFingerprint: ByteArray? = null,
         compositeSignInSeipdV1: Boolean = true
     ) {
+        // 4.8.0 (item 4j): a composite ML-DSA signing subkey picked from a
+        // classical ring signs through the composite path, as in encrypt().
+        if (compositeSignSuite == null && cardSession == null && signingSecretKey != null) {
+            val picked = pickSigningSecretKey(signingSecretKey, signingKeyId)
+                ?: throw noSigningKeyError(signingSecretKey)
+            com.pgpony.android.crypto.pqc.CompositeSubkeySigning.forPicked(picked, passphrase)?.let { c ->
+                return encryptStream(
+                    input = input,
+                    output = output,
+                    recipientPublicKeys = recipientPublicKeys,
+                    signingSecretKey = null,
+                    passphrase = passphrase,
+                    filename = filename,
+                    armor = armor,
+                    enableCompression = enableCompression,
+                    messagePassword = messagePassword,
+                    useArgon2 = useArgon2,
+                    recipientSubkeyChoices = recipientSubkeyChoices,
+                    v4Algo35Recipients = v4Algo35Recipients,
+                    compositeSignSuite = c.suite,
+                    compositeSignSecret = c.secret,
+                    compositeSignerFingerprint = c.fingerprint,
+                    compositeSignInSeipdV1 = compositeSignInSeipdV1
+                )
+            }
+        }
         val compositeRequested = compositeSignSuite != null && compositeSignSecret != null &&
             compositeSignerFingerprint != null
         // 1) Build the signer FIRST. Software: unlock up front (clean
@@ -1587,7 +1890,9 @@ class PGPCryptoService private constructor() {
             sigGen = PonySigGen(
                 org.bouncycastle.openpgp.operator.bc.BcPGPContentSignerBuilder(
                     // 3.0.0 (5d-3): the strongest hash every recipient lists.
-                    signingKey.publicKey.algorithm, RecipientPreferences.hashFor(recipientPublicKeys)
+                    signingKey.publicKey.algorithm,
+                    // 4.8.0 (4l, #109): never shorter than an ECDSA signer's curve.
+                    EcCurveOid.signatureHash(signingKey.publicKey, RecipientPreferences.hashFor(recipientPublicKeys))
                 ),
                 signingKey.publicKey
             )
@@ -1604,10 +1909,9 @@ class PGPCryptoService private constructor() {
             // 4.6.0 (item 17.1): decided by the key that will actually be used,
             // so a composite subkey that fails its binding check cannot force
             // the container choice.
+            // 4.8.0 (#108): ADSKs included, as in usesSeipdV2.
             val anyCompositeRecipient = recipientPublicKeys.any { r ->
-                findEncryptionKey(r, recipientSubkeyChoices[fingerprintHex(r.publicKey)])?.let {
-                    com.pgpony.android.crypto.pqc.CompositeSuite.ietfFor(it.algorithm) != null
-                } == true
+                anyCompositeTarget(r, recipientSubkeyChoices[fingerprintHex(r.publicKey)])
             }
             // Composite (ML-KEM+X25519) recipients mandate v6 framing (SEIPDv2),
             // so a composite recipient forces AEAD regardless of the version scan.
@@ -1634,21 +1938,10 @@ class PGPCryptoService private constructor() {
             }
             val encryptedGen = PGPEncryptedDataGenerator(encGen)
             for (ring in recipientPublicKeys) {
-                val encKey = findEncryptionKey(ring, recipientSubkeyChoices[fingerprintHex(ring.publicKey)])
+                // 4.8.0 (#108): the chosen encryption subkey plus every ADSK.
+                val keys = recipientEncryptionKeys(ring, recipientSubkeyChoices[fingerprintHex(ring.publicKey)])
                     ?: throw noEncryptionKey(ring)
-                if (com.pgpony.android.crypto.pqc.CompositeSuite.ietfFor(encKey.algorithm) != null) {
-                    encryptedGen.addMethod(
-                        com.pgpony.android.crypto.pqc.CompositeEncryptionMethodGenerator(encKey)
-                    )
-                } else if (encKey.algorithm == com.pgpony.android.crypto.pqc.CompositeKemLibrePGP.ALGORITHM_ID) {
-                    encryptedGen.addMethod(
-                        com.pgpony.android.crypto.pqc.CompositeLibrePGPEncryptionMethodGenerator(encKey)
-                    )
-                } else {
-                    // 4.7.3: GnuPG's X448 (bare 56-octet value) gets PGPony's own
-                    // ECDH; Bouncy Castle cannot read that encoding. See GnuPgX448.
-                    encryptedGen.addMethod(GnuPgX448.encryptionMethod(encKey))
-                }
+                for (encKey in keys) addRecipientMethod(encryptedGen, encKey)
             }
 
             // item 14 (#56): a method generator per v4 algo-35 recipient (v6 PKESK,
@@ -2201,7 +2494,13 @@ class PGPCryptoService private constructor() {
         } catch (e: com.pgpony.android.crypto.pqc.CompositeSecretKeyMaterial.ProtectedKeyException) {
             // #26 (RC4): a locked composite key surfaces as "passphrase required"
             // so the Decrypt screen prompts, not as a generic failure.
-            throw PGPCryptoError.PassphraseRequired()
+            throw lockedCompositeKey(e, passphrase) ?: PGPCryptoError.PassphraseRequired()
+        } catch (e: com.pgpony.android.crypto.pqc.CompositeSecretProtection.ProtectedKeyException) {
+            throw lockedCompositeKey(e, passphrase) ?: PGPCryptoError.DecryptionFailed(e.message ?: "Unknown error")
+        } catch (e: com.pgpony.android.crypto.pqc.CompositeLibrePGPKeyMaterial.ProtectedKeyException) {
+            throw lockedCompositeKey(e, passphrase) ?: PGPCryptoError.DecryptionFailed(e.message ?: "Unknown error")
+        } catch (e: com.pgpony.android.crypto.pqc.V4Algo35Protection.ProtectedKeyException) {
+            throw lockedCompositeKey(e, passphrase) ?: PGPCryptoError.DecryptionFailed(e.message ?: "Unknown error")
         } catch (e: PGPCryptoError) {
             // A symmetric decrypt with a wrong passphrase produces garbage that
             // typically fails deep in content parsing — e.g. "No literal data
@@ -2487,10 +2786,31 @@ class PGPCryptoService private constructor() {
             throw PGPCryptoError.DecryptionFailed(msg)
         } catch (e: Exception) {
             argon2PolicyCause(e)?.let { throw it } // 4.6.0 (item 17.5)
+            // 4.8.0 RC5: the OpenPGP provider (Thunderbird, FairEmail) decrypts
+            // here. A locked composite key used to end as a plain "Decryption
+            // failed: composite secret key is passphrase-protected", so the mail
+            // app showed an error instead of PGPony's passphrase prompt.
+            lockedCompositeKey(e, passphrase)?.let { throw it }
             if (usedSymmetric) throw PGPCryptoError.InvalidPassphrase()
             if (looksIncomplete(e)) throw PGPCryptoError.MessageIncomplete()
             throw PGPCryptoError.DecryptionFailed(e.message ?: "Unknown error")
         }
+    }
+
+    /**
+     * 4.8.0 RC5: a composite secret key that could not be opened, in any of
+     * the four composite formats, as [PGPCryptoError.PassphraseRequired] when
+     * no passphrase was given and [PGPCryptoError.InvalidPassphrase] when one
+     * was, so every caller prompts. Null for anything else, including an S2K
+     * usage PGPony cannot read (asking again would not help).
+     */
+    private fun lockedCompositeKey(e: Exception, passphrase: String?): PGPCryptoError? {
+        val locked = e is com.pgpony.android.crypto.pqc.CompositeSecretKeyMaterial.ProtectedKeyException ||
+            e is com.pgpony.android.crypto.pqc.CompositeSecretProtection.ProtectedKeyException ||
+            e is com.pgpony.android.crypto.pqc.CompositeLibrePGPKeyMaterial.ProtectedKeyException ||
+            e is com.pgpony.android.crypto.pqc.V4Algo35Protection.ProtectedKeyException
+        if (!locked || e.message.orEmpty().contains("unsupported", ignoreCase = true)) return null
+        return if (passphrase.isNullOrEmpty()) PGPCryptoError.PassphraseRequired() else PGPCryptoError.InvalidPassphrase()
     }
 
     /** 4.1.2: fill [limit] bytes (or to EOF) from [s] without reading
@@ -2621,7 +2941,8 @@ class PGPCryptoService private constructor() {
             signaturePackets = walked.signaturePackets,
             signerWeakKey = walked.signerWeakKey,
             signingKeyFingerprint = walked.signingKeyFingerprint,
-            signerPrimaryFingerprint = walked.signerPrimaryFingerprint
+            signerPrimaryFingerprint = walked.signerPrimaryFingerprint,
+            literalExtra = walked.literalExtra
         )
     }
 
@@ -2901,7 +3222,8 @@ class PGPCryptoService private constructor() {
             signaturePackets = walked.signaturePackets,
             signerWeakKey = walked.signerWeakKey,
             signingKeyFingerprint = walked.signingKeyFingerprint,
-            signerPrimaryFingerprint = walked.signerPrimaryFingerprint
+            signerPrimaryFingerprint = walked.signerPrimaryFingerprint,
+            literalExtra = walked.literalExtra
         )
     }
 
@@ -2926,6 +3248,10 @@ class PGPCryptoService private constructor() {
         try {
             val signingKey = pickSigningSecretKey(secretKeyRing)
                 ?: throw noSigningKeyError(secretKeyRing)
+            // 4.8.0 (item 4j): a composite ML-DSA signing subkey on a classical primary.
+            com.pgpony.android.crypto.pqc.CompositeSubkeySigning.forPicked(signingKey, passphrase)?.let { c ->
+                return compositeSubkeySign(c, data, detached, armor, textMode)
+            }
             enforceArgon2Policy(signingKey.s2K)
             val privateKey = signingKey.extractPrivateKey(
                 org.bouncycastle.openpgp.operator.bc.BcPBESecretKeyDecryptorBuilder(
@@ -2935,7 +3261,10 @@ class PGPCryptoService private constructor() {
 
             val sigGen = PonySigGen(
                 org.bouncycastle.openpgp.operator.bc.BcPGPContentSignerBuilder(
-                    signingKey.publicKey.algorithm, HashAlgorithmTags.SHA256
+                    // 4.8.0 (4l, #109): an ECDSA key signs with a hash as long as its curve.
+                    // 4.8.4 (item 7): the hash chosen in Settings > Signature hash.
+                    signingKey.publicKey.algorithm,
+                    EcCurveOid.signatureHash(signingKey.publicKey, SignatureHashPref.current())
                 ),
                 signingKey.publicKey
             )
@@ -2960,14 +3289,18 @@ class PGPCryptoService private constructor() {
 
                 sigGen.generateOnePassVersion(false).encode(compOut)
 
+                // 4.8.0 (item 4e): a text signature's literal data is stored in
+                // canonical CR LF form. GnuPG hashes it as stored and reported
+                // the LF form as a BAD signature.
+                val content = if (textMode) TextCanonical.crlf(data) else data
                 val litDate = Date()
                 sigGen.setLiteralData(PGPLiteralData.UTF8, "", litDate) // 4.7.3: v5 signers hash these
                 val litGen = PGPLiteralDataGenerator()
-                val litOut = litGen.open(compOut, PGPLiteralData.UTF8, "", data.size.toLong(), litDate)
-                litOut.write(data)
+                val litOut = litGen.open(compOut, PGPLiteralData.UTF8, "", content.size.toLong(), litDate)
+                litOut.write(content)
                 litOut.close()
 
-                sigGen.update(data)
+                sigGen.update(content)
                 sigGen.generate().encode(compOut)
 
                 compOut.close()
@@ -2979,6 +3312,40 @@ class PGPCryptoService private constructor() {
         } catch (e: Exception) {
             throw PGPCryptoError.SigningFailed(e.message ?: "Unknown error")
         }
+    }
+
+    /**
+     * 4.8.0 (item 4j): [sign] for a composite signing subkey. Detached is
+     * binary or text (type 0x01, over the canonical CR LF form); inline is the
+     * composite one-pass message with binary literal data, so an inline text
+     * signature is refused.
+     */
+    private fun compositeSubkeySign(
+        c: com.pgpony.android.crypto.pqc.CompositeSubkeySigning.Signer,
+        data: ByteArray,
+        detached: Boolean,
+        armor: Boolean,
+        textMode: Boolean
+    ): ByteArray {
+        val packet = com.pgpony.android.crypto.pqc.CompositeSigPacket
+        val packets = if (detached) {
+            if (textMode) {
+                packet.buildDocumentSignature(
+                    c.suite, c.secret, packet.TYPE_TEXT,
+                    com.pgpony.android.crypto.pqc.CompositeSubkeySigning.canonicalText(data),
+                    c.fingerprint, (System.currentTimeMillis() / 1000L).toInt()
+                )
+            } else {
+                com.pgpony.android.crypto.pqc.CompositeDocumentSigner.signDetached(c.suite, c.secret, c.fingerprint, data)
+            }
+        } else {
+            if (textMode) throw SigningError.SigningFailed("an ML-DSA key makes binary inline signatures only")
+            com.pgpony.android.crypto.pqc.CompositeDocumentSigner.signInline(c.suite, c.secret, c.fingerprint, data)
+        }
+        if (!armor) return packets
+        val (head, tail) = if (detached) "-----BEGIN PGP SIGNATURE-----" to "-----END PGP SIGNATURE-----"
+            else "-----BEGIN PGP MESSAGE-----" to "-----END PGP MESSAGE-----"
+        return packet.armor(head, tail, packets).toByteArray(Charsets.UTF_8)
     }
 
     // ── Verify ─────────────────────────────────────────────────────────
@@ -3191,7 +3558,8 @@ class PGPCryptoService private constructor() {
                 isPrimary = BcPqcCompat.isMasterKey(pub),
                 isPostQuantum = com.pgpony.android.crypto.pqc.CompositeSuite.ietfFor(pub.algorithm) != null ||
                     pub.algorithm == com.pgpony.android.crypto.pqc.CompositeKemLibrePGP.ALGORITHM_ID,
-                algorithmLabel = detectAlgorithm(pub).displayName
+                // 4.8.0 (4l, #109): an ECDH subkey on brainpool or secp256k1 names its curve.
+                algorithmLabel = EcCurveOid.ecdhLabel(pub) ?: KeyAlgorithmLabel.packet(pub, detectAlgorithm(pub), short = false)
             )
         }
 
@@ -3236,17 +3604,103 @@ class PGPCryptoService private constructor() {
         }?.let { return it }
         var primaryCandidate: PGPPublicKey? = null
         var algorithmFallback: PGPPublicKey? = null
+        // 4.8.0 (#108): the NEWEST usable encryption subkey, as GnuPG picks it.
+        // Taking the first one in the ring sent messages to an older subkey
+        // when a key had several, so a card holding the newest could not
+        // decrypt them. A tie on creation time keeps the later one in the ring.
+        var subkeyCandidate: PGPPublicKey? = null
         vring.publicKeys.forEach { key ->
             if (!BcPqcCompat.isEncryptionKey(key)) return@forEach
             if (!usable(key)) return@forEach
             if (algorithmFallback == null) algorithmFallback = key
             val caps = SubkeyCapability.fromPgpPublicKey(key, detectAlgorithm(key), BcPqcCompat.isMasterKey(key))
             if (SubkeyCapability.hasCapability(caps, SubkeyCapability.Encrypt)) {
-                if (!BcPqcCompat.isMasterKey(key)) return key            // prefer an encryption subkey
-                if (primaryCandidate == null) primaryCandidate = key
+                if (!BcPqcCompat.isMasterKey(key)) {
+                    val current = subkeyCandidate
+                    if (current == null || !key.creationTime.before(current.creationTime)) subkeyCandidate = key
+                } else if (primaryCandidate == null) {
+                    primaryCandidate = key
+                }
             }
         }
-        return primaryCandidate ?: algorithmFallback
+        return subkeyCandidate ?: primaryCandidate ?: algorithmFallback
+    }
+
+    /**
+     * 4.8.0 (#108): the subkeys of [ring] that carry the ADSK key flag
+     * (0x0400, "additional decryption subkey", GnuPG 2.4.1 and later) and may
+     * receive a message now: bound by a verified binding in force, not
+     * revoked, not expired, under a usable primary, of an algorithm that can
+     * encrypt and is not weak. Read from the verified view, like
+     * [findEncryptionKey]. The flag sits in the second key flags octet, which
+     * CertificateBindings reads from the raw subpacket. An ADSK needs no
+     * encryption flag of its own (a user's key carries it on authentication
+     * subkeys, flags 0x20 0x04), so it is never the automatic pick; it is
+     * added next to that pick by [recipientEncryptionKeys].
+     */
+    internal fun additionalDecryptionKeys(ring: PGPPublicKeyRing): List<PGPPublicKey> {
+        val view = CertificateBindings.verified(ring)
+        val report = view.report ?: return emptyList()
+        if (!report.supported) return emptyList()
+        val now = System.currentTimeMillis()
+        return view.ring.publicKeys.asSequence().filter { key ->
+            !BcPqcCompat.isMasterKey(key) &&
+                canEncryptTo(key) &&
+                !KeyPolicy.isWeak(key, view.ring.publicKey) &&
+                report.isUsableAdsk(fingerprintHex(key), now)
+        }.toList()
+    }
+
+    /** 4.8.0 (#108): [key]'s algorithm can take a PKESK: anything Bouncy
+     *  Castle calls an encryption algorithm, or a composite ML-KEM it cannot see. */
+    private fun canEncryptTo(key: PGPPublicKey): Boolean =
+        BcPqcCompat.isEncryptionKey(key) ||
+            com.pgpony.android.crypto.pqc.CompositeSuite.ietfFor(key.algorithm) != null ||
+            key.algorithm == com.pgpony.android.crypto.pqc.CompositeLibrePGPKeyMaterial.ALGORITHM_ID
+
+    /**
+     * 4.8.0 (#108): every key of [ring] a message is encrypted to, as GnuPG
+     * does it: the encryption key [findEncryptionKey] picks (the automatic
+     * pick, or [preferredKeyId] when the user chose a subkey), followed by
+     * every usable ADSK ([additionalDecryptionKeys]), each key once. Other
+     * ordinary encryption subkeys are not added; GnuPG encrypts to the newest
+     * one only. Null when the ring has no encryption key at all, so the
+     * caller reports it as before; ADSKs alone do not make a recipient.
+     */
+    internal fun recipientEncryptionKeys(ring: PGPPublicKeyRing, preferredKeyId: Long? = null): List<PGPPublicKey>? {
+        val main = findEncryptionKey(ring, preferredKeyId) ?: return null
+        val out = LinkedHashMap<String, PGPPublicKey>()
+        out[fingerprintHex(main)] = main
+        for (k in additionalDecryptionKeys(ring)) {
+            val fp = fingerprintHex(k)
+            if (!out.containsKey(fp)) out[fp] = k
+        }
+        return out.values.toList()
+    }
+
+    /** 4.8.0 (#108): does any key [recipientEncryptionKeys] returns for [ring]
+     *  use an IETF composite ML-KEM method? Such a key needs a v6 PKESK and so
+     *  a SEIPDv2 container, whether it is the chosen key or an ADSK. */
+    private fun anyCompositeTarget(ring: PGPPublicKeyRing, preferredKeyId: Long?): Boolean =
+        recipientEncryptionKeys(ring, preferredKeyId)?.any {
+            com.pgpony.android.crypto.pqc.CompositeSuite.ietfFor(it.algorithm) != null
+        } == true
+
+    /**
+     * 4.8.0 (#108): add the PKESK method for one recipient key to [gen]. The
+     * same three branches encrypt() and the streaming encrypt used inline for
+     * the one key per recipient; ADSKs go through here too.
+     */
+    private fun addRecipientMethod(gen: PGPEncryptedDataGenerator, encKey: PGPPublicKey) {
+        if (com.pgpony.android.crypto.pqc.CompositeSuite.ietfFor(encKey.algorithm) != null) {
+            gen.addMethod(com.pgpony.android.crypto.pqc.CompositeEncryptionMethodGenerator(encKey))
+        } else if (encKey.algorithm == com.pgpony.android.crypto.pqc.CompositeKemLibrePGP.ALGORITHM_ID) {
+            gen.addMethod(com.pgpony.android.crypto.pqc.CompositeLibrePGPEncryptionMethodGenerator(encKey))
+        } else {
+            // 4.7.3: GnuPG's X448 (bare 56-octet value) gets PGPony's own
+            // ECDH; Bouncy Castle cannot read that encoding. See GnuPgX448.
+            gen.addMethod(GnuPgX448.encryptionMethod(encKey))
+        }
     }
 
     /**
@@ -3262,6 +3716,16 @@ class PGPCryptoService private constructor() {
         return com.pgpony.android.crypto.pqc.CompositeSuite.ietfFor(encKey.algorithm) != null ||
             encKey.algorithm == com.pgpony.android.crypto.pqc.CompositeKemLibrePGP.ALGORITHM_ID
     }
+
+    /**
+     * 4.8.0 (item 4j): true when the key [pickSigningSecretKey] picks from
+     * [ring] is a composite ML-DSA signing subkey, so the signature will be a
+     * v6 composite one. The Encrypt screen asks before putting such a
+     * signature in a SEIPDv1 message, as it does for a composite primary.
+     */
+    internal fun picksCompositeSubkey(ring: PGPSecretKeyRing?, preferredKeyId: Long? = null): Boolean =
+        ring != null &&
+            com.pgpony.android.crypto.pqc.CompositeSubkeySigning.suiteOf(pickSigningSecretKey(ring, preferredKeyId)) != null
 
     /**
      * Pick the secret key in [ring] that should produce a *data* signature.
@@ -3377,7 +3841,7 @@ class PGPCryptoService private constructor() {
                 keyId = pub.keyID,
                 keyIdHex = String.format("%016X", pub.keyID),
                 isPrimary = BcPqcCompat.isMasterKey(pub),
-                algorithmLabel = detectAlgorithm(pub).displayName,
+                algorithmLabel = KeyAlgorithmLabel.packet(pub, detectAlgorithm(pub), short = false),
                 fingerprint = org.bouncycastle.util.encoders.Hex.toHexString(pub.fingerprint).uppercase(),
                 createdAt = pub.creationTime.time
             )
@@ -3832,7 +4296,9 @@ internal object ContentWalker {
         /** Fingerprint of the exact key the graded signature verified under. */
         val signingKeyFingerprint: String? = null,
         /** Primary fingerprint of the certificate validly holding that key. */
-        val signerPrimaryFingerprint: String? = null
+        val signerPrimaryFingerprint: String? = null,
+        /** 4.8.0: the literal data fields a v5 signature hashes; null before a literal. */
+        val literalExtra: ByteArray? = null
     ) {
         val signerKnown: Boolean get() = signerKeyID != null
     }
@@ -3954,7 +4420,8 @@ internal object ContentWalker {
             signaturePackets = st.signaturePackets,
             signerWeakKey = if (status == SignerStatus.VERIFIED) st.signerWeakKey else null,
             signingKeyFingerprint = st.signingKeyFingerprint,
-            signerPrimaryFingerprint = st.signerPrimaryFingerprint
+            signerPrimaryFingerprint = st.signerPrimaryFingerprint,
+            literalExtra = st.literalExtra
         )
     }
 

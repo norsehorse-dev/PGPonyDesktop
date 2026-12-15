@@ -2,9 +2,9 @@
 // PGPony Desktop — Room database bootstrap (D2a).
 //
 // Opens the SAME PGPDatabase the Android app ships (vendored data/PGPKeyEntity.kt: entities,
-// DAOs, schema v12 since 3.0.0) on the JVM via Room KMP + the bundled SQLite driver. Fresh
-// desktop databases create directly at the current version. Existing v7 (2.0.0) and v9 (2.1.x)
-// databases upgrade through the KMP-form migrations in DbMigrations.kt: the Android chain in data/RoomMigrations.kt uses the Android-only
+// DAOs, schema v14 since 4.0.0) on the JVM via Room KMP + the bundled SQLite driver. Fresh
+// desktop databases create directly at the current version. Existing v7 (2.0.0), v9 (2.1.x) and
+// v12 (3.x) databases upgrade through the KMP-form migrations in DbMigrations.kt: the Android chain in data/RoomMigrations.kt uses the Android-only
 // SupportSQLiteDatabase API and cannot run here, so DESKTOP_MIGRATION_7_8 / _8_9 run the identical
 // SQL (issue #3: "A migration from 7 to 9 was required but not found").
 //
@@ -39,7 +39,9 @@ object Db {
             .addMigrations(
                 DESKTOP_MIGRATION_7_8, DESKTOP_MIGRATION_8_9,
                 // 3.0.0: Android 4.6.0's 9 -> 12.
-                DESKTOP_MIGRATION_9_10, DESKTOP_MIGRATION_10_11, DESKTOP_MIGRATION_11_12
+                DESKTOP_MIGRATION_9_10, DESKTOP_MIGRATION_10_11, DESKTOP_MIGRATION_11_12,
+                // 4.0.0: Android 4.8.0's 12 -> 14 (one row per fingerprint, recipient groups).
+                DESKTOP_MIGRATION_12_13, DESKTOP_MIGRATION_13_14
             )
             .addCallback(object : RoomDatabase.Callback() {
                 override fun onOpen(connection: SQLiteConnection) {

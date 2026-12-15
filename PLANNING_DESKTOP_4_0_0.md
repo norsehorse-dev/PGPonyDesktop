@@ -832,6 +832,24 @@ Answered Dec 12:
 
 - Q9. How main takes the 3.1.1 Bouncy Castle work: merge release-3.1.1 now, and vendor 4.0.0 from v4.8.5 (Theme).
 - Q10. Where the chip key sign and decrypt entry points land: PGPonyAndroid 4.8.5 RC4 (section 1).
+  Changed, Dec 14: Android 4.8.5 was released with no RC4 (tag `v4.8.5`, commit 14f07ae) and without
+  these files. DECIDED (Dec 14): `PlatformKey.kt`, `P256KeyPackets.kt` and `PlatformPgp.kt` stay
+  Desktop-owned for 4.0.0; moving them upstream is an Android 4.9.0 item. The tag does carry Bouncy Castle
+  1.87 and a `BcPqcCompat.kt` identical to the one vendored for 3.1.1, so the vendor sync retires that
+  recorded exception.
+- Vendor sync, read before running (Dec 14, vendor at v4.7.3 against `v4.8.5`): crypto 43 files changed and
+  17 new; data 7 changed and 6 new (among them the `groups` and `ssh` folders); backup 1 changed and 4 new;
+  network 1 changed; keyserver 1 new; pair 1 changed and 1 new; lock unchanged; crypto tests 8 changed and
+  40 new; 4 new fixtures. Nothing was removed upstream.
+- Vendor sync, done (Dec 14): `tools/sync-vendor.sh` from the `v4.8.5` tag, every compiled tree and the tests. The
+  engine compiled against the desktop with one error, on the desktop side (a `when` over the subkey types). Item
+  8.1.1 came with it: the 12 to 13 and 13 to 14 migrations, with a test for a 3.x database and one for a key
+  held in two rows. 1,859 tests, 27 skipped, none failed. `vendor/README.md` has the record. Not synced yet:
+  the strings (Q11). Not done: any screen for the 4.8.x features.
+- Found on the way: the test process aborted twice at the same place (exit 134), losing the last 18 test
+  classes. The macOS crash report (in `/Library/Logs/DiagnosticReports`, not the one in the home folder) showed
+  AWT starting AppKit and the registration being refused, nothing of ours in the stack. The tests now run AWT
+  headless, as on the Linux CI runner. Why macOS refused it that evening is not known.
 
 Open:
 

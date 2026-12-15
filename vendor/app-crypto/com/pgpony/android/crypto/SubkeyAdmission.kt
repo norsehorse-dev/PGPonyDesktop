@@ -128,6 +128,20 @@ object SubkeyAdmission {
         )
     }
 
+    /**
+     * 4.8.1 (#120): the expiry Key Details shows for the subkey [fpHex]: the
+     * one in its newest verified binding, which is what [issueOf] reads, or
+     * [fallback] when [report] cannot speak for the subkey (an unsupported
+     * primary, or no binding that verifies). The Bouncy Castle rows read the
+     * expiry from a different rule (the latest expiry in any binding, verified
+     * or not), so a subkey could be labelled expired under a date still to come.
+     */
+    fun shownExpiry(report: CertificateBindings.Report?, fpHex: String, fallback: Long?): Long? {
+        if (report == null || !report.supported) return fallback
+        val s = report.subkeyByFingerprint(fpHex)?.takeIf { it.bound } ?: return fallback
+        return s.expiresAtMs
+    }
+
     /** Every subkey of the incoming key [raw] (binary, public or secret) that
      *  an import leaves out or cannot use now, with the reason. */
     fun leftOut(raw: ByteArray, nowMs: Long = System.currentTimeMillis()): List<LeftOut> {
@@ -195,17 +209,18 @@ object SubkeyAdmission {
 
     /**
      * The subkeys of [incomingPublic] that [storedPublic] lacks and that its
-     * primary verifiably binds ([isAdmissible]). Empty unless the import
-     * carries secret material ([incomingHasSecret]): a public-only re-import
-     * of a key pair adds no components (item 24). Empty as well when either
-     * copy cannot be analysed or the primaries differ.
+     * primary verifiably binds ([isAdmissible]). Empty unless the user
+     * imports their own key pair ([ownImport]): a refresh or an Autocrypt
+     * header adds no components to a key pair (item 24). 4.8.5: a public
+     * export counts as much as a secret one. Empty as well when either copy
+     * cannot be analysed or the primaries differ.
      */
     fun newBoundSubkeys(
         storedPublic: ByteArray,
         incomingPublic: ByteArray,
-        incomingHasSecret: Boolean
+        ownImport: Boolean
     ): List<CertificateBindings.SubkeyState> {
-        if (!incomingHasSecret) return emptyList()
+        if (!ownImport) return emptyList()
         val stored = CertificateBindings.analyze(storedPublic) ?: return emptyList()
         if (!stored.supported) return emptyList()
         val incoming = CertificateBindings.analyze(incomingPublic) ?: return emptyList()

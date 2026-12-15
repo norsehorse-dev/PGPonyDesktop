@@ -376,6 +376,9 @@ object CompositeKeyFacade {
      */
     fun reprotect(ring: ByteArray, oldPassphrase: CharArray?, newPassphrase: CharArray?): ByteArray {
         val out = ByteArrayOutputStream()
+        // 4.8.2 (item 2): set once the composite primary has opened with
+        // [oldPassphrase], which proves the passphrase right.
+        var primaryOpened = false
         for (pkt in walk(ring)) {
             if (pkt.tag == 5) {
                 val pubBody = publicKeyBody(pkt.body)
@@ -385,6 +388,7 @@ object CompositeKeyFacade {
                     out.write(packet(5, pubBody + reprotectRegion(
                         pkt.body, pubBody, suite.compositeSecretLen, oldPassphrase, newPassphrase
                     )))
+                    primaryOpened = CompositeSecretProtection.isProtected(pkt.body)
                     continue
                 }
             }
@@ -405,9 +409,19 @@ object CompositeKeyFacade {
                     else -> null
                 }
                 if (len != null) {
-                    out.write(packet(7, pubBody + reprotectRegion(
-                        pkt.body, pubBody, len, oldPassphrase, newPassphrase
-                    )))
+                    // 4.8.2 (item 2): before the fix in CompositeSecretProtection.protect,
+                    // an Ed25519 subkey was stored with the throwaway primary's
+                    // secret in place of its own, so it never opens again. Once the
+                    // passphrase has opened the primary, such a subkey is kept as it
+                    // is, so the key can still be edited and the broken subkey
+                    // removed. A wrong passphrase still fails on the primary first.
+                    val region = try {
+                        reprotectRegion(pkt.body, pubBody, len, oldPassphrase, newPassphrase)
+                    } catch (e: Exception) {
+                        if (!primaryOpened || !CompositeSecretProtection.isProtected(pkt.body)) throw e
+                        null
+                    }
+                    out.write(packet(7, if (region != null) pubBody + region else pkt.body))
                     continue
                 }
             }
@@ -621,17 +635,23 @@ object CompositeKeyFacade {
             var keyFlags = 0
             var expiry: Long? = null
             var revoked = false
+            // 4.8.1: flags and expiry from the newest binding, so an edit that
+            // removes the expiry (a binding without one) reads as never.
+            var newestBindingTime = -1L
             var j = idx + 1
             while (j < pkts.size && pkts[j].tag == 2) {
                 val body = pkts[j].body
-                if (body.isNotEmpty() && body[0].toInt() == 6) {
+                if (body.size > 8 && body[0].toInt() == 6) {
                     when (body[1].toInt() and 0xFF) {
                         0x18 -> {
                             val area = v6HashedArea(body)
-                            findSubpacket(area, 27)?.let { if (it.isNotEmpty()) keyFlags = it[0].toInt() and 0xFF }
-                            findSubpacket(area, 9)?.let {
-                                val e = beInt(it, 0).toLong() and 0xFFFFFFFFL
-                                if (e > 0) expiry = e
+                            val created = findSubpacket(area, 2)?.takeIf { it.size >= 4 }
+                                ?.let { beInt(it, 0).toLong() and 0xFFFFFFFFL } ?: 0L
+                            if (created >= newestBindingTime) {
+                                newestBindingTime = created
+                                keyFlags = findSubpacket(area, 27)?.takeIf { it.isNotEmpty() }?.let { it[0].toInt() and 0xFF } ?: 0
+                                expiry = findSubpacket(area, 9)?.takeIf { it.size >= 4 }
+                                    ?.let { beInt(it, 0).toLong() and 0xFFFFFFFFL }?.takeIf { it > 0 }
                             }
                         }
                         0x28 -> revoked = true
@@ -647,6 +667,45 @@ object CompositeKeyFacade {
             )
         }
         return out
+    }
+
+    /**
+     * 4.8.0: the key flags on a composite primary's newest self-signature (its
+     * direct-key signature or a User ID certification it made), as the wire
+     * key-flags octet, or null when no self-signature carries any. Key Details
+     * shows these as the primary's Usage; Bouncy Castle cannot load an
+     * algo-30/31 primary, so the BC reader it uses for other keys came back
+     * empty and the row was missing on ML-DSA keys. Only signatures before the
+     * first subkey whose issuer fingerprint is the primary's own are read;
+     * a third party's certification of a User ID is skipped.
+     */
+    fun primaryKeyFlags(ring: ByteArray): Int? {
+        val pkts = walk(ring)
+        val primaryIdx = pkts.indexOfFirst { it.tag == 5 || it.tag == 6 }
+        if (primaryIdx < 0 || pkts[primaryIdx].body.firstOrNull()?.toInt() != 6) return null
+        val primaryFp = v6Fingerprint(publicKeyBody(pkts[primaryIdx].body))
+        var newestTime = -1L
+        var flags: Int? = null
+        for (j in primaryIdx + 1 until pkts.size) {
+            val pkt = pkts[j]
+            if (pkt.tag == 7 || pkt.tag == 14) break
+            if (pkt.tag != 2) continue
+            val body = pkt.body
+            if (body.size < 8 || body[0].toInt() != 6) continue
+            val type = body[1].toInt() and 0xFF
+            if (type != 0x1F && type !in 0x10..0x13) continue
+            val area = v6HashedArea(body)
+            val issuer = findSubpacket(area, 33) ?: continue
+            if (issuer.size != 33 || !issuer.copyOfRange(1, 33).contentEquals(primaryFp)) continue
+            val kf = findSubpacket(area, 27)?.takeIf { it.isNotEmpty() } ?: continue
+            val created = findSubpacket(area, 2)?.takeIf { it.size >= 4 }
+                ?.let { beInt(it, 0).toLong() and 0xFFFFFFFFL } ?: 0L
+            if (created > newestTime) {
+                newestTime = created
+                flags = kf[0].toInt() and 0xFF
+            }
+        }
+        return flags
     }
 
     /** The hashed subpacket area of a v6 signature packet body. */
@@ -727,8 +786,12 @@ object CompositeKeyFacade {
     }
 
     private fun directKeyExpiration(packets: List<Pkt>): Long? {
-        val direct = packets.firstOrNull { it.tag == 2 && (it.body[1].toInt() and 0xFF) == 0x1F }
-            ?: return null
+        // 4.8.1: the newest direct-key signature, now that a key edit can add one.
+        val direct = packets.filter { it.tag == 2 && it.body.size > 8 && (it.body[1].toInt() and 0xFF) == 0x1F }
+            .maxByOrNull { sig ->
+                findSubpacket(v6HashedArea(sig.body), 2)?.takeIf { it.size >= 4 }
+                    ?.let { beInt(it, 0).toLong() and 0xFFFFFFFFL } ?: 0L
+            } ?: return null
         // v6 sig body: ver,type,pubalgo,hash, 4-octet hashed len, hashed subpackets...
         val hLen = beInt(direct.body, 4)
         val hashed = direct.body.copyOfRange(8, 8 + hLen)

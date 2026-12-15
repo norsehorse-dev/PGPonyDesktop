@@ -796,6 +796,10 @@ internal fun subkeyChoiceLabel(choice: AddSubkeyChoice): String = when (choice) 
         ClassicalSubkeyGen.ClassicalSubkeyType.ED25519_SIGN -> tr("key_detail_add_subkey_type_ed25519_sign")
         ClassicalSubkeyGen.ClassicalSubkeyType.ED25519_AUTH -> tr("key_detail_add_subkey_type_ed25519_auth")
         ClassicalSubkeyGen.ClassicalSubkeyType.X25519_ENCRYPT -> tr("key_detail_add_subkey_type_x25519_encrypt")
+        // 4.0.0 sync (Android 4.8.0 RC10, #109): the ECDSA and ECDH types. The engine's own name, which is
+        // an algorithm name and the same in every language, until the dialog offers them with Android's
+        // key_detail_add_subkey_type_ecdsa_* strings.
+        else -> choice.type.displayName
     }
     is AddSubkeyChoice.PqEncryption -> when (choice.suite) {
         CompositeSuite.IETF_1024 -> tr("key_detail_add_subkey_type_mlkem1024")

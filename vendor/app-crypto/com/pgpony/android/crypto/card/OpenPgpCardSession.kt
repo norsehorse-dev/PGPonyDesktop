@@ -184,9 +184,34 @@ class OpenPgpCardSession(private val transport: CardTransport) {
             serialHex = ard.serialHex,
             slots = slots,
             pw1TriesRemaining = ard.pw1TriesRemaining,
-            pw3TriesRemaining = ard.pw3TriesRemaining
+            pw3TriesRemaining = ard.pw3TriesRemaining,
+            publicKeyUrl = readPublicKeyUrl()
         )
     }
+
+    /**
+     * GET DATA 5F50, the URL of public key DO, or null. Optional and never the
+     * reason a scan fails: a card that rejects the read, an empty DO, or
+     * contents that are not one http(s) URL in printable ASCII all read as
+     * unset. Whether the URL may be fetched is the caller's decision.
+     */
+    fun readPublicKeyUrl(): String? = runCatching {
+        val resp = transmit(
+            CommandApdu(
+                cla = 0x00,
+                ins = OpenPgpCard.INS_GET_DATA,
+                p1 = (OpenPgpCard.DO_URL ushr 8) and 0xFF,
+                p2 = OpenPgpCard.DO_URL and 0xFF,
+                le = 256
+            ),
+            throwOnError = false
+        )
+        if (!resp.isSuccess || resp.data.isEmpty()) return@runCatching null
+        if (resp.data.any { (it.toInt() and 0xFF) !in 0x21..0x7E }) return@runCatching null
+        String(resp.data, Charsets.US_ASCII).takeIf {
+            it.startsWith("https://", ignoreCase = true) || it.startsWith("http://", ignoreCase = true)
+        }
+    }.getOrNull()
 
     /**
      * Read the raw public-key material for [slot] via GENERATE ASYMMETRIC
@@ -557,6 +582,55 @@ class OpenPgpCardSession(private val transport: CardTransport) {
             )
         )
         return resp.data
+    }
+
+    /**
+     * 4.8.0 (#108): [decipher] with the key in [slot]. DECRYPTION is the
+     * plain call. AUTHENTICATION points PSO:DECIPHER at the authentication
+     * key with MANAGE SECURITY ENVIRONMENT first (see [withDecipherKey]);
+     * the caller has checked that the card supports it.
+     */
+    fun decipher(cipherData: ByteArray, slot: CardSlot): ByteArray =
+        withDecipherKey(slot) { decipher(cipherData) }
+
+    /** 4.8.0 (#108): [decipherRsa] with the key in [slot]; see [decipher]. */
+    fun decipherRsa(cryptogram: ByteArray, modulusBytes: Int, slot: CardSlot): ByteArray =
+        withDecipherKey(slot) { decipherRsa(cryptogram, modulusBytes) }
+
+    /**
+     * 4.8.0 (#108): run [op] (one PSO:DECIPHER) with the key in [slot].
+     *
+     * A message from GnuPG 2.4.1 or later also goes to the recipient's ADSKs
+     * (key flag 0x0400), and a user keeps an ADSK in a card's authentication
+     * slot. PSO:DECIPHER always uses key 2, the decryption key, unless MSE SET
+     * (00 22 41 B8, key reference 83 01 03) selects key 3 first; OpenPGP card
+     * 3.3 added that, and C0's tenth octet says whether a card has it. The
+     * reference is set back to key 2 afterwards whatever happened, so a later
+     * decrypt in the same session uses the decryption key again. A failed
+     * restore is not reported: the operation's own outcome is what the user
+     * needs, and the card drops the setting on the next SELECT or reset.
+     */
+    internal fun <T> withDecipherKey(slot: CardSlot, op: () -> T): T {
+        when (slot) {
+            CardSlot.DECRYPTION -> return op()
+            CardSlot.AUTHENTICATION -> {}
+            CardSlot.SIGNATURE -> throw IllegalArgumentException("PSO:DECIPHER cannot use the signature key")
+        }
+        transmit(CommandApdu.mseSetDecipherKey(OpenPgpCard.MSE_KEY_REF_AUTHENTICATION))
+        return try {
+            op()
+        } finally {
+            restoreDecipherKey()
+        }
+    }
+
+    /** 4.8.0 (#108): MSE back to key 2. Never throws; see [withDecipherKey]. */
+    private fun restoreDecipherKey() {
+        try {
+            transmit(CommandApdu.mseSetDecipherKey(OpenPgpCard.MSE_KEY_REF_DECRYPTION), throwOnError = false)
+        } catch (e: Exception) {
+            // Nothing to do: see withDecipherKey.
+        }
     }
 
     /**

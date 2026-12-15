@@ -30,7 +30,18 @@ data class ApplicationRelatedData(
     /** Epoch milliseconds, or null when the slot has no generation time. */
     val sigGenTimeMs: Long?,
     val decGenTimeMs: Long?,
-    val authGenTimeMs: Long?
+    val authGenTimeMs: Long?,
+    /** 4.8.0 (#108): OpenPGP card spec version from AID octets 6 and 7,
+     *  0x0304 for 3.4. */
+    val specVersion: Int = 0,
+    /** 4.8.0 (#108): the card supports MANAGE SECURITY ENVIRONMENT for the
+     *  decryption and authentication keys, so PSO:DECIPHER can be pointed at
+     *  the authentication key. See [mseSupportedBy]. */
+    val mseSupported: Boolean = false,
+    /** 4.8.0 (4p): whether the card lets PUT DATA change the slots'
+     *  algorithm attributes (C0 first octet, bit 0x04), or null when the card
+     *  reports no C0. See [attributesChangeableBy]. */
+    val attributesChangeable: Boolean? = null
 ) {
     companion object {
         private const val FINGERPRINT_LEN = 20
@@ -50,6 +61,12 @@ data class ApplicationRelatedData(
                 OpenPgpCard.AID_OFFSET_SERIAL,
                 OpenPgpCard.AID_OFFSET_SERIAL + 4
             )
+            val specVersion =
+                ((aid[AID_OFFSET_VERSION].toInt() and 0xFF) shl 8) or (aid[AID_OFFSET_VERSION + 1].toInt() and 0xFF)
+
+            // ── 4.8.0 (#108): Extended Capabilities (C0) → MSE support ──
+            // 4.8.0 (4p): and whether the slots' attributes may change.
+            val extCaps = Tlv.findRecursive(raw, OpenPgpCard.DO_EXTENDED_CAPABILITIES)?.value
 
             // ── Algorithm attributes (C1 / C2 / C3) ──
             val sigAlgo = Tlv.findRecursive(raw, OpenPgpCard.DO_ALGORITHM_ATTRIBUTES_SIG)
@@ -91,8 +108,42 @@ data class ApplicationRelatedData(
                 pw3TriesRemaining = pw3Tries,
                 sigGenTimeMs = sigGen,
                 decGenTimeMs = decGen,
-                authGenTimeMs = authGen
+                authGenTimeMs = authGen,
+                specVersion = specVersion,
+                mseSupported = mseSupportedBy(specVersion, extCaps),
+                attributesChangeable = attributesChangeableBy(extCaps)
             )
+        }
+
+        /** AID octets 6 and 7: the spec version, BCD-like (03 04 = 3.4). */
+        private const val AID_OFFSET_VERSION = 6
+
+        /**
+         * 4.8.0 (#108): does a card of [specVersion] with Extended
+         * Capabilities [extCaps] (DO C0) support MANAGE SECURITY ENVIRONMENT
+         * for key numbers 2 (DEC) and 3 (AUT)? OpenPGP card 3.4, 4.4.3.7: in
+         * the ten-octet C0 of a 3.3 or later card, the ninth octet is the PIN
+         * block 2 format flag and the tenth is MSE, 00 (not supported) or 01
+         * (supported). On a 2.x card the same octet is the low byte of the
+         * maximum response length, so the version is checked first and an
+         * older card never counts.
+         */
+        internal fun mseSupportedBy(specVersion: Int, extCaps: ByteArray?): Boolean {
+            if (specVersion < OpenPgpCard.SPEC_VERSION_MSE) return false
+            if (extCaps == null || extCaps.size < 10) return false
+            return (extCaps[9].toInt() and 0x01) != 0
+        }
+
+        /**
+         * 4.8.0 (4p): the "algorithm attributes changeable" flag of Extended
+         * Capabilities [extCaps] (DO C0): bit 0x04 of the first octet, in the
+         * same place on 2.x and 3.x cards. A YubiKey NEO reports F8 there (bit
+         * clear) and answers any PUT DATA C1 to C3 with 6A83. Null when the
+         * card reports no C0, so the move keeps trying the write as before.
+         */
+        internal fun attributesChangeableBy(extCaps: ByteArray?): Boolean? {
+            val first = extCaps?.firstOrNull() ?: return null
+            return (first.toInt() and 0x04) != 0
         }
 
         private fun fingerprintAt(all: ByteArray?, index: Int): String? {

@@ -45,7 +45,29 @@ Verbatim copies from `PGPonyAndroid/app/src/main/java/com/pgpony/android/`:
   interop artifacts). Synced D5/D6; compiled into the desktop `test` source set, gates
   (`-DrunInterop`, `-DiosSecPass`) preserved.
 
-Last sync: 2026-11-02 (desktop 3.1.0), every tree from the PGPonyAndroid `v4.7.3` tag with
+Last sync: 2026-12-14 (desktop 4.0.0), every compiled tree and the test trees from the PGPonyAndroid `v4.8.5`
+tag (commit 14f07ae) with `tools/sync-vendor.sh`, no exceptions: every file is the tag's whole file. It brings the
+4.8.0 to 4.8.5 engine (plan section 8) and supersedes the two recorded exceptions for code below (Bouncy Castle
+1.87 with `BcPqcCompat.kt`, and `AppLockCore.kt`): both are in the tag, byte for byte. `app-strings/` is NOT part
+of this sync and stays as the 2026-11-02 entry left it until the 4.0.0 string sync (plan Q11).
+Desktop-side changes it needed:
+- The schema went from 12 to 14. `DbMigrations.kt` gained `DESKTOP_MIGRATION_12_13` (one row per fingerprint: the
+  collapse runs the vendored `data/DuplicateKeyRows.kt`, then the unique index) and `DESKTOP_MIGRATION_13_14` (the
+  recipient group tables, SQL from the vendored `data/groups/RecipientGroupSchema.kt`), the KMP-form twins of the
+  Android migrations.
+- `data/ssh/SecureSshKeyVault.kt` is excluded (table below): it is built on `SecureKeyStore`.
+- `ClassicalSubkeyGen.ClassicalSubkeyType` gained the ECDSA and ECDH types (4.8.0, #109); the one desktop `when`
+  over it (`KeyDetailManage.kt`) falls back to the engine's own name for them. The dialog does not offer them yet.
+- The fixture `gnupg448/signed.asc` is upstream now, identical to the desktop-made copy, so the copy in
+  `src/test/resources/gnupg448/` is gone.
+- `KeyStoreHardeningTest` no longer builds two rows for one fingerprint by hand: the unique index does not allow
+  it, and the collapse of such rows is tested in `DbUpgradeTest`.
+- The 4.8.x additions (recipient groups, the SSH key store, trust from certifications, ADSK, the card and
+  subkey work) compile here; the desktop UI does not call them yet (plan section 8).
+The three chip key files (`PlatformKey.kt`, `P256KeyPackets.kt`, `PlatformPgp.kt`) are desktop-owned, in `src/`,
+and are not in the tag (plan Q10).
+
+Earlier sync: 2026-11-02 (desktop 3.1.0), every tree from the PGPonyAndroid `v4.7.3` tag with
 `tools/sync-vendor.sh` and `tools/sync-strings.sh`, no exceptions. It brings the 4.7.0 to 4.7.3 engine
 (plan section 3) and supersedes the scoped 3.0.3 sync below: every file is now the tag's whole file.
 Desktop-side changes it needed:
@@ -61,7 +83,7 @@ Desktop-side changes it needed:
 - `CertificationService.kt`, `card/KeyToCardService.kt` and the other 4.7.x additions compile here; the
   desktop UI does not call them yet (plan section 3).
 
-Recorded exception, 2026-12-12 (desktop 3.1.1, merged into main the same day): Bouncy Castle 1.85 to 1.87, ahead
+Recorded exception, 2026-12-12, superseded by the 2026-12-14 sync (desktop 3.1.1, merged into main the same day): Bouncy Castle 1.85 to 1.87, ahead
 of any Android tag that carries it. Hand edits to vendored files, the one case where this tree is not a verbatim copy
 of a tag:
 - `app-crypto/com/pgpony/android/crypto/BcPqcCompat.kt` is new, byte-identical to the file in the PGPonyAndroid
@@ -77,7 +99,7 @@ PLANNING_DESKTOP_3_1_1.md and PGPonyAndroid's docs/planning/PLANNING_4.8.5.md, s
 the v4.7.3 tag's. The sync to the v4.8.5 tag supersedes all of it; a sync to any earlier tag would undo it and must
 not be run while the build is on 1.87.
 
-Recorded exception, 2026-11-03 (desktop 3.1.0): `app-lock/com/pgpony/android/lock/AppLockCore.kt` taken from
+Recorded exception, 2026-11-03, superseded by the 2026-12-14 sync (desktop 3.1.0): `app-lock/com/pgpony/android/lock/AppLockCore.kt` taken from
 PGPonyAndroid main ahead of the 4.8.0 tag, the whole file, byte-identical to the Android tree. Its atomic write used
 `File.renameTo`, which fails on Windows when the target exists, so the app lock saved its first PIN and then failed
 every later save there (found by the first Windows run of the test suite). The fix replaces the rename with an atomic
@@ -154,6 +176,7 @@ excluded file's name (D1 Fix1).
 | `crypto/card/CardPinCache.kt` | `Context` + `PGPonyApp` SharedPreferences | Desktop twin `src/…/card/DesktopCardPinCache.kt` (declares `object CardPinCache`, java.util.prefs). Upstream seam candidate: KeyValueSettings interface |
 | `data/ArmorCommentSettings.kt` | DataStore + Context | Shim `src/…/data/ArmorCommentShim.kt`; superseded by the D2b+ Settings port |
 | `data/SecureKeyStore.kt` | Android Keystore | Desktop counterpart `src/…/desktop/KeyMaterialStore.kt` (armored files, 0600, D0-3 posture) |
+| `data/ssh/SecureSshKeyVault.kt` | Built on `SecureKeyStore` (4.8.x SSH key store) | Desktop side comes with plan item 8.1.4, sealed like the key files (plan section 2) |
 | `data/KeyDeduplicationService.kt` | Android platform imports | D2b — port with the normalized-dup scan |
 | `data/SubkeyMigrationService.kt` | Android-only one-time migration | Never needed on desktop |
 | `data/KeyRefreshService.kt` | Imports the Android KeyRepository | Desktop mirror `src/…/desktop/DesktopKeyRefresh.kt` (same five steps, same result vocabulary, directory-wide entry point) |
@@ -165,7 +188,7 @@ excluded file's name (D1 Fix1).
 | `lock/AppLockBiometricKey.kt` | Android Keystore biometric key | No desktop counterpart: the desktop lock is PIN only |
 | `lock/AppWipe.kt` | Android process and task handling after a wipe | `DesktopAppLock.wipe` (ClearAllData) and `relaunchFresh` |
 | `data/PgpSubkeyEntity.kt` | Not in `PGPDatabase.entities` — Android-side vestige | Follows upstream if it ever rejoins the schema |
-| `data/RoomMigrations.kt`, `data/migrations/**` | `SupportSQLiteDatabase` is Android-only; fresh desktop DBs create at v7 | Future desktop schema bumps join the chain KMP-style |
+| `data/RoomMigrations.kt`, `data/migrations/**` | `SupportSQLiteDatabase` is Android-only; fresh desktop DBs create at the current version (14) | Future desktop schema bumps join the chain KMP-style |
 | `data/repository/**` | Android KeyRepository (SharedPreferences seam) | Desktop twin `src/…/desktop/DesktopKeyRepository.kt`; grows toward full parity D2b/D2c |
 
 ## Shims (desktop-side, packages com.pgpony.android.*)

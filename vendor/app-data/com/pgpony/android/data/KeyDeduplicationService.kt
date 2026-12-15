@@ -177,14 +177,24 @@ class KeyDeduplicationService(
         // 4.7.0 (item 24): when the owner's newer self-signatures were applied
         // to a key pair, the expiry they set is the owner's choice and is read
         // from the merged certificate below, so the guard does not apply.
-        if (selfApplied == 0 && isExpiryDowngrade(existing.expiresAt, newExpiresAtMs)) {
+        // 4.8.5 (item 5): when the merged certificate verifies here, its expiry is
+        // the one its newest valid self-signature states, and the guard is not
+        // needed: a stale copy's older signature loses to the stored newer one,
+        // and an owner's newer signature that removes the expiry wins. The guard
+        // turned that away too, so an expiry removed with sq key expire never
+        // came through.
+        val mergedReport = runCatching { com.pgpony.android.crypto.CertificateBindings.analyze(newBytes) }
+            .getOrNull()?.takeIf { it.supported }
+        if (mergedReport == null && selfApplied == 0 && isExpiryDowngrade(existing.expiresAt, newExpiresAtMs)) {
             return Resolved(existing, DuplicateResolution.ALREADY_IN_KEYRING)
         }
         // The cached armor and expiry follow the merged certificate, not the
         // fetched copy. Key pairs keep their own expiry (local is authoritative).
         val unionRing = runCatching {
-            org.bouncycastle.openpgp.PGPPublicKeyRing(
-                newBytes, org.bouncycastle.openpgp.operator.bc.BcKeyFingerprintCalculator()
+            com.pgpony.android.crypto.BcPqcCompat.publicRing(
+                org.bouncycastle.openpgp.PGPPublicKeyRing(
+                    newBytes, org.bouncycastle.openpgp.operator.bc.BcKeyFingerprintCalculator()
+                )
             )
         }.getOrNull()
         val unionArmored = unionRing?.let {
@@ -194,6 +204,7 @@ class KeyDeduplicationService(
             existing.isKeyPair && selfApplied > 0 ->
                 com.pgpony.android.crypto.CertificateBindings.analyze(newBytes)?.primaryExpiresAtMs
             existing.isKeyPair -> existing.expiresAt
+            mergedReport != null -> mergedReport.primaryExpiresAtMs
             unionRing != null -> unionRing.publicKey.validSeconds.takeIf { it > 0 }?.let {
                 unionRing.publicKey.creationTime.time + it * 1000L
             }
@@ -255,8 +266,8 @@ class KeyDeduplicationService(
         runCatching {
             val secretBytes = store.loadPrivateKey(fingerprint) ?: return
             val calc = org.bouncycastle.openpgp.operator.bc.BcKeyFingerprintCalculator()
-            val secretRing = org.bouncycastle.openpgp.PGPSecretKeyRing(secretBytes, calc)
-            val publicRing = PGPPublicKeyRing(publicBytes, calc)
+            val secretRing = com.pgpony.android.crypto.BcPqcCompat.secretRing(org.bouncycastle.openpgp.PGPSecretKeyRing(secretBytes, calc))
+            val publicRing = com.pgpony.android.crypto.BcPqcCompat.publicRing(PGPPublicKeyRing(publicBytes, calc))
             // Key by key: a secret key whose public part is missing from the
             // merged copy (sanitize dropped it) keeps its own, unchanged.
             val updated = secretRing.secretKeys.asSequence().map { sk ->
@@ -291,8 +302,10 @@ class KeyDeduplicationService(
             store.storePublicKey(entity.fingerprint, clean)
             val armored = runCatching {
                 com.pgpony.android.crypto.PGPCryptoService.shared.exportArmoredPublicKey(
-                    org.bouncycastle.openpgp.PGPPublicKeyRing(
-                        clean, org.bouncycastle.openpgp.operator.bc.BcKeyFingerprintCalculator()
+                    com.pgpony.android.crypto.BcPqcCompat.publicRing(
+                        org.bouncycastle.openpgp.PGPPublicKeyRing(
+                            clean, org.bouncycastle.openpgp.operator.bc.BcKeyFingerprintCalculator()
+                        )
                     )
                 )
             }.getOrNull()

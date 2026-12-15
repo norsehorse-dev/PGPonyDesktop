@@ -71,6 +71,7 @@ sourceSets {
             exclude("**/card/CardPinCache.kt")              // desktop twin: DesktopCardPinCache.kt
             exclude("**/data/ArmorCommentSettings.kt")      // DataStore+Context — shim: ArmorCommentShim.kt
             exclude("**/data/SecureKeyStore.kt")            // Android Keystore — desktop: KeyMaterialStore
+            exclude("**/data/ssh/SecureSshKeyVault.kt")     // 4.0.0 sync: built on SecureKeyStore; desktop side comes with 8.1.4
             exclude("**/data/KeyDeduplicationService.kt")   // D2b — normalized-dup scan port
             exclude("**/data/SubkeyMigrationService.kt")    // Android-only one-time migration
             exclude("**/data/KeyRefreshService.kt")         // D4 — depends on network layer
@@ -376,6 +377,11 @@ tasks.withType<Test>().configureEach {
     // D7 — the DesktopCardTest and any card code path need java.smartcardio in the test JVM's
     // root module set (see the compilerOptions note above).
     jvmArgs("--add-modules=java.smartcardio")
+    // 4.0.0: the tests never open a window, so AWT runs headless, as it already does on the Linux
+    // CI runner (no display). On a Mac the first drawing call otherwise starts AppKit and registers
+    // the test process as an application, and when that registration is refused the process aborts
+    // (SIGABRT in _RegisterApplication, exit 134) and every test class after it is lost.
+    systemProperty("java.awt.headless", "true")
     listOf("runInterop", "iosSecPass", "pgpony.gpg", "runNetwork", "runTpm", "runKeychain", "runSecretService").forEach { k ->
         System.getProperty(k)?.let { systemProperty(k, it) }
     }

@@ -180,7 +180,7 @@ class KeyStoreHardeningTest {
     // ── KEYSTORE-2: a key in Recently Deleted imported again ──
 
     @Test
-    fun keystore2_reimportRestoresTheBinnedRowAndPurgeNeverTakesSharedMaterial() = runBlocking {
+    fun keystore2_reimportRestoresTheBinnedRow() = runBlocking {
         val e = env()
         val k = e.repo.generateKey("Binned Pair", "bp@pgpony.app", KeyAlgorithm.ED25519_CV25519, pass)
         val publicArmor = e.repo.exportArmoredPublicKey(k.fingerprint)!!
@@ -192,20 +192,11 @@ class KeyStoreHardeningTest {
         assertEquals(k.id, row.id, "the binned row itself came back")
         assertTrue(row.isKeyPair)
 
-        // A duplicate row left by an older version, in the bin and past retention.
-        val dup = row.copy(id = UUID.randomUUID().toString(), deletedAt = 1L, isDefault = false)
-        e.db.keyDao().insert(dup)
-        assertEquals(1, e.edits.purgeExpiredDeleted())
+        // 4.0.0 (Android 4.8.0 item 4c): the table takes one row per fingerprint, so the duplicate
+        // rows an older version could leave are collapsed when the database is upgraded
+        // (DbUpgradeTest) and cannot be made here any more.
         assertNotNull(e.repo.exportArmoredPrivateKey(k.fingerprint), "the live key keeps its secret")
         assertNotNull(e.repo.loadSecretKeyRing(k.fingerprint))
-
-        // Restoring such a duplicate while the key is live drops the duplicate.
-        val dup2 = row.copy(id = UUID.randomUUID().toString(), deletedAt = System.currentTimeMillis(), isDefault = false)
-        e.db.keyDao().insert(dup2)
-        e.edits.restore(dup2.id)
-        assertEquals(0, e.edits.deletedCount())
-        assertEquals(1, e.repo.allKeys().count { it.fingerprint == k.fingerprint })
-        assertNotNull(e.repo.exportArmoredPrivateKey(k.fingerprint))
 
         // Purging the only row still removes the material.
         e.edits.softDelete(k.fingerprint)
