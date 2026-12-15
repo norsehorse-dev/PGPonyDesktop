@@ -212,6 +212,59 @@ class KeyFileWrapTest {
     }
 
     @Test
+    fun unsealMakesEveryFilePlainAndOnlyThenLetsTheKeyGo() {
+        val dir = keysDir()
+        val os = FakeOsKeyStore()
+        val store = KeyMaterialStore(dir, wrap = KeyFileWrap(os))
+        store.storePublic(fpA, pubA)
+        store.storeSecret(fpA, secA)
+        store.storeSecret(fpB, "secret half of B\n")
+        Files.write(dir.resolve("cccc.pub.asc"), "plain already\n".toByteArray())
+        val files = KeyFileUnseal.filesIn(dir, dir.resolve("no-such-folder"))
+        assertEquals(4, files.size)
+
+        // One file that does not open: it is reported and left alone, the rest become plain,
+        // and the key stays even though forgetting it was asked for.
+        val damaged = sec(dir, fpB)
+        val sealedBytes = Files.readAllBytes(damaged)
+        val broken = sealedBytes.copyOf().also { it[it.size - 1] = (it[it.size - 1].toInt() xor 1).toByte() }
+        Files.write(damaged, broken)
+        val first = KeyFileUnseal.run(KeyFileWrap(os), files, forgetKey = true)
+        assertEquals(2, first.unsealed)
+        assertEquals(1, first.alreadyPlain)
+        assertEquals(listOf(damaged.fileName.toString()), first.failed)
+        assertFalse(first.keyRemoved)
+        assertNotNull(os.key)
+        assertTrue(Files.readAllBytes(damaged).contentEquals(broken), "a file that does not open is not touched")
+        assertEquals(secA, String(Files.readAllBytes(sec(dir, fpA))))
+
+        // The file put right, and the run repeated: everything is plain, and now the key goes.
+        Files.write(damaged, sealedBytes)
+        val second = KeyFileUnseal.run(KeyFileWrap(os), files, forgetKey = true)
+        assertEquals(1, second.unsealed)
+        assertEquals(3, second.alreadyPlain)
+        assertTrue(second.failed.isEmpty())
+        assertTrue(second.keyRemoved)
+        assertNull(os.key)
+
+        // A copy that does not seal (3.1.1, a development run) reads the folder again.
+        val plain = KeyMaterialStore(dir)
+        assertNull(plain.wrapProblem)
+        assertEquals(pubA, plain.loadPublic(fpA))
+        assertEquals(secA, plain.loadSecret(fpA))
+        assertEquals("secret half of B\n", plain.loadSecret(fpB))
+
+        // Without the flag the key is kept.
+        val keep = FakeOsKeyStore()
+        val other = keysDir()
+        KeyMaterialStore(other, wrap = KeyFileWrap(keep)).storeSecret(fpA, secA)
+        val kept = KeyFileUnseal.run(KeyFileWrap(keep), KeyFileUnseal.filesIn(other, other), forgetKey = false)
+        assertEquals(1, kept.unsealed)
+        assertFalse(kept.keyRemoved)
+        assertNotNull(keep.key)
+    }
+
+    @Test
     fun theMessagesAreSentencesAndADevelopmentRunDoesNotSeal() {
         for (reason in KeyFileWrapException.Reason.entries) {
             val message = KeyFileWrapException(reason).message.orEmpty()

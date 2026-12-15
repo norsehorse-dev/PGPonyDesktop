@@ -237,6 +237,28 @@ Built Dec 12 (stage 1, the portable half, no OS binding yet): `KeyFileWrap.kt` a
   software TPM and a key store in memory. Decided the same day: `platform-keys.json` stays plain. It is an
   index of fingerprints and chip key names with no key material, and the Windows and macOS keys it names are
   deleted in the chip's own store.
+- Stage 7, written Dec 14: the way back. `pgpony unseal-key-files [--forget-key]` (`KeyFileUnseal` in
+  KeyFileWrap.kt) rewrites every sealed key file as a plain one, so 3.1.1 and a development run can read the
+  folder again. Each file is opened first, replaced in one atomic step and read back; a file that does not
+  open is left untouched and reported; the OS-held key is removed only with `--forget-key` and only once every
+  file is plain. The verb does not open the keyring, since a copy that seals would seal the files again at
+  once. Why it exists: the first signed build made for the checks below was run on a real data folder, which
+  sealed it with no way back, and 3.1.1 and `gradlew run` could no longer read it. The signed-build checklist
+  must say, at its first line, to use a spare macOS user.
+- Signed build, first results (Dec 14, a Developer ID build with the hardened runtime, not notarized): the
+  Keychain item was made and the key files were sealed, with nothing about JNA in the log, so the binding
+  works in a release-style build. Not yet checked: the command line and git shim reading the item without a
+  prompt, a locked login keychain over ssh, the dialog and About line for a missing key, and the duress note.
+- The way back, first real run (Dec 14): `unseal-key-files` on a data folder a signed build had sealed, run
+  from a plain `java` with the program jars on the class path: 93 files, 93 unsealed, none failed, the Keychain
+  key kept; the files read as armored keys again and a development run showed the keyring. Two things learned.
+  With a PGPony PIN set the verb needs a real terminal, so `./gradlew run --args=...` cannot run it. And that
+  the count was 93, not the 29 secret key files: a sealing build seals every file in `keys/`, public ones too.
+- Open, the same evening: `createDistributable` failed three times in `codesign` on a library of the bundled
+  runtime, signed and unsigned alike (the unsigned run fails in `codesign --remove-signature`). A `jspawnhelper`
+  left running from the first signed build, inside the build folder, was found afterwards and stopped; whether
+  it was the cause is not known. Not retried yet. The same leftover held the single-instance lock, so a
+  development run handed off to nothing and exited at once.
 - Still to do: the same wrap for 8.1.4's `ssh/` folder, when that is built; the signed-build checks on the
   Mac (stage 2); the runs on x64 Windows and amd64 Linux; and a release note that 3.1.1 cannot read a data
   folder once 4.0.0 has sealed it.

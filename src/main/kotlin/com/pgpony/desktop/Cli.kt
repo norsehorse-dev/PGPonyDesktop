@@ -57,6 +57,9 @@ object Cli {
         // still answer while the GUI is running and holding the database.
         if (verb == "card-info") return cardInfo()
         return try {
+            // 4.0.0 (plan section 2): before withRepo on purpose. Opening the keyring in a copy
+            // that seals would seal the files again the moment they were made plain.
+            if (verb == "unseal-key-files") return unsealKeyFiles(rest)
             withRepo { repo ->
                 when (verb) {
                     "encrypt" -> encrypt(repo, rest)
@@ -757,6 +760,46 @@ object Cli {
         return first
     }
 
+    // ── Sealed key files (4.0.0, plan section 2) ────────────────────────
+
+    /**
+     * `pgpony unseal-key-files [--forget-key]`: every sealed key file becomes a plain armored
+     * file again, readable by 3.1.1 and by a development run. `--forget-key` also removes the
+     * key from the operating system's store, once every file is plain. The keyring is not opened.
+     */
+    private fun unsealKeyFiles(rest: List<String>): Int {
+        if (rest.any { it != "--forget-key" }) return usage()
+        val forgetKey = "--forget-key" in rest
+        if (PortableMode.active) throw CliError(ExitCode.USAGE, "a portable copy does not seal its key files")
+        val files = KeyFileUnseal.filesIn(Config.keysDir, Config.dataDir.resolve(LinuxTpmProvider.FOLDER))
+        val sealed = files.count { KeyFileUnseal.isSealed(it) }
+        out("data folder  ${Config.dataDir}")
+        out("key files    ${files.size} (${sealed} sealed)")
+        if (sealed == 0 && !forgetKey) {
+            out("Nothing is sealed. Nothing was changed.")
+            return ExitCode.OK
+        }
+        val store = OsKeyStores.forThisComputer()
+            ?: throw CliError(ExitCode.FAILED, "this operating system has no key store PGPony can use")
+        val wrap = KeyFileWrap(store)
+        if (sealed > 0 && !wrap.hasKey()) throw CliError(ExitCode.FAILED, tr(wrap.missingReason().stringKey))
+        val report = KeyFileUnseal.run(wrap, files, forgetKey)
+        out("unsealed     ${report.unsealed}")
+        out("plain before ${report.alreadyPlain}")
+        report.failed.forEach { err("could not open ${it}; it was left as it is") }
+        out(
+            when {
+                report.keyRemoved -> "The key was removed from ${store.name}."
+                forgetKey -> "The key in ${store.name} was kept, because not every file is plain."
+                else -> "The key in ${store.name} was kept. Run again with --forget-key to remove it."
+            }
+        )
+        if (report.failed.isEmpty() && OsKeyStores.current() != null) {
+            out("This copy of PGPony seals key files: opening it again seals them again.")
+        }
+        return if (report.failed.isEmpty()) ExitCode.OK else ExitCode.FAILED
+    }
+
     // ── Repository lifecycle ────────────────────────────────────────────
 
     /** Tests run the verbs against a keyring of their own. */
@@ -833,6 +876,7 @@ object Cli {
               gen-key   --name <n> [--email <e>] [--algo ed25519] [--expires <days>] [--ssh-auth]
                         [--subkey <kind> ...] [--no-default-encryption]
               card-info                        report the PC/SC readers this build can see
+              unseal-key-files [--forget-key]  make sealed key files plain again (quit PGPony first)
 
             Common options:
               -a, --armor            ASCII-armored output

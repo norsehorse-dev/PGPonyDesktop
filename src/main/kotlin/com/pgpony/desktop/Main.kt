@@ -18,7 +18,9 @@ private val PGPONY_VERBS = setOf(
     // means editing BOTH places, which is exactly what was forgotten first time round.
     "card-info",
     // 3.0.0 (5b)
-    "import-gnupg"
+    "import-gnupg",
+    // 4.0.0 (plan section 2)
+    "unseal-key-files"
 )
 private val CLI_VERBS = setOf("selftest", "version", "--version", "gui", "open", "help", "--help", "-h") + PGPONY_VERBS
 

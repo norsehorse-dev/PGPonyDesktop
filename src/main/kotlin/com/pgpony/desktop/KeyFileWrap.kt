@@ -19,6 +19,9 @@
 package com.pgpony.desktop
 
 import java.io.IOException
+import java.nio.file.Files
+import java.nio.file.LinkOption
+import java.nio.file.Path
 import java.security.GeneralSecurityException
 import java.security.SecureRandom
 import javax.crypto.Cipher
@@ -189,19 +192,94 @@ object OsKeyStores {
      */
     fun sealsByDefault(): Boolean = !System.getProperty("jpackage.app-path").isNullOrBlank()
 
-    /** The binding for this operating system. Whether its store answers is only known by asking it. */
+    /** The store this copy seals with, or null when this copy does not seal (see [sealsByDefault] and [SWITCH]). */
     fun current(): OsKeyStore? {
         when (System.getProperty(SWITCH)) {
             "true" -> Unit
             "false" -> return null
             else -> if (!sealsByDefault()) return null
         }
-        return when {
-            MacKeychainKeyStore.isSupported() -> MacKeychainKeyStore()
-            WindowsDpapiKeyStore.isSupported() -> WindowsDpapiKeyStore(Config.dataDir.resolve(WindowsDpapiKeyStore.FILE_NAME))
-            LinuxSecretServiceKeyStore.isSupported() ->
-                LinuxSecretServiceKeyStore(Config.dataDir.resolve(LinuxSecretServiceKeyStore.LOCK_FILE_NAME))
-            else -> null
+        return forThisComputer()
+    }
+
+    /**
+     * The binding for this operating system, whether or not this copy seals. `unseal-key-files`
+     * uses it, so a development run can open what a packaged build sealed. Whether the store
+     * answers is only known by asking it.
+     */
+    fun forThisComputer(): OsKeyStore? = when {
+        MacKeychainKeyStore.isSupported() -> MacKeychainKeyStore()
+        WindowsDpapiKeyStore.isSupported() -> WindowsDpapiKeyStore(Config.dataDir.resolve(WindowsDpapiKeyStore.FILE_NAME))
+        LinuxSecretServiceKeyStore.isSupported() ->
+            LinuxSecretServiceKeyStore(Config.dataDir.resolve(LinuxSecretServiceKeyStore.LOCK_FILE_NAME))
+        else -> null
+    }
+}
+
+/**
+ * 4.0.0 (plan section 2): the way back from sealed key files to plain ones, for `pgpony
+ * unseal-key-files`. A data folder that a 4.0.0 packaged build has sealed cannot be read by 3.1.1
+ * or by a development run, and this is what makes it readable to them again.
+ *
+ * It is written to lose nothing. Each file is opened with the OS-held key first; only then is it
+ * replaced, in one atomic step, and read back to see that the plain content is what was opened.
+ * A file that does not open is left exactly as it is and reported. The OS-held key is removed
+ * only when that was asked for AND every file is plain, so a run that fails halfway can simply be
+ * run again.
+ */
+object KeyFileUnseal {
+
+    class Report(
+        /** Files that were sealed and are plain now. */
+        val unsealed: Int,
+        /** Files that were plain already. */
+        val alreadyPlain: Int,
+        /** Names of files that could not be opened or written; they are untouched. */
+        val failed: List<String>,
+        /** True when the OS-held key was removed. */
+        val keyRemoved: Boolean
+    )
+
+    /** The key files a data folder can hold: the `.asc` files in `keys`, and the Linux TPM key files in `platform`. */
+    fun filesIn(keysDir: Path, platformDir: Path): List<Path> =
+        list(keysDir, ".asc") + list(platformDir, LinuxTpm.EXTENSION)
+
+    private fun list(dir: Path, suffix: String): List<Path> = runCatching {
+        if (!Files.isDirectory(dir)) return@runCatching emptyList<Path>()
+        Files.newDirectoryStream(dir).use { stream ->
+            stream.filter {
+                val name = it.fileName.toString()
+                !name.startsWith(".") && name.endsWith(suffix) && Files.isRegularFile(it, LinkOption.NOFOLLOW_LINKS)
+            }.sortedBy { it.fileName.toString() }
         }
+    }.getOrDefault(emptyList())
+
+    fun isSealed(file: Path): Boolean = runCatching {
+        Files.newInputStream(file).use { KeyFileWrap.isWrapped(it.readNBytes(KeyFileWrap.HEADER.size)) }
+    }.getOrDefault(false)
+
+    fun run(wrap: KeyFileWrap, files: List<Path>, forgetKey: Boolean): Report {
+        var unsealed = 0
+        var alreadyPlain = 0
+        val failed = ArrayList<String>()
+        for (file in files) {
+            val name = file.fileName.toString()
+            val done = runCatching {
+                val stored = Files.readAllBytes(file)
+                if (!KeyFileWrap.isWrapped(stored)) return@runCatching false
+                val plain = wrap.unwrap(name, stored)
+                OwnerOnlyPaths.writeAtomically(file, plain)
+                if (!Files.readAllBytes(file).contentEquals(plain)) throw IOException("the plain file does not read back")
+                true
+            }
+            when (done.getOrNull()) {
+                true -> unsealed++
+                false -> alreadyPlain++
+                null -> failed += name
+            }
+        }
+        val removeKey = forgetKey && failed.isEmpty() && files.none { isSealed(it) }
+        if (removeKey) wrap.destroyKey()
+        return Report(unsealed, alreadyPlain, failed, removeKey)
     }
 }
