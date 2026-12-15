@@ -212,6 +212,33 @@ class MlDsaKeyEditsTest {
     }
 
     /**
+     * Android 4.8.2 item 2, reported by email on 4.8.1: an Ed25519 subkey added to a protected
+     * ML-DSA key was stored without its own secret, and every edit after it that re-protects the
+     * key (Add User ID, Add subkey, Change passphrase) failed on that packet. Fixed in the engine;
+     * this is the reported sequence through the desktop's edits.
+     */
+    @Test
+    fun anEd25519SubkeyOnAProtectedKeyDoesNotBreakTheEditsAfterIt() = runBlocking {
+        for (suite in suites) {
+            val (db, repo, edits) = temp()
+            val k = repo.generateKey("ML Ed", "mled@pgpony.app", suite, pass)
+            val before = edits.subkeyRows(repo.byFingerprint(k.fingerprint)!!).size
+            edits.addSubkey(k.fingerprint, AddSubkeyChoice.Classical(ClassicalSubkeyGen.ClassicalSubkeyType.ED25519_SIGN), null, pass)
+            assertEquals(before + 1, edits.subkeyRows(repo.byFingerprint(k.fingerprint)!!).size, suite.name)
+
+            edits.addUserId(k.fingerprint, "ML Ed Work <mledwork@pgpony.app>", makePrimary = false, passphrase = pass)
+            edits.addSubkey(k.fingerprint, AddSubkeyChoice.Classical(ClassicalSubkeyGen.ClassicalSubkeyType.X25519_ENCRYPT), null, pass)
+            edits.changePassphrase(k.fingerprint, pass, "another-passphrase")
+            edits.addUserId(k.fingerprint, "ML Ed Home <mledhome@pgpony.app>", makePrimary = false, passphrase = "another-passphrase")
+
+            assertEquals(before + 2, edits.subkeyRows(repo.byFingerprint(k.fingerprint)!!).size, "${suite.name}: both subkeys are there")
+            assertEquals(3, edits.userIdRows(repo.byFingerprint(k.fingerprint)!!).size, "${suite.name}: both User IDs were added")
+            assertSound(repo, k.fingerprint, "another-passphrase", "${suite.name}, after the edits")
+            db.close()
+        }
+    }
+
+    /**
      * Android 4.8.1, after its review: the stored public copy can hold a subkey the secret ring
      * lacks, and an edit must not drop it. Made here by putting an older secret ring back under a
      * public copy that has since gained a subkey.
