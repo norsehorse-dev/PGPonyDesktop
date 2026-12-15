@@ -257,11 +257,21 @@ Built Dec 12 (stage 1, the portable half, no OS binding yet): `KeyFileWrap.kt` a
 - Open, the same evening: `createDistributable` failed three times in `codesign` on a library of the bundled
   runtime, signed and unsigned alike (the unsigned run fails in `codesign --remove-signature`). A `jspawnhelper`
   left running from the first signed build, inside the build folder, was found afterwards and stopped; whether
-  it was the cause is not known. Not retried yet. The same leftover held the single-instance lock, so a
+  it was the cause is not known. With it stopped, `clean createDistributable` built and signed again at the
+  first try (two things changed at once, the leftover and the clean, so the cause stays unproven). The same
+  leftover held the single-instance lock, so a
   development run handed off to nothing and exited at once.
-- Still to do: the same wrap for 8.1.4's `ssh/` folder, when that is built; the signed-build checks on the
-  Mac (stage 2); the runs on x64 Windows and amd64 Linux; and a release note that 3.1.1 cannot read a data
-  folder once 4.0.0 has sealed it.
+- Signed build checks on the Mac, done (Dec 14, in a spare macOS user, `docs/SIGNED_BUILD_CHECKS_MAC.md`
+  sections 2 to 7, all passed): first start makes the Keychain item and seals every key file, with no
+  Keychain prompt; the command line and the git shim read the item with no prompt; with the login keychain
+  locked over ssh the command line does not hang, says the key store cannot be reached and exits non-zero,
+  and works again after an unlock; the duress setup shows the sealed wording; with the item deleted the app
+  shows "Key files cannot be opened" and the command line gives the same reason; Clear All Data, reached
+  from Settings after the dialog, starts over with a new key; `unseal-key-files` and `--forget-key` behave
+  as written. The build was Developer ID signed with the hardened runtime, not notarized.
+- Still to do: the same wrap for 8.1.4's `ssh/` folder, when that is built; the runs on x64 Windows and
+  amd64 Linux; and a release note that 3.1.1 cannot read a data folder once 4.0.0 has sealed it, with
+  `unseal-key-files` as the way back.
 
 Test: unit tests with a fake OS key store (wrap, unwrap, migration, a crash mid-migration, wipe order); per OS,
 the key files copied to another account or computer decrypt nothing; after a duress wipe the old key files,
