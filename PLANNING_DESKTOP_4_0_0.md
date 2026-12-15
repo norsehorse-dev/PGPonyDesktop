@@ -466,7 +466,7 @@ opens on desktop; signed and unsigned; a package over 512 MB.
 Dec 12: with the base at v4.8.5, this section covers 4.8.0 only. Android 4.8.1 to 4.8.5 change 38 files in the
 vendored trees (about 2,950 lines added, measured v4.8.0 to v4.8.5-rc3) and have NOT been read for what desktop
 has to build. That read (PLANNING_4.8.1.md to PLANNING_4.8.5.md) is done once v4.8.5 is tagged and before the sync,
-and lands here as section 8.9.
+and lands here as section 8.9. Dec 14: done, as section 8.10 (8.9 went to a user report).
 
 Section 5 moves `vendor/` to the v4.8.0 tag. This section lists what desktop has to build itself for 4.8.0, read
 from PGPonyAndroid's PLANNING_4.8.0.md (through RC10), BEFORE_DESKTOP_4_0_0.md, PGPONY_BACKUP_FORMAT.md and
@@ -809,6 +809,68 @@ card row added, and does importing the full public key give the row its subkeys 
 - Decrypt should be able to match a message's recipient key ID against the card's decryption slot, not only
   against keyring rows.
 - Wait for the answers before putting a size on it.
+
+### 8.10 Android 4.8.1 to 4.8.5, read for the desktop (Dec 14)
+
+The read section 8 promised, of PGPonyAndroid's PLANNING_4.8.1.md to PLANNING_4.8.5.md at the `v4.8.5` tag, against
+the desktop's code after the sync (a598d8e). It was meant to come before the sync and came after it; nothing in it
+would have changed the sync. The pattern to know: most of these Android fixes live in `KeyRepository` and the
+screens, which the desktop does not vendor, so the engine half arrived with the sync and the half that calls it is
+the desktop's to write. "Checked" means the desktop code was read for it; the rest is from the Android plan alone
+and is confirmed when the item is built.
+
+**A. Fixes the desktop does not have yet, in its own repository code (do these first; they are bugs today).**
+
+| Android | What | Desktop today | Size |
+|---|---|---|---|
+| 4.8.1 item 1 | Expiry on ML-DSA keys: primary, a subkey, Refresh self-signatures | `setKeyExpirationSoftware` loads Bouncy Castle rings only and has no composite branch, so all three fail on an ML-DSA key (checked) | M |
+| 4.8.1 item 2 | Revoke the key, notations, revoke a User ID, make a User ID primary, on ML-DSA keys | `revokeUserId`, `setPrimaryUserId`, `setNotations` and `readNotations` have no composite branch; add, remove User ID and the subkey edits do (checked). `applyRevocation` to check | M |
+| 4.8.1 review | A composite edit merges its public copy into the stored one | `storeCompositeEdit` writes the public copy over the stored one (checked), so an edit can drop a subkey or a third-party certification only the stored copy has | S |
+| 4.8.1 item 3, 4.8.5 item 5 | Importing a held ML-DSA or v4 ML-KEM key merges, and reads the expiry from the newest self-signature | The desktop never had the overwrite that lost subkeys: a held composite key returns "already in keyring" and nothing is written (checked). So no loss, but also no merge: the owner's full copy adds no subkey back and an expiry changed elsewhere is not taken | M |
+| 4.8.1 item 7 | `SubkeyKeep`: a write of a stored public key may not drop a bound subkey | Not called anywhere (checked). The guard belongs in `KeyMaterialStore.storePublic` or its callers | S |
+| 4.8.1 item 6 | A subkey's shown expiry comes from the same binding as its Expired label (`SubkeyAdmission.shownExpiry`) | Rows read Bouncy Castle's `validSeconds` (checked), the reader that disagreed | S |
+| 4.8.1 item 8 | Keys made by OpenPGP.js (Proton): User ID edits keep the flags, a key with no Key Flags signs | Engine, came with the sync. The report named the desktop too; test it there | test |
+| 4.8.5 items 1, 6 | A v4 key's ML-KEM-768 subkey decrypts (`decryptsWithRawKey`); a key whose encryption flag was dropped still decrypts | `decryptsWithRawKey` is not used (checked); the desktop's raw key path to read. Item 6 is engine | S to M |
+| 4.8.5 item 9 | Importing your own public key adds its new bound subkeys (`newBoundSubkeys(ownImport)`) | Not called (checked) | S |
+| 4.8.2 item 2 | An Ed25519 subkey on a protected ML-DSA key | Engine, came with the sync | test |
+| 4.8.3 item 3, 4.8.5 item 14 | Secret keys from GnuPG 2.5 with a Kyber subkey (`GnuCompositeSecret`) | Engine, but the entry points are the repository's import, reload and backup paths; none reference it (checked). The Android plan says the desktop "reads the same file the old way" | M |
+
+**B. Screens and settings to build (the engine is here).**
+
+| Android | What | Size |
+|---|---|---|
+| 4.8.4 item 7 | Signature hash, SHA-256 or SHA-512 (`SignatureHashPref`), in Settings; the Android plan names the desktop for parity. The CLI and the git shim follow it | S |
+| 4.8.4 item 5 | Use for SSH: which authentication subkey the agent offers (`AuthSubkeyPins`); the desktop has an agent, and `SshAuth.authSubkey` already reads the pin | S |
+| 4.8.5 item 3 | Export Private Key, Subkeys only (`SubkeysOnlyExport`) | S |
+| 4.8.5 item 10 | The Algorithm row and badge name the primary too (`KeyAlgorithmLabel`); the desktop shows `algorithm.displayName` (checked) | S |
+| 4.8.2 item 4 | LibrePGP key without the X25519 subkey: the existing switch shown for the LibrePGP options | S |
+| 4.8.2 item 5 | Certify your own key pair. The desktop has no Certify screen at all yet (section 4), so this rides with it | with section 4 |
+| 4.8.5 item 2 | A security key whose primary stays offline, and certificate lookup for a card (`CardCertificateLookup`, `CardPlaceholders`). This is the second half of the 8.9 report | M |
+| 4.8.4 item 4 | Alphanumeric security key PINs: check every desktop PIN field for a digits filter and the byte-length minimums | S, check first |
+| 4.8.5 item 15 | ML-DSA-87 document signatures are SHA-512 now: verify both hashes (already noted in 8.3) | test |
+| 4.8.5 item 13 | Arabic: Q11 | with the translation pass |
+
+**C. To check on the desktop, each small.**
+
+- 4.8.1 item 11: a PGP/MIME message decrypted from a file shows the decoded body (the desktop has `MimeOps.kt`).
+- 4.8.4 item 3: Verify says "could not read" and why, instead of "too large", for a signature file it cannot read.
+- 4.8.5 item 17: the sign screen and Key Details list the same signing subkeys (Ed25519 beside ML-DSA-87).
+- 4.8.5 item 16: a key with no passphrase can refresh its self-signature and set a passphrase (not reproduced on
+  Android either).
+- 4.8.5 item 19: importing an SLH-DSA public key is refused with a message, not a crash.
+- 4.8.3: a LibrePGP v5 key's key ID and Format row.
+
+**D. Android only, nothing to do.** The OpenPGP API provider and mail apps (4.8.1 items 4, 9, 10; 4.8.2 item 1;
+4.8.3 item 1; 4.8.4 items 1, 2, 9; 4.8.5 items 4, 7, 8, 12, 18), Quick Action (4.8.1 items 5 and 9, apart from
+ECDSA card certify, which is engine), expiry reminders for other people's keys (4.8.1 item 12; check
+`ExpirationNotifier` once), text selection (4.8.2 item 3), the Last checked row (4.8.3 item 2), hiding bottom bar
+tabs (4.8.4 item 6), the PassPony notice (4.8.4 item 8), pass entries on a card (4.8.1 item 13, with the offline
+primary work in B), and blocking screenshots (4.8.5 item 11; a desktop cannot stop a screenshot).
+
+**Order.** Group A before any new screen: A is what a user with an ML-DSA key hits today. Within A, the expiry and
+the other key edits first (4.8.1 items 1 and 2, with the merge), then import (the merge, own subkeys, GnuPG 2.5
+secrets), then the readers (shown expiry, `SubkeyKeep`, the raw key decrypt). Then B, smallest first, then 8.1.2
+to 8.1.5 and 8.2.x as 8.5 has them.
 
 ## 9. Questions for Kevin
 
