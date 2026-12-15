@@ -344,6 +344,10 @@ class DesktopKeyEdits(private val repo: DesktopKeyRepository) {
     /** Every User ID on the key, primary first-flagged, read from the stored key. */
     suspend fun userIdRows(entity: PGPKeyEntity): List<UserIdRow> {
         if (entity.algorithm.isCompositeSign) {
+            // 4.0.0 (Android 4.8.1 item 2): which one is primary and which are revoked, from the packets.
+            val states = repo.rawPublicBytes(entity.fingerprint)
+                ?.let { runCatching { CompositePrimaryKeyGen.userIdStates(it) }.getOrNull() }.orEmpty()
+            if (states.isNotEmpty()) return states.map { UserIdRow(it.userId, it.isPrimary, it.isRevoked) }
             val uids = repo.loadCompositePublicInfo(entity.fingerprint)?.userIds.orEmpty()
             if (uids.isNotEmpty()) return uids.mapIndexed { i, u -> UserIdRow(u, i == 0, false) }
         }
@@ -365,7 +369,10 @@ class DesktopKeyEdits(private val repo: DesktopKeyRepository) {
                 ?: throw KeyEditException(tr("d_repo_err_secret_ring_load", fingerprint))
             val pass = passphrase?.takeIf { it.isNotEmpty() }?.toCharArray()
             val updated = CompositePrimaryKeyGen.addUserId(raw, userId, pass)
-            val restored = if (pass != null) CompositeKeyFacade.reprotect(updated, null, pass) else updated
+            // 4.0.0 (Android 4.6.3 item 20): the ring comes back still protected, so the old
+            // passphrase is [pass]. With null, reprotect threw and adding a User ID to a protected
+            // ML-DSA key always failed, even with the right passphrase.
+            val restored = if (pass != null) CompositeKeyFacade.reprotect(updated, pass, pass) else updated
             storeCompositeEdit(entity, restored)
         } else {
             val result = userIds.addUserId(secretRing(fingerprint), publicRing(fingerprint), userId, makePrimary, passphrase)
@@ -376,6 +383,14 @@ class DesktopKeyEdits(private val repo: DesktopKeyRepository) {
 
     suspend fun revokeUserId(fingerprint: String, userId: String, reason: RevocationReason, comment: String?, passphrase: String?) {
         val entity = requireOwnSoftwareKey(fingerprint)
+        // 4.0.0 (Android 4.8.1 item 2): on an ML-DSA key, on its packets.
+        if (entity.algorithm.isCompositeSign) {
+            val stored = compositeUserIdEdit(entity, passphrase) { raw, pass ->
+                CompositePrimaryKeyGen.revokeUserId(raw, userId, reason.rfcCode, comment.orEmpty(), pass)
+            }
+            updateCompositeIdentity(fingerprint, stored)
+            return
+        }
         val result = userIds.revokeUserId(secretRing(fingerprint), publicRing(fingerprint), userId, reason, comment, passphrase)
         persistUserIdChange(entity, result, newPrimaryUserId = null)
         stampLocalEdit(fingerprint)
@@ -391,7 +406,7 @@ class DesktopKeyEdits(private val repo: DesktopKeyRepository) {
                 ?: throw KeyEditException(tr("d_repo_err_secret_ring_load", fingerprint))
             val updated = CompositePrimaryKeyGen.removeUserId(raw, userId)
             val newPrimary = if (removedWasCached) CompositeKeyFacade.parse(updated).userIds.firstOrNull() else null
-            storeCompositeEdit(entity, updated, newPrimary)
+            storeCompositeEdit(entity, updated, newPrimary, merge = false)
         } else {
             val result = userIds.removeUserId(secretRing(fingerprint), publicRing(fingerprint), userId)
             val newPrimary = if (removedWasCached) result.publicRing.publicKey.userIDs.asSequence().firstOrNull() else null
@@ -403,6 +418,13 @@ class DesktopKeyEdits(private val repo: DesktopKeyRepository) {
 
     suspend fun setPrimaryUserId(fingerprint: String, userId: String, passphrase: String?) {
         val entity = requireOwnSoftwareKey(fingerprint)
+        if (entity.algorithm.isCompositeSign) {
+            val stored = compositeUserIdEdit(entity, passphrase) { raw, pass ->
+                CompositePrimaryKeyGen.setPrimaryUserId(raw, userId, pass)
+            }
+            updateCompositeIdentity(fingerprint, stored)
+            return
+        }
         val result = userIds.setPrimaryUserId(secretRing(fingerprint), publicRing(fingerprint), userId, passphrase)
         persistUserIdChange(entity, result, newPrimaryUserId = userId)
         stampLocalEdit(fingerprint)
@@ -410,11 +432,27 @@ class DesktopKeyEdits(private val repo: DesktopKeyRepository) {
 
     // ── Notations (Android 4.3.0 §5.6.7) ────────────────────────────────
 
-    suspend fun readNotations(fingerprint: String): List<UserIdService.Notation> =
-        repo.loadPublicKeyRing(fingerprint)?.let { userIds.readNotations(it.publicKey) } ?: emptyList()
+    suspend fun readNotations(fingerprint: String): List<UserIdService.Notation> {
+        // 4.0.0 (Android 4.8.1 item 2): an ML-DSA key's notations, read from its packets.
+        repo.rawPublicBytes(fingerprint)?.takeIf { CompositeKeyFacade.isCompositePrimary(it) }?.let { raw ->
+            return runCatching {
+                CompositePrimaryKeyGen.readNotations(raw).map { (n, v) -> UserIdService.Notation(n, v) }
+            }.getOrDefault(emptyList())
+        }
+        return repo.loadPublicKeyRing(fingerprint)?.let { userIds.readNotations(it.publicKey) } ?: emptyList()
+    }
 
     suspend fun setNotations(fingerprint: String, notations: List<UserIdService.Notation>, passphrase: String?) {
         val entity = requireOwnSoftwareKey(fingerprint)
+        if (entity.algorithm.isCompositeSign) {
+            notations.firstOrNull { !it.name.contains('@') }?.let {
+                throw UserIdService.UserIdError.UnsupportedKey(tr("err_notation_name_must_contain", it.name))
+            }
+            compositeUserIdEdit(entity, passphrase) { raw, pass ->
+                CompositePrimaryKeyGen.setNotations(raw, notations.map { it.name to it.value }, pass)
+            }
+            return
+        }
         val result = userIds.setNotations(secretRing(fingerprint), publicRing(fingerprint), notations, passphrase)
         persistUserIdChange(entity, result, newPrimaryUserId = null)
         stampLocalEdit(fingerprint)
@@ -434,8 +472,50 @@ class DesktopKeyEdits(private val repo: DesktopKeyRepository) {
         )
     }
 
-    private suspend fun storeCompositeEdit(entity: PGPKeyEntity, secretRaw: ByteArray, newPrimaryUserId: String? = null) {
-        val publicRaw = CompositeKeyFacade.publicRingOf(secretRaw)
+    /**
+     * 4.0.0 (Android 4.8.1 item 2): a User ID or notation edit on an ML-DSA key. The engine says
+     * what it will not do (the last User ID, a User ID that is not on the key) as an
+     * IllegalArgumentException; here it becomes the error the dialogs already show.
+     */
+    private suspend fun compositeUserIdEdit(
+        entity: PGPKeyEntity,
+        passphrase: String?,
+        edit: (ByteArray, CharArray?) -> ByteArray
+    ): ByteArray = repo.compositeSelfSigEdit(
+        entity, passphrase,
+        required = { UserIdService.UserIdError.PassphraseRequired() },
+        invalid = { UserIdService.UserIdError.InvalidPassphrase() }
+    ) { raw, pass ->
+        try {
+            edit(raw, pass)
+        } catch (e: IllegalArgumentException) {
+            throw UserIdService.UserIdError.Failed(e.message.orEmpty())
+        }
+    }
+
+    /** The row's cached name and email follow an ML-DSA key's primary User ID. */
+    private suspend fun updateCompositeIdentity(fingerprint: String, ring: ByteArray) {
+        val uid = runCatching { CompositePrimaryKeyGen.primaryUserIdOf(ring) }.getOrNull() ?: return
+        val row = repo.byFingerprint(fingerprint) ?: return
+        if (row.userID == uid) return
+        val parsed = PGPKeyEntity.parseUserID(uid)
+        dao.update(row.copy(userID = uid, userName = parsed.first, userEmail = parsed.second))
+    }
+
+    /**
+     * Store an edited composite secret ring and its public copy. With [merge] (4.0.0, Android
+     * 4.8.1) the public copy is folded into the stored one, so an edit that adds or re-signs keeps
+     * what only the stored copy has. An edit that takes a User ID or a subkey out passes false:
+     * the merge would put it back.
+     */
+    private suspend fun storeCompositeEdit(
+        entity: PGPKeyEntity,
+        secretRaw: ByteArray,
+        newPrimaryUserId: String? = null,
+        merge: Boolean = true
+    ) {
+        val fresh = CompositeKeyFacade.publicRingOf(secretRaw)
+        val publicRaw = if (merge) repo.mergedCompositePublic(entity.fingerprint, fresh) else fresh
         val armor = armorPublic(publicRaw)
         repo.materials.storeSecret(entity.fingerprint, armorPrivate(secretRaw))
         repo.materials.storePublic(entity.fingerprint, armor)
@@ -711,7 +791,7 @@ class DesktopKeyEdits(private val repo: DesktopKeyRepository) {
             val updated = CompositePrimaryKeyGen.revokeSubkey(
                 raw, hexToBytes(targetHex), reasonCode = reason.rfcCode, reasonText = comment.orEmpty(), passphrase = pass
             )
-            storeCompositeEdit(entity, if (pass != null) CompositeKeyFacade.reprotect(updated, null, pass) else updated)
+            storeCompositeEdit(entity, if (pass != null) CompositeKeyFacade.reprotect(updated, pass, pass) else updated)
             stampLocalEdit(fingerprint)
             return
         }
@@ -750,7 +830,7 @@ class DesktopKeyEdits(private val repo: DesktopKeyRepository) {
             }
             val raw = repo.rawSecretBytes(fingerprint)
                 ?: throw KeyEditException(tr("d_repo_err_secret_ring_load", fingerprint))
-            storeCompositeEdit(entity, CompositePrimaryKeyGen.removeSubkey(raw, hexToBytes(targetHex)))
+            storeCompositeEdit(entity, CompositePrimaryKeyGen.removeSubkey(raw, hexToBytes(targetHex)), merge = false)
             stampLocalEdit(fingerprint)
             return
         }

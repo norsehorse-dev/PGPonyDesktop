@@ -810,6 +810,46 @@ card row added, and does importing the full public key give the row its subkeys 
   against keyring rows.
 - Wait for the answers before putting a size on it.
 
+**Traced Dec 15: the card is never offered when the message also has a post-quantum recipient (S to M, in
+4.0.0, no 3.1.2).** The reporter's answers: the card row is now right (paired through Hardware Keys, Read Card,
+Pair With Keyring after importing the public key from keys.pgpony.app; card badge, primary, authentication
+subkey and the RSA encryption subkey the message names), and decrypt still says "No matching decryption key
+found". So this is not the missing subkey. The pasted message has two v6 PKESK packets: one for the v4 RSA
+subkey on the card and one for a v6 ML-KEM-1024+X448 key (algorithm 36).
+
+Cause, read in the code at v3.1.1 and unchanged on main: `DesktopCardOps.matchCardDecryptKey` calls
+`pkeskKeyIds`, which runs the recipient list through `BcPqcCompat.refuseCompositePkesk`. That throws an
+`IOException` for any algorithm 35 or 36 PKESK, the call sits in `runCatching { ... }.getOrDefault(emptyList())`,
+and the matcher returns null. The card dialog never opens, the message goes to software decrypt, and that path
+holds no secret for either recipient. The software path does not have the problem because
+`PGPCryptoService` runs `CompositePkeskStripper.strip` before Bouncy Castle reads the message. The card paths
+never call it. Any message to a post-quantum recipient plus a card key fails this way.
+
+- `DesktopCardOps.pkeskKeyIds`: leave the algorithm 35 and 36 packets out of the list (or strip them first) and
+  match on the classical ones. Do not swallow a read failure into "no card".
+- `CardDecryptService.findEncryptedData` (vendored) runs the same guard, so the card decrypt itself would throw
+  on this message once the matcher is fixed. Fix it upstream in PGPonyAndroid, which has the same gap in its card
+  path, and take it with a sync.
+- `DesktopPassDecrypt.messageRecipientKeyIds` and the vendored `PassDecryptCoordinator.messageRecipientKeyIds`:
+  same guard, same fix, for pass entries encrypted to a card key and a post-quantum key.
+- Check the file path too (`CryptoScreen.buildCardFileDecrypt`, `FileCryptoOps.decryptFileWithCard`) and the
+  pass screen, which all go through `matchCardDecryptKey`.
+- Not checked yet: that a v6 PKESK naming a v4 subkey by fingerprint gives the right key ID from Bouncy Castle
+  for `ring.getPublicKey`. Cover it in the test.
+
+Test: a message encrypted to an RSA card key and an ML-KEM key (35 and 36), as v6 PKESK and as v3, text and
+file, with the post-quantum secret absent and present. The card is offered and decrypts when the post-quantum
+secret is absent; with it present, software decrypt still wins. A message to the card key alone behaves as
+before. Same for a pass entry.
+
+From the same report, smaller:
+
+- Pairing a card to a key already in the keyring is hard to find on desktop (Hardware Keys, Read Card, Pair With
+  Keyring is the only way in; the phone offers it from the key). Give Key Details a way in, and offer the pairing
+  when a card is read whose keys are already in the keyring.
+- keys.pgpony.app search by email returned one key where the reporter says several were uploaded and confirmed.
+  Asked which fingerprints were expected. A server-side check, not a desktop change.
+
 ### 8.10 Android 4.8.1 to 4.8.5, read for the desktop (Dec 14)
 
 The read section 8 promised, of PGPonyAndroid's PLANNING_4.8.1.md to PLANNING_4.8.5.md at the `v4.8.5` tag, against
@@ -866,6 +906,17 @@ ECDSA card certify, which is engine), expiry reminders for other people's keys (
 `ExpirationNotifier` once), text selection (4.8.2 item 3), the Last checked row (4.8.3 item 2), hiding bottom bar
 tabs (4.8.4 item 6), the PassPony notice (4.8.4 item 8), pass entries on a card (4.8.1 item 13, with the offline
 primary work in B), and blocking screenshots (4.8.5 item 11; a desktop cannot stop a screenshot).
+
+**Group A, stage 1 (Dec 15): key edits on ML-DSA keys.** Built: `DesktopKeyRepository.compositeSelfSigEdit`, the
+twin of Android's (the edit on the packets, every new signature checked by sanitize, a wrong passphrase told from
+any other failure, the public copy merged into the stored one), and on it the expiry of the primary, revoking the
+key, revoking a User ID, making a User ID primary, and setting and reading notations. `userIdRows` reads which
+User ID is primary and which are revoked from the packets. The add and revoke edits that were already there now
+merge too; removing a User ID or a subkey does not, since a merge would put it back. `MlDsaKeyEditsTest`, both
+suites, with and without a passphrase. Not in this stage, because the desktop offers them for no key yet: a
+subkey's expiry and Refresh self-signatures (section 4). No new strings. The new test found an older bug on the way: adding a
+User ID to, or revoking a subkey of, an ML-DSA key with a passphrase failed with the right passphrase (Android
+fixed it in 4.6.3, item 20; the desktop never took it). Fixed the same way.
 
 **Order.** Group A before any new screen: A is what a user with an ML-DSA key hits today. Within A, the expiry and
 the other key edits first (4.8.1 items 1 and 2, with the merge), then import (the merge, own subkeys, GnuPG 2.5
@@ -931,6 +982,10 @@ Open:
   option in 4.0.0 or leave text mode out of the CLI until someone asks.
 
 ## 10. Status of this document
+
+Dec 15: 8.9 gains the traced cause of the card report (the card matcher gives up on a message that also has a
+post-quantum recipient; fixed in 4.0.0, part of it upstream in PGPonyAndroid), plus the pairing entry point and a
+keyserver search check.
 
 Dec 14: section 8.9 added (CLI `encrypt` dropping carriage returns, fixed in 4.0.0; a card row with no encryption
 subkey, to trace); Q12 (a `--text` option) open.

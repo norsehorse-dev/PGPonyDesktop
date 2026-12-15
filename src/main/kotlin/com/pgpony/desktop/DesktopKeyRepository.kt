@@ -1603,6 +1603,34 @@ class DesktopKeyRepository(
                 tr("d_repo_err_revoke_public_only")
             )
         }
+        // 4.0.0 (Android 4.8.1 item 2): an ML-DSA key is revoked on its packets.
+        if (entity.algorithm.isCompositeSign) {
+            var certPacket: ByteArray? = null
+            compositeSelfSigEdit(
+                entity, passphrase,
+                required = { RevocationError.PassphraseRequired() },
+                invalid = { RevocationError.InvalidPassphrase() }
+            ) { raw, pass ->
+                val (ring, cert) = CompositePrimaryKeyGen.revokeKey(raw, reason.rfcCode, comment.orEmpty(), pass)
+                certPacket = cert
+                ring
+            }
+            val compositeCert = CompositeSigPacket.armor(
+                "-----BEGIN PGP PUBLIC KEY BLOCK-----", "-----END PGP PUBLIC KEY BLOCK-----",
+                certPacket ?: ByteArray(0)
+            )
+            byFingerprint(fingerprint)?.let {
+                dao.update(
+                    it.copy(
+                        isRevoked = true,
+                        revokedAt = System.currentTimeMillis(),
+                        revocationReason = reason,
+                        revocationCertificate = compositeCert
+                    )
+                )
+            }
+            return compositeCert
+        }
         val secRing = loadSecretKeyRing(fingerprint)
             ?: throw RevocationError.UnsupportedKey(tr("d_repo_err_secret_ring_load", fingerprint))
         val pubRing = loadPublicKeyRing(fingerprint)
@@ -1652,6 +1680,21 @@ class DesktopKeyRepository(
                 tr("d_repo_err_expiry_card")
             )
         }
+        // 4.0.0 (Android 4.8.1 item 1): an ML-DSA key's expiry is set on its packets, since Bouncy
+        // Castle cannot load a composite primary. The primary's direct-key signature and each live
+        // User ID's certification are replaced; the subkeys keep their own expiry, as on the other
+        // keys here.
+        if (entity.algorithm.isCompositeSign) {
+            val stored = compositeSelfSigEdit(
+                entity, passphrase,
+                required = { KeyExpirationService.ExpirationError.PassphraseRequired() },
+                invalid = { KeyExpirationService.ExpirationError.InvalidPassphrase() }
+            ) { raw, pass ->
+                CompositePrimaryKeyGen.setExpiry(raw, CompositePrimaryKeyGen.ExpiryTarget.Primary(), expiresAtEpochSeconds, pass)
+            }
+            byFingerprint(fingerprint)?.let { dao.update(it.copy(expiresAt = compositeExpiresAt(stored))) }
+            return
+        }
         val secRing = loadSecretKeyRing(fingerprint)
             ?: throw KeyExpirationService.ExpirationError.UnsupportedKey(
                 tr("d_repo_err_secret_ring_load", fingerprint)
@@ -1691,6 +1734,80 @@ class DesktopKeyRepository(
             }
         }
     }
+
+    /**
+     * 4.0.0 (Android 4.8.1, KeyRepository.compositeSelfSigEdit): run a self-signature edit on a
+     * composite ML-DSA key pair through CompositePrimaryKeyGen, then store the ring and its public
+     * copy and refresh the row's cached armor. The edit leaves the key packets as they are, so a
+     * protected key stays protected under its own passphrase. [required] and [invalid] make the
+     * caller's own passphrase errors; any other failure of [edit] reaches the caller as it is.
+     * Returns the stored secret ring.
+     */
+    internal suspend fun compositeSelfSigEdit(
+        entity: PGPKeyEntity,
+        passphrase: String?,
+        required: () -> Exception,
+        invalid: () -> Exception,
+        edit: (ByteArray, CharArray?) -> ByteArray
+    ): ByteArray {
+        val fp = entity.fingerprint
+        val raw = rawSecretBytes(fp) ?: throw IllegalStateException(tr("d_repo_err_secret_ring_load", fp))
+        val isProtected = CompositeKeyFacade.isProtected(raw)
+        val pass = passphrase?.takeIf { it.isNotEmpty() }?.toCharArray()
+        if (isProtected && pass == null) throw required()
+        // The passphrase is checked only after a failure, so a good one costs a single unlock.
+        fun passphraseOpens(): Boolean =
+            runCatching { CompositeKeyFacade.parse(raw, pass).compositeSecret != null }.getOrDefault(false)
+        val updated = try {
+            edit(raw, if (isProtected) pass else null)
+        } catch (e: Exception) {
+            if (isProtected && !passphraseOpens()) throw invalid()
+            throw e
+        }
+        // Every new signature must verify: sanitize may drop no more of the edited key than of the
+        // key as it was. A wrong passphrase that unlocks to the wrong secret (the old CFB
+        // protection has no integrity check) signs with it, and those signatures fail here.
+        val before = CompositeKeyFacade.publicRingOf(raw)
+        val fresh = CompositeKeyFacade.publicRingOf(updated)
+        val dropped = { r: ByteArray -> r.size - CertificateBindings.sanitized(r).size }
+        if (dropped(fresh) > dropped(before)) {
+            if (isProtected) throw invalid()
+            throw IllegalStateException(tr("encdec_verify_composite_invalid"))
+        }
+        val publicRing = mergedCompositePublic(fp, fresh)
+        // The secret half first, so a failure in between never leaves a public key the secret
+        // does not match.
+        materials.storeSecret(
+            fp,
+            CompositeSigPacket.armor("-----BEGIN PGP PRIVATE KEY BLOCK-----", "-----END PGP PRIVATE KEY BLOCK-----", updated)
+        )
+        val armor = CompositeSigPacket.armor(
+            "-----BEGIN PGP PUBLIC KEY BLOCK-----", "-----END PGP PUBLIC KEY BLOCK-----", publicRing
+        )
+        materials.storePublic(fp, armor)
+        dao.update((byFingerprint(fp) ?: entity).copy(armoredPublicKey = armor, lastLocalEditAt = System.currentTimeMillis()))
+        return updated
+    }
+
+    /**
+     * 4.0.0 (Android 4.8.1): the public copy to store after an edit to a composite key. The stored
+     * copy can hold what the secret ring lacks (a subkey or User ID merged in from another copy,
+     * other people's certifications, revocations), so the edited copy [fresh] is merged into it
+     * instead of written over it. Not for an edit that takes something out: the merge would put
+     * it back.
+     */
+    internal suspend fun mergedCompositePublic(fingerprint: String, fresh: ByteArray): ByteArray {
+        val stored = rawPublicBytes(fingerprint)
+        if (stored == null || stored.isEmpty()) return fresh
+        val merged = CertificateMerge.merge(stored = fresh, fetched = stored, isKeyPair = true)
+        return CompositePrimaryKeyGen.withMissingComponents(merged, stored)
+    }
+
+    /** A composite key's own expiry, epoch ms, from its newest direct-key signature. */
+    private fun compositeExpiresAt(ring: ByteArray): Long? = runCatching {
+        val info = CompositeKeyFacade.parse(ring)
+        info.expirationSeconds?.let { info.creationTimeMillis + it * 1000L }
+    }.getOrNull()
 
     private suspend fun v4Algo35Bindings(
         fingerprint: String,
