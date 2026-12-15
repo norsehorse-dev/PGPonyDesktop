@@ -187,8 +187,8 @@ fun GenerateKeyDialog(
                     Spacer(Modifier.height(10.dp))
                     CheckRow(
                         checked = sshAuth, enabled = !busy, onChange = { sshAuth = it },
-                        title = tr("keyring_generate_ssh_auth_toggle"),
-                        subtitle = tr("keyring_generate_ssh_auth_caption")
+                        title = tr("d_keyring_generate_ssh_auth_toggle"),
+                        subtitle = tr("d_keyring_generate_ssh_auth_caption")
                     )
                 }
 
@@ -303,7 +303,7 @@ private fun AlgorithmPicker(selected: KeyAlgorithm, enabled: Boolean, onSelect: 
     KeyAlgorithm.generatablePostQuantum.forEach { AlgorithmRow(it, selected, enabled, onSelect) }
     Expander(tr("keyring_generate_algorithm_group_interop"), interopOpen) { interopOpen = !interopOpen }
     if (interopOpen) KeyAlgorithm.generatableInterop.forEach { AlgorithmRow(it, selected, enabled, onSelect) }
-    Expander(tr("keyring_generate_algorithm_group_advanced"), advancedOpen) { advancedOpen = !advancedOpen }
+    Expander(tr("d_keyring_generate_algorithm_group_advanced"), advancedOpen) { advancedOpen = !advancedOpen }
     if (advancedOpen) KeyAlgorithm.generatableAdvanced.forEach { AlgorithmRow(it, selected, enabled, onSelect) }
 
     Spacer(Modifier.height(6.dp))

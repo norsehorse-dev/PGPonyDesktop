@@ -48,8 +48,10 @@ Verbatim copies from `PGPonyAndroid/app/src/main/java/com/pgpony/android/`:
 Last sync: 2026-12-14 (desktop 4.0.0), every compiled tree and the test trees from the PGPonyAndroid `v4.8.5`
 tag (commit 14f07ae) with `tools/sync-vendor.sh`, no exceptions: every file is the tag's whole file. It brings the
 4.8.0 to 4.8.5 engine (plan section 8) and supersedes the two recorded exceptions for code below (Bouncy Castle
-1.87 with `BcPqcCompat.kt`, and `AppLockCore.kt`): both are in the tag, byte for byte. `app-strings/` is NOT part
-of this sync and stays as the 2026-11-02 entry left it until the 4.0.0 string sync (plan Q11).
+1.87 with `BcPqcCompat.kt`, and `AppLockCore.kt`): both are in the tag, byte for byte. `app-strings/` followed the
+same day with `tools/sync-strings.sh`, the same tag, the eleven languages the desktop has (2,648 keys each), which
+supersedes the 2026-11-02 exception for strings below. Android's `values-ar` and `values-pl` are not vendored
+yet: they join with the desktop's own Arabic and Polish (plan Q11).
 Desktop-side changes it needed:
 - The schema went from 12 to 14. `DbMigrations.kt` gained `DESKTOP_MIGRATION_12_13` (one row per fingerprint: the
   collapse runs the vendored `data/DuplicateKeyRows.kt`, then the unique index) and `DESKTOP_MIGRATION_13_14` (the
@@ -58,6 +60,10 @@ Desktop-side changes it needed:
 - `data/ssh/SecureSshKeyVault.kt` is excluded (table below): it is built on `SecureKeyStore`.
 - `ClassicalSubkeyGen.ClassicalSubkeyType` gained the ECDSA and ECDH types (4.8.0, #109); the one desktop `when`
   over it (`KeyDetailManage.kt`) falls back to the engine's own name for them. The dialog does not offer them yet.
+- Six strings the desktop screens use were retired upstream when Android regrouped its Generate and Add
+  Subkey screens (`key_detail_add_subkey_group_classical`, `…_group_pq`, `keyring_generate_algorithm_group_advanced`,
+  `keyring_generate_ssh_auth_caption`, `…_failed`, `…_toggle`). They are desktop-owned now, as `d_` plus the old
+  name in `i18n/`, each language as Android last had it, until the desktop screens follow (plan section 8).
 - The fixture `gnupg448/signed.asc` is upstream now, identical to the desktop-made copy, so the copy in
   `src/test/resources/gnupg448/` is gone.
 - `KeyStoreHardeningTest` no longer builds two rows for one fingerprint by hand: the unique index does not allow
@@ -105,7 +111,7 @@ PGPonyAndroid main ahead of the 4.8.0 tag, the whole file, byte-identical to the
 every later save there (found by the first Windows run of the test suite). The fix replaces the rename with an atomic
 `Files.move` and lands upstream first; the next sync to a tag supersedes this.
 
-Recorded exception, 2026-11-02 (desktop 3.1.0): `app-strings/` re-synced with `tools/sync-strings.sh` from
+Recorded exception, 2026-11-02, superseded by the 2026-12-14 sync (desktop 3.1.0): `app-strings/` re-synced with `tools/sync-strings.sh` from
 PGPonyAndroid main at af491ba, ahead of the 4.8.0 tag, for resources only (the same exception 3.0.0 made). Desktop
 3.1.0 ships before Android 4.8.0, and af491ba fills the 389 Korean error messages Android was missing. The only file
 it changed is `app-strings/values-ko/strings.xml`. Every compiled tree stays at `v4.7.3`; the `literalExtra` engine

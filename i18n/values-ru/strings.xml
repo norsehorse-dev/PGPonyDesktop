@@ -1085,4 +1085,10 @@
     <string name="d_card_err_sign_slot_no_rsa_exponent">Слот подписи ключа безопасности не вернул экспоненту RSA.</string>
     <string name="d_card_err_dec_slot_no_rsa_modulus">Слот расшифровки ключа безопасности не вернул модуль RSA.</string>
     <string name="d_card_err_dec_slot_no_rsa_exponent">Слот расшифровки ключа безопасности не вернул экспоненту RSA.</string>
+    <string name="d_key_detail_add_subkey_group_classical">Классические</string>
+    <string name="d_key_detail_add_subkey_group_pq">Постквантовые</string>
+    <string name="d_keyring_generate_algorithm_group_advanced">Расширенные / совместимость</string>
+    <string name="d_keyring_generate_ssh_auth_caption">Подключ для входа на серверы по SSH через мост ssh-agent: RSA для ключа RSA, Ed25519 для любого другого ключа.</string>
+    <string name="d_keyring_generate_ssh_auth_failed">Ключ создан, но подключ SSH добавить не удалось: %1$s. Его можно добавить в сведениях о ключе.</string>
+    <string name="d_keyring_generate_ssh_auth_toggle">Добавить подключ аутентификации SSH</string>
 </resources>

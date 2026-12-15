@@ -998,4 +998,10 @@
     <string name="d_card_err_sign_slot_no_rsa_exponent">ハードウェアキーの署名スロットが RSA 指数を返しませんでした。</string>
     <string name="d_card_err_dec_slot_no_rsa_modulus">ハードウェアキーの復号スロットが RSA モジュラスを返しませんでした。</string>
     <string name="d_card_err_dec_slot_no_rsa_exponent">ハードウェアキーの復号スロットが RSA 指数を返しませんでした。</string>
+    <string name="d_key_detail_add_subkey_group_classical">従来型</string>
+    <string name="d_key_detail_add_subkey_group_pq">耐量子</string>
+    <string name="d_keyring_generate_algorithm_group_advanced">詳細 / 互換性</string>
+    <string name="d_keyring_generate_ssh_auth_caption">ssh-agent ブリッジ経由で SSH によりサーバーにログインするためのサブキーです。RSA 鍵には RSA、それ以外の鍵には Ed25519 を使います。</string>
+    <string name="d_keyring_generate_ssh_auth_failed">鍵は作成されましたが、SSH サブキーを追加できませんでした: %1$s。鍵の詳細から追加できます。</string>
+    <string name="d_keyring_generate_ssh_auth_toggle">SSH 認証サブキーを追加</string>
 </resources>

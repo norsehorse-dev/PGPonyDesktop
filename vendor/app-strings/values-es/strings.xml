@@ -170,6 +170,10 @@
 
     <!-- ── Appearance section (Phase A12) ───────────────────────────── -->
     <string name="settings_appearance_theme_label">Tema</string>
+    <string name="settings_tabs_label">Pestañas de la barra inferior</string>
+    <string name="settings_tabs_help">Desactiva una pestaña que no uses. Llavero y Ajustes siempre se muestran.</string>
+    <string name="settings_tabs_shown">Visible</string>
+    <string name="settings_tabs_hidden">Oculta</string>
     <string name="settings_appearance_theme_system">Sistema</string>
     <string name="settings_appearance_theme_light">Claro</string>
     <string name="settings_appearance_theme_dark">Oscuro</string>
@@ -225,7 +229,7 @@
     <string name="settings_about_openpgp_label">Estándar OpenPGP</string>
     <string name="settings_about_openpgp_value">RFC 4880 + 9580</string>
     <string name="settings_about_crypto_label">Biblioteca de cifrado</string>
-    <string name="settings_about_crypto_value">Bouncy Castle 1.85</string>
+    <string name="settings_about_crypto_value">Bouncy Castle 1.87</string>
     <string name="settings_about_replay_onboarding_title">Volver a mostrar el tour de bienvenida</string>
     <string name="settings_about_replay_onboarding_subtitle">Reproducir la introducción de primer uso</string>
     <string name="settings_about_reset_tips_title">Restablecer consejos</string>
@@ -370,6 +374,7 @@ pgpony.app</string>
     <string name="verify_file_pick_signature_label">Elegir firma (.sig/.asc)</string>
     <string name="verify_file_verify_button">Verificar</string>
     <string name="verify_file_error_pick_both">Elige tanto el archivo original como su firma.</string>
+    <string name="verify_file_error_unreadable">PGPony no pudo leer %1$s (%2$s). Vuelve a elegirlo, o guárdalo primero en el teléfono y elígelo desde ahí.</string>
 
     <!-- ── File picker (decrypt) ────────────────────────────────────── -->
     <string name="decrypt_file_choose">Elegir archivo cifrado</string>
@@ -640,6 +645,7 @@ pgpony.app</string>
     <!-- ── Export biometric prompt ─────────────────────────────────── -->
     <string name="key_detail_export_biometric_title">Verificar identidad</string>
     <string name="key_detail_export_biometric_subtitle">Autentícate para exportar tu clave privada</string>
+    <string name="key_detail_export_private_passphrase_body">Introduce la frase de contraseña de esta clave para exportarla.</string>
 
     <!-- ── Status / snackbar messages ──────────────────────────────── -->
     <string name="key_detail_status_pub_copied">Clave pública copiada al portapapeles</string>
@@ -822,7 +828,7 @@ Los mensajes se cifran simétricamente con AES-256 en modo AEAD OCB (RFC 9580), 
 
 PGPony también puede leer e importar claves RSA y DSA heredadas para interoperar con instalaciones OpenPGP más antiguas, pero sólo genera claves modernas basadas en curvas para identidades nuevas.
 
-Toda la criptografía la realiza Bouncy Castle 1.85, una biblioteca estándar del sector auditada y utilizada en sistemas empresariales y gubernamentales en todo el mundo.</string>
+Toda la criptografía la realiza Bouncy Castle 1.87, una biblioteca estándar del sector auditada y utilizada en sistemas empresariales y gubernamentales en todo el mundo.</string>
 
     <!-- ════════════════════════════════════════════════════════════════
          MainActivity tabs — adds Contacts (was missing earlier)
@@ -842,7 +848,7 @@ Toda la criptografía la realiza Bouncy Castle 1.85, una biblioteca estándar de
     <string name="security_info_block_algorithms_body">Las claves nuevas utilizan Ed25519 para firmar y Curve25519 para cifrar — las mismas curvas elípticas que Signal, SSH y TLS 1.3. El cifrado simétrico utiliza AES-256 con modo AEAD OCB (RFC 9580).</string>
 
     <string name="security_info_block_library_title">Construido sobre Bouncy Castle</string>
-    <string name="security_info_block_library_body">Toda la criptografía pasa por Bouncy Castle 1.85, la biblioteca estándar del sector de criptografía Java, utilizada en sistemas empresariales y gubernamentales de todo el mundo. PGPony no inventa su propia criptografía.</string>
+    <string name="security_info_block_library_body">Toda la criptografía pasa por Bouncy Castle 1.87, la biblioteca estándar del sector de criptografía Java, utilizada en sistemas empresariales y gubernamentales de todo el mundo. PGPony no inventa su propia criptografía.</string>
 
     <string name="security_info_block_on_device_title">Todo permanece en tu dispositivo</string>
     <string name="security_info_block_on_device_body">Tus claves no salen del teléfono salvo que las compartas explícitamente. PGPony no tiene servidor, ni sistema de cuentas, ni analítica. La app no necesita permiso de Internet para ninguna función central de cifrado.</string>
@@ -1363,15 +1369,15 @@ Opcionalmente, bloquea la app con tu huella digital o cara para mayor tranquilid
     <string name="card_mgmt_action_change_admin">Cambiar PIN de administrador</string>
     <string name="card_mgmt_action_factory_reset">Restablecer la tarjeta de fábrica</string>
     <string name="card_mgmt_action_unblock">Desbloquear PIN de usuario</string>
-    <string name="card_mgmt_admin_hint">El PIN de administrador (PW3) autoriza las operaciones de gestión. El predeterminado es 12345678. Mínimo 8 dígitos.</string>
+    <string name="card_mgmt_admin_hint">El PIN de administrador (PW3) autoriza las operaciones de gestión. El predeterminado es 12345678. Mínimo 8 caracteres.</string>
     <string name="card_mgmt_back">Atrás</string>
     <string name="card_mgmt_done_admin">PIN de administrador cambiado.</string>
     <string name="card_mgmt_done_button">Listo</string>
     <string name="card_mgmt_done_reset">Tarjeta restablecida de fábrica. PIN predeterminados restaurados (usuario 123456, administrador 12345678).</string>
     <string name="card_mgmt_done_unblock">PIN de usuario desbloqueado.</string>
-    <string name="card_mgmt_error_admin_short">El PIN de administrador debe tener al menos 8 dígitos.</string>
+    <string name="card_mgmt_error_admin_short">El PIN de administrador debe tener al menos 8 caracteres.</string>
     <string name="card_mgmt_error_mismatch">Los PIN no coinciden.</string>
-    <string name="card_mgmt_error_user_short">El PIN de usuario debe tener al menos 6 dígitos.</string>
+    <string name="card_mgmt_error_user_short">El PIN de usuario debe tener al menos 6 caracteres.</string>
     <string name="card_mgmt_failed_generic">Falló la operación de la tarjeta.</string>
     <string name="card_mgmt_field_admin">PIN de administrador</string>
     <string name="card_mgmt_field_confirm">Confirmar nuevo PIN</string>
@@ -1388,7 +1394,7 @@ Opcionalmente, bloquea la app con tu huella digital o cara para mayor tranquilid
     <string name="card_mgmt_subtitle">Gestiona el PIN de administrador, desbloquea el PIN de usuario o restablece esta tarjeta de fábrica.</string>
     <string name="card_mgmt_tap_prompt">Acerca la tarjeta a la parte trasera del teléfono.</string>
     <string name="card_mgmt_title">Gestión de la tarjeta</string>
-    <string name="card_mgmt_unblock_hint">Si el PIN de usuario está bloqueado, establece uno nuevo con el PIN de administrador. Mínimo 6 dígitos.</string>
+    <string name="card_mgmt_unblock_hint">Si el PIN de usuario está bloqueado, establece uno nuevo con el PIN de administrador. Mínimo 6 caracteres.</string>
     <string name="card_pin_change_button">Cambiar PIN</string>
     <string name="card_pin_change_confirm_label">Confirmar nuevo PIN</string>
     <string name="card_pin_change_current_label">PIN actual</string>
@@ -1406,6 +1412,19 @@ Opcionalmente, bloquea la app con tu huella digital o cara para mayor tranquilid
     <string name="card_scan_found_title">Tarjeta detectada</string>
     <string name="card_scan_import_button">Importar al llavero</string>
     <string name="card_scan_imported">Llave de hardware importada</string>
+    <string name="card_lookup_title">¿Buscar la clave pública de esta tarjeta?</string>
+    <string name="card_lookup_url_body">Ninguna clave de tu llavero contiene las claves de esta tarjeta. La tarjeta indica una fuente preferida para su clave pública:</string>
+    <string name="card_lookup_url_or_servers">PGPony puede obtenerla desde allí o buscarla en los servidores de claves configurados en Ajustes.</string>
+    <string name="card_lookup_servers_body">Ninguna clave de tu llavero contiene las claves de esta tarjeta. ¿Buscar su clave pública en los servidores de claves configurados en Ajustes? Se les envían las huellas de las claves de la tarjeta.</string>
+    <string name="card_lookup_use_url">Usar esta URL</string>
+    <string name="card_lookup_use_servers">Usar servidores de claves</string>
+    <string name="card_lookup_look_up">Buscar</string>
+    <string name="card_lookup_skip">Ahora no</string>
+    <string name="card_lookup_found">Clave pública encontrada y vinculada a la tarjeta</string>
+    <string name="card_lookup_not_found">No se encontró ninguna clave pública. La tarjeta se añadió sin ella.</string>
+    <string name="card_lookup_mismatch">La clave encontrada no contiene las claves de esta tarjeta. La tarjeta se añadió sin clave pública.</string>
+    <string name="card_lookup_failed">No se pudo acceder a la fuente. La tarjeta se añadió sin clave pública.</string>
+    <string name="card_lookup_no_servers">Ningún servidor de claves tiene activada la «Búsqueda» en Ajustes. La tarjeta se añadió sin clave pública.</string>
     <string name="card_scan_importing">Importando…</string>
     <string name="card_scan_label_admin_tries">Intentos de PIN de administrador restantes</string>
     <string name="card_scan_label_aid">AID</string>
@@ -1470,6 +1489,7 @@ Opcionalmente, bloquea la app con tu huella digital o cara para mayor tranquilid
     <string name="import_paste_from_clipboard">Pegar del portapapeles</string>
     <string name="import_preview_source_keyserver">Encontrada en tus servidores de claves</string>
     <string name="import_result_already_in_keyring">Esta clave ya está en tu llavero.</string>
+    <string name="import_result_restored_key_pair">Esta clave estaba en Eliminados recientemente y ha vuelto a tu llavero con su clave privada. Para conservar solo la clave pública, elimina esta clave, usa \"Eliminar permanentemente\" sobre ella en Eliminados recientemente y luego vuelve a importar la clave pública.</string>
     <string name="import_result_own_key_updated">Tu par de claves se actualizó con las autofirmas más recientes de esta copia (preferencias, caducidad o vinculaciones).</string>
     <string name="import_duplicate_own_key_note">Este es tu par de claves. Una importación solo añade autofirmas más recientes que las que ya tienes, y esta copia no tiene ninguna.</string>
     <string name="import_result_merged">Esta clave ya estaba en tu llavero. Se ha actualizado con el material de clave más reciente.</string>
@@ -1482,6 +1502,7 @@ Opcionalmente, bloquea la app con tu huella digital o cara para mayor tranquilid
     <string name="key_detail_action_refresh_key_server">Actualizar desde el servidor de claves</string>
     <string name="key_detail_detail_format">Formato</string>
     <string name="key_detail_detail_format_v4">OpenPGP v4 · RFC 4880</string>
+    <string name="key_detail_detail_format_v4_v5_subkey">OpenPGP v4 · subclave LibrePGP v5</string>
     <string name="key_detail_detail_format_v6">OpenPGP v6 · RFC 9580</string>
     <string name="key_detail_expiry_apply">Actualizar caducidad</string>
     <string name="key_detail_expiry_card_hint">Introduce tu PIN y acerca la llave de seguridad al teléfono cuando se te pida.</string>
@@ -1642,7 +1663,7 @@ Opcionalmente, bloquea la app con tu huella digital o cara para mayor tranquilid
         <item quantity="one">PGPony la recuerda durante %1$d hora, solo en este dispositivo.</item>
         <item quantity="other">PGPony la recuerda durante %1$d horas, solo en este dispositivo.</item>
     </plurals>
-    <string name="provider_passphrase_keep_until_cleared">PGPony la recuerda solo en este dispositivo, hasta que la borres en Ajustes.</string>
+    <string name="provider_passphrase_keep_until_cleared">PGPony la recuerda en la memoria de este dispositivo, hasta que la borres en Ajustes o se reinicie el teléfono.</string>
     <string name="provider_passphrase_keep_until_locked">PGPony la recuerda solo en este dispositivo, hasta que se bloquee el teléfono.</string>
     <string name="provider_passphrase_unlock">Desbloquear</string>
     <string name="provider_passphrase_wrong">Frase de contraseña incorrecta: inténtalo de nuevo.</string>
@@ -1687,10 +1708,11 @@ Opcionalmente, bloquea la app con tu huella digital o cara para mayor tranquilid
     <string name="settings_armor_comment_toggle_subtitle">Añadir un encabezado Comment a los mensajes cifrados y firmados</string>
     <string name="settings_armor_comment_toggle_title">Incluir comentario en la salida PGP</string>
     <string name="settings_backup_subtitle">Guarda todo tu llavero en un archivo cifrado, o restaura uno</string>
+    <string name="settings_backup_biometric_subtitle">Autentícate para hacer una copia de seguridad de tus claves</string>
     <string name="settings_backup_title">Copia de seguridad y restauración</string>
     <string name="settings_biometric_sign_subtitle">Confirma con tu huella antes de firmar con una clave de software. Las llaves de hardware siguen usando PIN + toque.</string>
     <string name="settings_biometric_sign_title">Requerir huella para firmar</string>
-    <string name="settings_card_pin_cache_held_until_cleared">PIN recordado hasta que lo borres.</string>
+    <string name="settings_card_pin_cache_held_until_cleared">PIN recordado hasta que lo borres o se reinicie el teléfono.</string>
     <string name="settings_card_pin_cache_until_cleared">Hasta que lo borre</string>
     <string name="settings_session_until_locked">Hasta que se bloquee el teléfono</string>
     <string name="settings_clear_inputs_subtitle">Borra el mensaje, los archivos y las contraseñas al cerrar un resultado de cifrado</string>
@@ -1708,6 +1730,13 @@ Opcionalmente, bloquea la app con tu huella digital o cara para mayor tranquilid
     <string name="settings_pass_store_enable_subtitle">Abre y descifra un almacén pass existente. PGPony lo lee in situ y nunca lo modifica.</string>
     <string name="settings_pass_store_enable_title">Password Store</string>
     <string name="settings_pass_store_open_subtitle">Explora tus almacenes importados.</string>
+    <string name="passpony_notice_title">Para autocompletar y editar, usa PassPony</string>
+    <string name="passpony_notice_body">PGPony solo lee almacenes pass y no recibirá nuevas funciones de Password Store. PassPony, también de NorseHorse, autocompleta en apps, edita entradas, sincroniza mediante git y muestra códigos de un solo uso. Puede usar las claves que ya tienes en PGPony.</string>
+    <string name="passpony_notice_short">PGPony solo lee almacenes pass. PassPony añade autocompletado, edición y sincronización, y puede usar tus claves de PGPony.</string>
+    <string name="passpony_notice_open">Abrir PassPony</string>
+    <string name="passpony_notice_get">Obtener PassPony</string>
+    <string name="passpony_notice_hide">Ocultar</string>
+    <string name="passpony_notice_keep">Seguir usando el lector de PGPony</string>
     <string name="settings_pass_store_open_title">Abrir Password Store</string>
     <string name="settings_provider_clients_subtitle">Apps autorizadas a usar PGPony para cifrado OpenPGP, como Thunderbird o K-9 Mail</string>
     <string name="settings_provider_clients_title">Apps conectadas</string>
@@ -1904,9 +1933,9 @@ Opcionalmente, bloquea la app con tu huella digital o cara para mayor tranquilid
     <string name="settings_more_relaypony_subtitle">Transferencia de archivos cifrada, de teléfono a teléfono</string>
     <string name="settings_more_vaultpony_subtitle">Cajas fuertes cifradas compatibles con VeraCrypt, todo en tu dispositivo</string>
     <string name="settings_passphrase_cache_countdown_format">Frase de contraseña recordada: se borra en %1$s</string>
-    <string name="settings_passphrase_cache_held_until_cleared">Frase de contraseña recordada hasta que la borres.</string>
+    <string name="settings_passphrase_cache_held_until_cleared">Frase de contraseña recordada hasta que la borres o se reinicie el teléfono.</string>
     <string name="settings_passphrase_cache_none_held">PGPony no recuerda ninguna por sí misma. Las frases de contraseña escritas para apps de correo y otras apps conectadas se guardan aparte, y Borrar ahora también las olvida.</string>
-    <string name="settings_passphrase_cache_subtitle">Mantén en memoria, durante el tiempo elegido, las frases de contraseña escritas para apps conectadas. Nunca se guardan en disco; se borran con una frase incorrecta o al cerrar la app.</string>
+    <string name="settings_passphrase_cache_subtitle">Mantén en memoria, durante el tiempo elegido, las frases de contraseña escritas para apps conectadas. Nunca se guardan en disco; se borran con una frase incorrecta, al cerrar la app o al reiniciar el teléfono.</string>
     <string name="settings_passphrase_cache_title">Recordar frases de contraseña</string>
     <string name="sign_file_save_button">Guardar en Archivos</string>
     <string name="sign_verify_error_file_unreadable">No se pudo leer el archivo seleccionado. Selecciónalo de nuevo.</string>
@@ -1948,8 +1977,12 @@ Opcionalmente, bloquea la app con tu huella digital o cara para mayor tranquilid
     <string name="key_detail_detail_storage_card">Tarjeta de seguridad de hardware</string>
     <string name="export_private_gpg_compat_label">Formato compatible con GnuPG</string>
     <string name="export_private_gpg_compat_caption">Emite la clave compuesta tal como la espera GnuPG (GPG4WIN), para que pueda importarse allí. Déjalo desactivado para otras apps.</string>
+    <string name="export_private_subkeys_only_label">Solo subclaves</string>
+    <string name="export_private_subkeys_only_caption">Omite el secreto de la clave principal, como hace gpg --export-secret-subkeys. La copia solo funciona a través de sus subclaves: no puede certificar claves ni cambiar la clave, y solo firma si tiene una subclave de firma.</string>
     <string name="keyring_more_cd">Más</string>
     <string name="settings_more_scrubpony_subtitle">Elimina los metadatos identificativos de las imágenes. No se mueve ningún píxel.</string>
+    <string name="settings_more_tappony_subtitle">Acerca una etiqueta NFC y envía su ID y su contenido a tu propio servidor. Sin cuenta, sin nube.</string>
+    <string name="settings_more_hashpony_subtitle">Calcula y verifica hashes de archivos como sha256sum, con archivos de sumas de comprobación, verificación de carpetas y todos los algoritmos habituales.</string>
     <string name="settings_key_default_choose">Elegir una clave predeterminada</string>
     <string name="kd_avatar_hint_encrypt">Consejo: toca el avatar para cifrar a esta clave</string>
     <string name="kd_avatar_hint_decrypt">Consejo: toca el avatar para descifrar con esta clave</string>
@@ -1961,6 +1994,8 @@ Opcionalmente, bloquea la app con tu huella digital o cara para mayor tranquilid
     <string name="settings_protect_destructive_subtitle">Exige la autenticación de tu dispositivo antes de eliminar una clave, quitar una subclave o borrar todos los datos. Los diálogos de confirmación siguen aplicándose cuando está desactivado.</string>
     <string name="settings_disable_destructive_title">Ocultar acciones destructivas</string>
     <string name="settings_disable_destructive_subtitle">Oculta eliminar clave, quitar subclave, quitar ID de usuario y borrar todos los datos para quienes nunca los usan. Revocar sigue disponible. Desactivado por defecto.</string>
+    <string name="settings_block_screenshots_title">Bloquear capturas de pantalla</string>
+    <string name="settings_block_screenshots_subtitle">Bloquea capturas, grabación y uso compartido de pantalla en todas las ventanas de PGPony. La pantalla del código de recuperación de la copia siempre está bloqueada.</string>
     <string name="settings_security_confirm_destructive_title">Confirmar cambio del bloqueo de acciones destructivas</string>
     <string name="encrypt_pq_mixed_warning">Eslabón débil poscuántico: %1$s recibirá este mensaje con cifrado clásico, por lo que el mensaje completo no es seguro frente a lo cuántico. Cada destinatario necesita una clave poscuántica para una protección total.</string>
     <string name="encrypt_subkey_label">%1$s: subclave de cifrado</string>
@@ -1977,10 +2012,11 @@ Opcionalmente, bloquea la app con tu huella digital o cara para mayor tranquilid
     <string name="key_card_default_badge">PREDETERMINADA</string>
     <string name="settings_offer_publish_title">Ofrecer publicar las claves nuevas</string>
     <string name="settings_offer_publish_subtitle">Tras generar una clave, sugiere publicarla en servidores de claves. Desactívalo para mantener la generación de claves totalmente local.</string>
+    <string name="settings_keyring_drag_title">Arrastrar para reordenar claves</string>
+    <string name="settings_keyring_drag_subtitle">Muestra el control para arrastrar las claves a un orden personalizado. Desactívalo para que el orden no cambie por accidente.</string>
     <string name="keyring_generate_algorithm_group_classical">Clásico</string>
     <string name="keyring_generate_algorithm_group_pqc">Poscuántico</string>
     <string name="keyring_generate_algorithm_group_interop">Interop / compatibilidad</string>
-    <string name="keyring_generate_algorithm_group_advanced">Avanzado / compatibilidad</string>
     <string name="keyring_generate_algorithm_caption_pqc_v4">Cifrado poscuántico con el mayor alcance. Una clave v4 Ed25519 estándar que toda herramienta OpenPGP ya admite, con una subclave de cifrado poscuántico ML-KEM-768 junto a una clásica, de modo que el software antiguo puede seguir cifrándote mientras las herramientas actuales usan ML-KEM. La opción recomendada para el cifrado poscuántico que funciona con destinatarios reales. La copia de seguridad de la clave privada para esta forma aún no está disponible.</string>
     <string name="keyring_generate_algorithm_caption_pqc_sign">Totalmente poscuántico sin recurso clásico: una identidad de firma ML-DSA más una subclave de cifrado ML-KEM en una clave v6 moderna (RFC 9980). Tanto la firma como el cifrado resisten los ataques cuánticos, y como la clave no lleva ninguna subclave clásica más débil, no hay nada a lo que degradarse. Solo el software OpenPGP actualizado puede usarla.</string>
     <string name="keyring_generate_granular_toggle">Avanzado: componer subclaves</string>
@@ -2005,8 +2041,6 @@ Opcionalmente, bloquea la app con tu huella digital o cara para mayor tranquilid
     <string name="key_detail_subkey_last_enc_body">Esta es la única subclave de cifrado de esta clave. Quitarla o revocarla deja la clave incapaz de recibir mensajes cifrados. ¿Continuar de todos modos?</string>
     <string name="key_detail_subkey_last_enc_action">Continuar</string>
     <string name="key_detail_subkey_action_failed">No se pudo completar la acción de subclave. Inténtalo de nuevo.</string>
-    <string name="key_detail_add_subkey_group_classical">Clásico</string>
-    <string name="key_detail_add_subkey_group_pq">Poscuántico</string>
     <string name="key_detail_add_subkey_type_mlkem768">ML-KEM-768 (Cifrar)</string>
     <string name="key_detail_add_subkey_type_mlkem1024">ML-KEM-1024 (Cifrar)</string>
     <string name="key_detail_add_subkey_type_mldsa65">ML-DSA-65 (Firmar)</string>
@@ -2114,12 +2148,9 @@ Opcionalmente, bloquea la app con tu huella digital o cara para mayor tranquilid
     <string name="ssh_error_storage_recoverable">El almacén seguro de claves de PGPony en este dispositivo fue restablecido por el sistema. Abre PGPony, desbloquea esta clave una vez con su frase de contraseña y vuelve a intentarlo.</string>
     <string name="ssh_error_storage_unreadable">El almacén seguro de claves de PGPony en este dispositivo fue restablecido por el sistema y esta clave no tiene frase de contraseña para recuperarla. Vuelve a importar la clave en PGPony.</string>
     <string name="ssh_keypicker_title">Elige una clave para SSH</string>
-    <string name="ssh_keypicker_empty">Ninguna de tus claves tiene una subclave de autenticación SSH. En PGPony, abre un par de claves, añade una subclave de autenticación y vuelve a intentarlo.</string>
+    <string name="ssh_keypicker_empty">Ninguna de tus claves tiene una subclave de autenticación SSH, y no hay claves SSH. En PGPony, añade una subclave de autenticación a un par de claves o crea una clave en Ajustes, Claves SSH, y vuelve a intentarlo.</string>
     <string name="key_detail_action_copy_ssh_key">Copiar clave pública SSH</string>
     <string name="key_detail_ssh_key_copied">Clave pública SSH copiada</string>
-    <string name="keyring_generate_ssh_auth_toggle">Añadir subclave de autenticación SSH</string>
-    <string name="keyring_generate_ssh_auth_caption">Una subclave para iniciar sesión en servidores por SSH a través de un puente ssh-agent: RSA en una clave RSA, Ed25519 en cualquier otra.</string>
-    <string name="keyring_generate_ssh_auth_failed">Clave creada, pero no se pudo añadir la subclave SSH: %1$s. Puedes añadirla desde el detalle de la clave.</string>
     <!-- 4.6.0 (item 16): SSH from Termux via the OkcAgent fork -->
     <string name="ssh_help_title">SSH desde Termux</string>
     <string name="ssh_help_row_subtitle">Usa tus claves de PGPony con ssh y git en Termux</string>
@@ -2808,6 +2839,11 @@ Opcionalmente, bloquea la app con tu huella digital o cara para mayor tranquilid
     <string name="provider_review_dont_use_hint">Las claves marcadas como \"No usar\" no se ofrecen. Cambia el nivel de confianza en PGPony para cifrar para una de ellas.</string>
     <string name="provider_review_no_keys">No hay claves en PGPony para elegir. Importa primero la clave pública del destinatario en PGPony.</string>
     <string name="provider_review_confirm">Cifrar para las seleccionadas</string>
+    <!-- 4.8.1: the public key picker, for an app that asks for keys without naming an address. -->
+    <string name="provider_pick_title">Elegir claves públicas</string>
+    <string name="provider_pick_intro">%1$s solicita claves públicas a PGPony. Elige las que quieres entregarle, o cancela.</string>
+    <string name="provider_pick_no_keys">No hay claves públicas en PGPony para elegir. Importa primero una en PGPony.</string>
+    <string name="provider_pick_confirm">Elegir</string>
     <string name="err_provider_review_key_unusable">No se puede usar una clave elegida para este mensaje: %1$s. Vuelve a enviar el mensaje y elige los destinatarios en PGPony.</string>
     <string name="import_method_github">GitHub</string>
     <string name="import_github_label">Usuario de GitHub</string>
@@ -2888,6 +2924,9 @@ Opcionalmente, bloquea la app con tu huella digital o cara para mayor tranquilid
     <string name="key_detail_signing_subkey_option_format">Subclave %1$s, %2$s, creada el %3$s</string>
     <string name="key_detail_signing_subkey_primary_format">Clave principal %1$s, %2$s</string>
     <string name="key_detail_signing_subkey_pin_unusable">La subclave que elegiste ya no puede firmar, así que PGPony firma con la elección automática.</string>
+    <string name="key_detail_ssh_subkey_title">Uso para SSH</string>
+    <string name="key_detail_ssh_subkey_help">SSH usa la subclave de autenticación válida más reciente, salvo que elijas una aquí. La subclave elegida se usa mientras sea válida; cuando caduque o se revoque, SSH vuelve a la elección automática.</string>
+    <string name="key_detail_ssh_subkey_pin_unusable">La subclave que elegiste ya no se puede usar para SSH, así que PGPony usa la elección automática.</string>
 
     <!-- 4.7.0 RC4 (item 47, #78): re-importing your own key pair with secret keys under a new passphrase. -->
     <string name="import_replace_secrets_title">Usar las claves privadas de este archivo</string>
@@ -2997,7 +3036,6 @@ Opcionalmente, bloquea la app con tu huella digital o cara para mayor tranquilid
     <string name="certifier_lookup_imported_body">Se vuelven a comprobar las certificaciones que hizo sobre esta clave.</string>
     <string name="key_detail_refresh_sigs_menu">Renovar autofirmas</string>
     <string name="key_detail_refresh_sigs_title">Renovar autofirmas</string>
-    <string name="key_detail_refresh_sigs_body">Vuelve a firmar con SHA-256 los ID de usuario y las vinculaciones de subclaves de esta clave. Todas las fechas de caducidad se mantienen. Una subclave que se omitió porque su vinculación usaba SHA-1 se recupera si su secreto está en este teléfono. Después, publica la clave para que otros reciban las nuevas firmas.</string>
     <string name="key_detail_refresh_sigs_action">Renovar</string>
     <string name="key_detail_refresh_sigs_done">Autofirmas renovadas.</string>
     <plurals name="key_detail_refresh_sigs_done_restored">
@@ -3045,4 +3083,209 @@ Opcionalmente, bloquea la app con tu huella digital o cara para mayor tranquilid
     <string name="provider_review_included_format">Ya incluida para %1$s</string>
     <!-- 4.7.0 RC7, translated Oct 2026 -->
     <string name="exchange_qr_too_large_inline">Esta clave es demasiado grande para un código QR. En su lugar, usa los botones Copiar clave o Subir de abajo.</string>
+    <!-- 4.8.0 RC4 (#86) -->
+    <string name="key_detail_refresh_sigs_body_hash_choice">Vuelve a firmar con el hash elegido abajo los ID de usuario y las vinculaciones de subclaves de esta clave. Todas las fechas de caducidad se mantienen. Una subclave que se omitió porque su vinculación usaba SHA-1 se recupera si su secreto está en este teléfono. Después, publica la clave para que otros reciban las nuevas firmas.</string>
+    <string name="self_sig_hash_label">Hash para las nuevas firmas</string>
+    <string name="self_sig_hash_hint">Ambos son seguros. SHA-512 es adecuado para claves RSA de 3072 bits o más y para claves cuyas firmas ya lo usan.</string>
+    <string name="settings_signature_hash_label">Hash de firma</string>
+    <string name="settings_signature_hash_help">El hash que se usa cuando una clave de este teléfono firma texto o archivos. Ambos son seguros. Las claves ECDSA y Ed448 siguen usando un hash más largo cuando lo necesitan, y las claves de una llave de seguridad firman con SHA-256.</string>
+    <!-- 4.8.0 RC4 (4l) -->
+    <string name="keyring_generate_algorithm_caption_ecdsa">Firma ECDSA con cifrado ECDH en la misma curva (OpenPGP v4). Cada llave de seguridad admite curvas distintas, así que comprueba que la tuya acepta esta antes de mover una clave a ella.</string>
+    <!-- 4.8.0 RC4 (#71) -->
+    <string name="err_card_primary_missing">La clave principal no está en la ranura de firma de esta llave de seguridad, así que no se puede hacer este cambio con ella</string>
+    <string name="key_detail_add_subkey_card_note">La nueva subclave se crea en este teléfono. Esta clave firma y descifra con la llave de seguridad, así que mueve allí la nueva subclave con Mover a una llave de seguridad antes de compartir la clave. Hasta entonces, los mensajes cifrados para una nueva subclave de cifrado no se pueden abrir.</string>
+    <string name="key_detail_add_subkey_card_new_passphrase_hint">El secreto de la nueva subclave se queda en este teléfono, y ningún secreto de esta clave tiene aquí todavía frase de contraseña. Elige una para protegerlo.</string>
+    <!-- 4.8.0 RC5 (#106) -->
+    <string name="verify_file_multi_hint">Puedes elegir la firma y su archivo a la vez, o varios de cada uno. Cada firma se empareja con su archivo por el nombre.</string>
+    <string name="verify_pair_signature_format">Firma: %1$s</string>
+    <string name="verify_pair_file_not_picked">No se eligió el archivo al que pertenece esta firma.</string>
+    <string name="verify_pair_several_files">Más de un archivo elegido coincide con el nombre de esta firma.</string>
+    <string name="verify_pair_no_signature">Sin verificar: no se eligió ninguna firma para este archivo.</string>
+    <!-- 4.8.0 RC5 (#103) -->
+    <string name="process_text_encrypt_label">Cifrar con PGPony</string>
+    <string name="process_text_sign_label">Firmar con PGPony</string>
+    <string name="process_text_input_label">Texto seleccionado</string>
+    <string name="process_text_result_not_replaced">Este texto no se puede reemplazar donde lo seleccionaste, así que aquí tienes el resultado para copiarlo o compartirlo.</string>
+    <!-- 4.8.0 RC5 (#104) -->
+    <string name="settings_compress_large_title">Comprimir archivos grandes</string>
+    <string name="settings_compress_large_subtitle">Comprime también los archivos de más de 16 MB. Es más lento, y el ahorro depende del archivo.</string>
+    <!-- 4.8.0 RC5 (4m) -->
+    <string name="keyring_reorder_menu">Reordenar claves</string>
+    <string name="keyring_reorder_title">Reordenar claves</string>
+    <!-- 4.8.0 RC5 (#72, #67) -->
+    <string name="share_target_action_sign_file_subtitle">Crea una firma separada (.asc o .sig). El archivo en sí no se modifica.</string>
+    <string name="share_target_sign_result_subtitle">Guarda la firma junto al archivo para que otros puedan comprobar que viene de ti y que no se modificó.</string>
+    <string name="share_target_action_restore_subtitle">Es una copia de seguridad del llavero. Abre \"Restaurar\" e introduce su código de recuperación.</string>
+
+    <!-- Public-key QR exchange controls and recovery feedback. -->
+    <string name="qr_density_normal">Estándar</string>
+    <string name="qr_density_roomy">Puntos más grandes</string>
+    <string name="qr_playback_slow">Reproducción más lenta</string>
+    <string name="qr_enlarge">Ampliar código QR</string>
+    <string name="qr_render_small">Este código es demasiado pequeño para mostrarse aquí. Reduce el Tamaño de visualización en los ajustes del teléfono.</string>
+    <string name="qr_unsupported_version">Este código QR necesita una versión más reciente de PGPony. Actualiza la app o pide al remitente que comparta la clave de otra forma.</string>
+    <string name="qr_integrity_error">Las partes de este código no encajan entre sí. Vuelve a escanear la clave.</string>
+    <string name="qr_enhanced_progress_format">Recibidas %1$d de %2$d partes necesarias. Sigue escaneando.</string>
+    <string name="qr_camera_error">No se pudo iniciar la cámara. Cierra otras aplicaciones de cámara e inténtalo de nuevo.</string>
+    <string name="qr_retry">Reintentar</string>
+    <string name="qr_focus_hint">Toca el código para enfocar.</string>
+    <!-- 4.8.0 RC7 (item 1, provider) -->
+    <string name="ssh_keypicker_sshkey_kind">Clave SSH, ML-DSA-44 + Ed25519 (experimental)</string>
+    <string name="ssh_error_sshkey_unreadable">Esta clave SSH ya no se puede leer en este dispositivo. En PGPony, elimínala y restáurala desde una copia de seguridad o vuelve a importarla.</string>
+    <!-- 4.8.0 RC7 (item 1, SSH keys screen) -->
+    <string name="ssh_keys_title">Claves SSH</string>
+    <string name="ssh_keys_row_subtitle">Claves SSH poscuánticas experimentales guardadas en este teléfono</string>
+    <string name="ssh_keys_intro">Son claves SSH poscuánticas para iniciar sesión, del tipo ssh-mldsa44-ed25519, que OpenSSH 10.6 activó por defecto. Tanto el servidor como tu cliente ssh necesitan OpenSSH 10.6 o posterior. Las usas desde Termux a través de OkcAgent, como las demás claves SSH de PGPony.</string>
+    <string name="ssh_keys_experimental_label">Experimental</string>
+    <string name="ssh_keys_experimental_body">El formato aún puede cambiar, y puede que haya que volver a crear una clave.</string>
+    <string name="ssh_keys_generate">Generar clave</string>
+    <string name="ssh_keys_import">Importar archivo de clave</string>
+    <string name="ssh_keys_empty">Aún no hay claves SSH. Genera una o importa un archivo de clave creado con ssh-keygen -t mldsa44-ed25519.</string>
+    <string name="ssh_keys_load_failed">No se pudieron leer las claves SSH de este teléfono.</string>
+    <string name="ssh_keys_created_format">Creada %1$s</string>
+    <string name="ssh_keys_copy_public">Copiar clave pública</string>
+    <string name="ssh_keys_share_public">Compartir clave pública</string>
+    <string name="ssh_keys_export_private">Exportar clave privada</string>
+    <string name="ssh_keys_rename">Cambiar nombre</string>
+    <string name="ssh_keys_generate_title">Nueva clave SSH</string>
+    <string name="ssh_keys_rename_title">Cambiar nombre de la clave SSH</string>
+    <string name="ssh_keys_label_field">Etiqueta</string>
+    <string name="ssh_keys_label_hint">El comentario al final de la línea de la clave pública</string>
+    <string name="ssh_keys_delete_title">¿Eliminar esta clave SSH?</string>
+    <string name="ssh_keys_delete_body">%1$s se eliminará de este teléfono, y los servidores que solo conozcan esta clave ya no te dejarán entrar. Expórtala antes si es posible que la vuelvas a necesitar.</string>
+    <string name="ssh_keys_export_body">El archivo de clave se guarda cifrado con esta frase de contraseña. ssh la pide cuando se usa la clave.</string>
+    <string name="ssh_keys_import_pass_title">Este archivo de clave tiene frase de contraseña</string>
+    <string name="ssh_keys_generated">Clave SSH creada.</string>
+    <string name="ssh_keys_imported">Clave SSH importada.</string>
+    <string name="ssh_keys_already_held">Esta clave ya está en este teléfono.</string>
+    <string name="ssh_keys_error_wrong_type">Este archivo contiene una clave %1$s, no una clave ssh-mldsa44-ed25519.</string>
+    <string name="ssh_keys_error_encryption">Este archivo de clave está cifrado de una forma que PGPony no puede leer (%1$s).</string>
+    <string name="ssh_keys_error_malformed">No es un archivo de clave privada de OpenSSH, o está dañado.</string>
+    <string name="ssh_keys_error_not_found">Esta clave SSH ya no está en este teléfono.</string>
+    <string name="ssh_keys_error_unreadable">Esta clave SSH ya no se puede leer en este teléfono. Elimínala y vuelve a importarla.</string>
+    <string name="ssh_keys_error_generate">No se pudo crear la clave SSH.</string>
+    <string name="ssh_keys_error_change">No se pudo guardar el cambio en la clave SSH.</string>
+    <string name="restore_ssh_added">Claves SSH añadidas</string>
+    <plurals name="ssh_backup_skipped">
+        <item quantity="one">%1$d clave SSH no se pudo leer y no está en esta copia de seguridad.</item>
+        <item quantity="many">%1$d claves SSH no se pudieron leer y no están en esta copia de seguridad.</item>
+        <item quantity="other">%1$d claves SSH no se pudieron leer y no están en esta copia de seguridad.</item>
+    </plurals>
+    <!-- 4.8.0 RC8 (#115) -->
+    <string name="key_detail_trust_certified_by">Verificada por tu clave %1$s</string>
+    <string name="key_detail_trust_certified_by_uids">Verificada por tu clave %1$s para %2$s</string>
+    <!-- 4.8.0 RC10 (#115) -->
+    <string name="key_detail_trust_certified_by_introducer">Verificada por %1$s, introductor de confianza para tu clave %2$s</string>
+    <string name="key_detail_trust_certified_by_introducer_uids">Verificada para %3$s por %1$s, introductor de confianza para tu clave %2$s</string>
+    <!-- 4.8.0 RC8 (item 4n, recipient groups) -->
+    <string name="groups_title">Grupos</string>
+    <string name="groups_new">Nuevo grupo</string>
+    <string name="groups_empty">Aún no hay grupos. Un grupo es un conjunto de claves con nombre que puedes añadir como destinatarios en un solo paso en la pestaña Cifrar.</string>
+    <string name="groups_load_failed">No se pudieron leer los grupos.</string>
+    <string name="groups_error_save">No se pudo guardar el cambio en el grupo.</string>
+    <plurals name="groups_member_count">
+        <item quantity="one">%1$d clave</item>
+        <item quantity="many">%1$d claves</item>
+        <item quantity="other">%1$d claves</item>
+    </plurals>
+    <plurals name="groups_member_deleted_count">
+        <item quantity="one">%1$d en Eliminados recientemente</item>
+        <item quantity="many">%1$d en Eliminados recientemente</item>
+        <item quantity="other">%1$d en Eliminados recientemente</item>
+    </plurals>
+    <string name="groups_name_label">Nombre del grupo</string>
+    <string name="groups_name_blank">Escribe un nombre.</string>
+    <string name="groups_name_too_long">Usa como máximo %1$d caracteres.</string>
+    <string name="groups_name_taken">Ya existe un grupo con este nombre.</string>
+    <string name="groups_rename">Cambiar nombre</string>
+    <string name="groups_rename_title">Cambiar nombre del grupo</string>
+    <string name="groups_edit_keys">Editar claves</string>
+    <string name="groups_edit_keys_title">Claves en %1$s</string>
+    <string name="groups_editor_no_keys">Aún no hay claves en tu llavero.</string>
+    <string name="groups_delete_title">¿Eliminar este grupo?</string>
+    <string name="groups_delete_body">Se eliminará %1$s. Las claves que contiene se quedan en tu llavero.</string>
+    <string name="groups_keys_heading">Claves</string>
+    <string name="groups_save_as_group">Guardar como grupo</string>
+    <plurals name="groups_pick_added">
+        <item quantity="one">Se añadió %1$d clave de %2$s.</item>
+        <item quantity="many">Se añadieron %1$d claves de %2$s.</item>
+        <item quantity="other">Se añadieron %1$d claves de %2$s.</item>
+    </plurals>
+    <string name="groups_pick_none">Ninguna clave de %1$s se puede usar ahora mismo.</string>
+    <string name="groups_pick_left_out">Sin añadir: %1$s</string>
+    <string name="groups_left_out_revoked">%1$s (revocada)</string>
+    <string name="groups_left_out_expired">%1$s (caducada)</string>
+    <string name="groups_left_out_no_certificate">%1$s (aún sin clave pública)</string>
+    <string name="groups_left_out_deleted">%1$s (en Eliminados recientemente)</string>
+    <string name="groups_left_out_missing">%1$s (no está en tu llavero)</string>
+    <string name="groups_status_revoked">Revocada</string>
+    <string name="groups_status_expired">Caducada</string>
+    <string name="groups_status_no_certificate">Aún sin clave pública</string>
+    <string name="groups_status_deleted">En Eliminados recientemente</string>
+    <string name="groups_status_missing">No está en tu llavero</string>
+    <string name="key_detail_section_groups">Grupos</string>
+    <string name="key_detail_groups_none">Esta clave no está en ningún grupo.</string>
+    <string name="key_detail_groups_add">Añadir a un grupo</string>
+    <string name="key_detail_groups_new">Nuevo grupo con esta clave</string>
+    <string name="key_detail_groups_remove_cd">Quitar de %1$s</string>
+    <string name="restore_groups_added">Grupos añadidos</string>
+    <string name="restore_groups_merged">Grupos con claves nuevas</string>
+    <!-- 4.8.0 RC8 (#100) -->
+    <plurals name="qr_scan_missing_parts">
+        <item quantity="one">Aún falta la parte %1$s.</item>
+        <item quantity="many">Aún faltan las partes %1$s.</item>
+        <item quantity="other">Aún faltan las partes %1$s.</item>
+    </plurals>
+    <plurals name="qr_too_large_parts">
+        <item quantity="one">Un código QR para esta clave necesitaría %1$d parte. El límite es %2$d.</item>
+        <item quantity="many">Un código QR para esta clave necesitaría %1$d partes. El límite es %2$d.</item>
+        <item quantity="other">Un código QR para esta clave necesitaría %1$d partes. El límite es %2$d.</item>
+    </plurals>
+    <string name="qr_too_large_long_hint">Activa \"Códigos QR largos\" en Ajustes para mostrarla en hasta %1$d partes, que solo se pueden escanear en PGPony Android 4.8.0 o posterior.</string>
+    <!-- %1$s is the qr_too_large_parts sentence, followed by qr_too_large_long_hint when it applies. -->
+    <string name="qr_too_large_with_parts">Esta clave es demasiado grande para un código QR. %1$s Usa Compartir o Copiar en su lugar.</string>
+    <string name="settings_qr_long_codes_title">Códigos QR largos</string>
+    <string name="settings_qr_long_codes_subtitle">Muestra en hasta %1$d partes una clave que no cabe en %2$d partes QR. Los códigos de más de %2$d partes solo se pueden escanear en PGPony Android 4.8.0 o posterior.</string>
+    <!-- 4.8.0 RC10 (#109) -->
+    <string name="key_detail_add_subkey_group_sign">Firma</string>
+    <string name="key_detail_add_subkey_group_auth">Autenticación</string>
+    <string name="key_detail_add_subkey_group_encrypt">Cifrado</string>
+    <string name="key_detail_add_subkey_type_ecdsa_sign">ECDSA %1$s (Firmar)</string>
+    <string name="key_detail_add_subkey_type_ecdsa_auth">ECDSA %1$s (Autenticar)</string>
+    <string name="key_detail_add_subkey_type_ecdh_encrypt">ECDH %1$s (Cifrar)</string>
+    <string name="key_detail_add_subkey_ecdsa_ssh_note">SSH solo admite ECDSA en las curvas NIST. En esta curva, una subclave de autenticación sirve solo para una llave de seguridad.</string>
+    <!-- 4.8.0 RC11 (#109) -->
+    <string name="keyring_generate_auth_toggle">Subclave de autenticación</string>
+    <string name="keyring_generate_auth_caption">Añade %1$s, para iniciar sesión por SSH a través de un puente ssh-agent o desde la ranura de autenticación de una llave de seguridad.</string>
+    <string name="keyring_generate_auth_caption_choice">Añade una subclave de autenticación: en la curva %1$s para una llave de seguridad, o Ed25519 para SSH, que no tiene un tipo de clave para %1$s.</string>
+    <string name="keyring_generate_auth_same_curve">Misma curva (para una llave de seguridad)</string>
+    <string name="keyring_generate_auth_ed25519">Ed25519 (para SSH)</string>
+    <string name="keyring_generate_auth_failed">Clave creada, pero no se pudo añadir la subclave de autenticación: %1$s. Puedes añadirla desde el detalle de la clave.</string>
+    <string name="keyring_generate_granular_primary_caption">Clave principal: %1$s, OpenPGP v%2$d. La versión depende de la clave principal: %3$s crea una clave v6 y cualquier otro tipo, una clave v4.</string>
+    <string name="keyring_generate_granular_unavailable">Para componer subclaves hace falta una clave principal clásica. Para subclaves poscuánticas, elige %1$s, o bien %2$s para añadir una subclave ML-KEM-768.</string>
+    <string name="keyring_generate_granular_include_default_caption_format">Añade %1$s, la subclave de cifrado que este tipo de clave lleva de forma predeterminada.</string>
+    <string name="keyring_generate_auth_caption_choice_on">SSH no tiene un tipo de clave para %1$s. Elige para qué servirá esta subclave:</string>
+    <string name="keyring_generate_granular_card_note">Cada llave de seguridad admite curvas distintas, así que comprueba que la tuya acepta la curva %1$s antes de mover la clave a ella.</string>
+    <string name="keyring_generate_granular_certify_only">La clave principal solo certifica</string>
+    <!-- 4.8.0 RC11 (#109): the subkey picker's rows, and the picker group for RSA, ECDSA and the LibrePGP keys. -->
+    <string name="key_detail_add_subkey_use_label">Uso</string>
+    <string name="key_detail_add_subkey_curve_heading">Curva</string>
+    <string name="key_detail_add_subkey_size_label">Tamaño de clave</string>
+    <string name="key_detail_add_subkey_level_label">Nivel de seguridad</string>
+    <string name="keyring_generate_algorithm_group_rsa_ecdsa">RSA, ECDSA y LibrePGP</string>
+    <string name="keyring_generate_granular_certify_only_caption">Para una llave de seguridad: la clave principal solo certifica y no pasa a la tarjeta, y la firma, el cifrado y la autenticación quedan a cargo de subclaves.</string>
+    <string name="keyring_generate_granular_fixed_v6">Una clave principal v6 solo certifica, así que la clave siempre lleva %1$s.</string>
+    <string name="keyring_generate_granular_fixed_signing">La clave principal solo certifica, así que se añade %1$s para firmar.</string>
+    <string name="keyring_generate_granular_remove_cd">Quitar subclave</string>
+    <plurals name="keyring_generate_granular_dropped_named">
+        <item quantity="one">Se quitó porque la clave principal que elegiste no puede contenerla: %1$s.</item>
+        <item quantity="many">Se quitaron porque la clave principal que elegiste no puede contenerlas: %1$s.</item>
+        <item quantity="other">Se quitaron porque la clave principal que elegiste no puede contenerlas: %1$s.</item>
+    </plurals>
+    <!-- 4.8.2 (item 1): X25519 key agreement through the provider (StegPony). -->
+    <string name="provider_x25519_title">¿Permitir el acuerdo de claves?</string>
+    <string name="provider_x25519_body">%1$s quiere usar tu clave de cifrado para un acuerdo de claves X25519. Permítelo solo si acabas de iniciarlo en %1$s.</string>
+    <string name="provider_x25519_key">Clave: %1$s\n%2$s</string>
+    <string name="provider_x25519_count">Acuerdos: %1$d</string>
+    <string name="provider_x25519_card_body">%1$s quiere usar la clave de cifrado de tu llave de hardware para un acuerdo de claves X25519. Permítelo solo si acabas de iniciarlo en %1$s. Introduce el PIN de la tarjeta y acerca la llave a la parte trasera del teléfono.</string>
 </resources>

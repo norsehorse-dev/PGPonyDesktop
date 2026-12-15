@@ -1027,4 +1027,10 @@
     <string name="d_card_err_sign_slot_no_rsa_exponent">O slot de assinatura da chave de segurança não retornou nenhum expoente RSA.</string>
     <string name="d_card_err_dec_slot_no_rsa_modulus">O slot de descriptografia da chave de segurança não retornou nenhum módulo RSA.</string>
     <string name="d_card_err_dec_slot_no_rsa_exponent">O slot de descriptografia da chave de segurança não retornou nenhum expoente RSA.</string>
+    <string name="d_key_detail_add_subkey_group_classical">Clássico</string>
+    <string name="d_key_detail_add_subkey_group_pq">Pós-Quântico</string>
+    <string name="d_keyring_generate_algorithm_group_advanced">Avançado / compatibilidade</string>
+    <string name="d_keyring_generate_ssh_auth_caption">Uma subchave para entrar em servidores por SSH através de uma ponte ssh-agent: RSA em uma chave RSA, Ed25519 em qualquer outra.</string>
+    <string name="d_keyring_generate_ssh_auth_failed">Chave criada, mas não foi possível adicionar a subchave SSH: %1$s. Você pode adicioná-la nos detalhes da chave.</string>
+    <string name="d_keyring_generate_ssh_auth_toggle">Adicionar subchave de autenticação SSH</string>
 </resources>

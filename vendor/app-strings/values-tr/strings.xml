@@ -185,6 +185,8 @@
     <string name="settings_more_passpony_subtitle">pass ve passage deponuz cebinizde</string>
     <string name="settings_more_relaypony_subtitle">Telefondan telefona şifreli dosya aktarımı</string>
     <string name="settings_more_scrubpony_subtitle">Görüntülerden kimlik belirleyici meta verileri silin. Tek bir piksel bile oynamaz.</string>
+    <string name="settings_more_tappony_subtitle">Bir NFC etiketine dokunun, kimliğini ve içeriğini kendi sunucunuza gönderin. Hesap yok, bulut yok.</string>
+    <string name="settings_more_hashpony_subtitle">Dosyaları sha256sum gibi özetleyin ve doğrulayın: sağlama toplamı dosyaları, klasör denetimleri ve tüm yaygın algoritmalar.</string>
     <string name="settings_more_source_title">Açık kaynak motor</string>
     <string name="settings_more_source_subtitle">GitHub\'daki PGPonyCore, denetlenmiş kripto çekirdeği</string>
     <string name="settings_more_appsource_title">Kaynak kodu</string>
@@ -218,6 +220,10 @@
 
     <!-- ── Appearance section (Phase A12) ───────────────────────────── -->
     <string name="settings_appearance_theme_label">Tema</string>
+    <string name="settings_tabs_label">Alt çubuk sekmeleri</string>
+    <string name="settings_tabs_help">Kullanmadığınız bir sekmeyi kapatın. Anahtarlık ve Ayarlar her zaman gösterilir.</string>
+    <string name="settings_tabs_shown">Görünür</string>
+    <string name="settings_tabs_hidden">Gizli</string>
     <string name="settings_appearance_theme_system">Sistem</string>
     <string name="settings_appearance_theme_light">Açık</string>
     <string name="settings_appearance_theme_dark">Koyu</string>
@@ -258,6 +264,8 @@
     <string name="settings_protect_destructive_subtitle">Bir anahtarı silmeden, bir alt anahtarı kaldırmadan veya tüm verileri temizlemeden önce cihazınızın kimlik doğrulamasını iste. Bu ayar kapalıyken de onay iletişim kutuları gösterilmeye devam eder.</string>
     <string name="settings_disable_destructive_title">Yıkıcı işlemleri gizle</string>
     <string name="settings_disable_destructive_subtitle">Bunları hiç kullanmayanlar için anahtar silme, alt anahtar kaldırma, Kullanıcı Kimliği kaldırma ve tüm verileri temizleme seçeneklerini gizle. Geçersiz kılma kullanılabilir kalır. Varsayılan olarak kapalıdır.</string>
+    <string name="settings_block_screenshots_title">Ekran görüntülerini engelle</string>
+    <string name="settings_block_screenshots_subtitle">PGPony\'nin tüm pencerelerinde ekran görüntüsü almayı, ekran kaydını ve ekran paylaşımını engeller. Yedek kurtarma kodu ekranı her zaman engellenir.</string>
     <string name="settings_security_confirm_destructive_title">Yıkıcı işlem kilidi değişikliğini onaylayın</string>
     <string name="settings_data_clear_key_list_header_format">Kalıcı olarak yok edilecek anahtarlar (%1$d):</string>
     <string name="settings_data_clear_type_word">SİL</string>
@@ -287,7 +295,7 @@
     <string name="settings_about_openpgp_label">OpenPGP Standardı</string>
     <string name="settings_about_openpgp_value">RFC 4880 + 9580</string>
     <string name="settings_about_crypto_label">Kripto Kütüphanesi</string>
-    <string name="settings_about_crypto_value">Bouncy Castle 1.85</string>
+    <string name="settings_about_crypto_value">Bouncy Castle 1.87</string>
     <string name="settings_about_replay_onboarding_title">Karşılama Turunu Tekrar Göster</string>
     <string name="settings_about_replay_onboarding_subtitle">İlk açılış tanıtımını yeniden oynat</string>
     <string name="settings_about_reset_tips_title">İpuçlarını Sıfırla</string>
@@ -468,6 +476,7 @@
     <string name="verify_file_pick_signature_label">İmzayı seç (.sig/.asc)</string>
     <string name="verify_file_verify_button">Doğrula</string>
     <string name="verify_file_error_pick_both">Hem özgün dosyayı hem de imzasını seçin.</string>
+    <string name="verify_file_error_unreadable">PGPony %1$s dosyasını okuyamadı (%2$s). Yeniden seçin ya da önce telefona kaydedip oradan seçin.</string>
 
     <!-- ── File picker (decrypt) ────────────────────────────────────── -->
     <string name="decrypt_file_choose">Şifreli Dosya Seç</string>
@@ -609,6 +618,8 @@
     <string name="keyring_generate_email_label">E-posta (isteğe bağlı)</string>
     <string name="settings_offer_publish_title">Yeni anahtarları yayımlamayı öner</string>
     <string name="settings_offer_publish_subtitle">Bir anahtar oluşturduktan sonra onu anahtar sunucularında yayımlamayı önerir. Anahtar oluşturmayı tamamen yerel tutmak için kapatın.</string>
+    <string name="settings_keyring_drag_title">Anahtarları sürükleyerek yeniden sırala</string>
+    <string name="settings_keyring_drag_subtitle">Anahtarları özel bir sıralamaya sürüklemek için tutamacı gösterir. Sıralamanın yanlışlıkla değişmemesi için kapatın.</string>
     <string name="keyring_generate_algorithm_label">Algoritma</string>
     <string name="keyring_generate_algorithm_caption_v6">OpenPGP v6 (RFC 9580). Ayrı bir imzalama alt anahtarı ve donanım anahtarı desteği sunan modern biçim. Alıcılarınız eski yazılımlar kullanıyorsa bir v4 türü seçin.</string>
     <string name="keyring_generate_algorithm_caption_ed25519">Hızlı, kompakt eliptik eğri anahtarları (OpenPGP v4). Geniş çapta desteklenir. İyi bir varsayılan seçim.</string>
@@ -617,7 +628,6 @@
     <string name="keyring_generate_algorithm_group_classical">Klasik</string>
     <string name="keyring_generate_algorithm_group_pqc">Kuantum Sonrası</string>
     <string name="keyring_generate_algorithm_group_interop">Birlikte çalışabilirlik / uyumluluk</string>
-    <string name="keyring_generate_algorithm_group_advanced">Gelişmiş / uyumluluk</string>
     <string name="keyring_generate_algorithm_caption_pqc_v4">En geniş erişime sahip kuantum sonrası şifreleme. Her OpenPGP aracının zaten desteklediği standart bir v4 Ed25519 anahtarı; klasik bir alt anahtarın yanında kuantum sonrası bir ML-KEM-768 şifreleme alt anahtarı taşır. Böylece eski yazılımlar size yine şifreleme yapabilirken güncel araçlar ML-KEM kullanır. Yazıştığınız gerçek kişilerle çalışan kuantum sonrası şifreleme için önerilen seçim. Bu anahtar yapısı için gizli anahtar yedeği henüz kullanılamıyor.</string>
     <string name="keyring_generate_algorithm_caption_pqc_sign">Klasik alternatifi olmayan, tamamen kuantum sonrası: modern bir v6 anahtarında (RFC 9980) bir ML-DSA imzalama kimliği ile bir ML-KEM şifreleme alt anahtarı. Hem imzalama hem şifreleme kuantum saldırılarına dayanıklıdır ve anahtar daha zayıf bir klasik alt anahtar taşımadığı için düşürülebilecek bir seviye yoktur. Yalnızca güncel OpenPGP yazılımları bunu kullanabilir.</string>
     <string name="keyring_generate_algorithm_caption_pqc_librepgp">Yalnızca GnuPG / LibrePGP ile birlikte çalışabilirlik için. Bu, GnuPG 2.5.x sürümünün kullandığı LibrePGP biçimidir: ML-KEM (GnuPG hâlâ Kyber adını kullanır) ile bir eliptik eğri; gpg bunu ky768_cv25519 ve ky1024_cv448 olarak gösterir. Pratikte yalnızca GnuPG\'ye özgüdür ve geniş çapta birlikte çalışabilir değildir, bu yüzden bunu yalnızca GnuPG ile anahtar alışverişi yapmak için seçin. Daha geniş erişim için bunun yerine RFC 9980 kuantum sonrası seçeneğini kullanın. ML-KEM-1024 daha yüksek güçlü seçenektir.</string>
@@ -723,6 +733,7 @@
     <string name="import_duplicate_view_key">Anahtarı Görüntüle</string>
     <string name="import_result_merged">Bu anahtar zaten anahtarlığınızdaydı. Daha yeni anahtar malzemesiyle güncellendi.</string>
     <string name="import_result_already_in_keyring">Bu anahtar zaten anahtarlığınızda.</string>
+    <string name="import_result_restored_key_pair">Bu anahtar Son Silinenler\'deydi ve gizli anahtarıyla birlikte anahtarlığınıza geri döndü. Yalnızca açık anahtarı tutmak için bu anahtarı silin, ardından Son Silinenler\'de ona \"Kalıcı olarak sil\" seçeneğini uygulayın ve açık anahtarı yeniden içe aktarın.</string>
     <string name="import_result_own_key_updated">Anahtar çiftiniz bu kopyadaki daha yeni öz imzalarla güncellendi (tercihler, son kullanma tarihi veya bağlamalar).</string>
     <string name="import_duplicate_own_key_note">Bu sizin anahtar çiftiniz. İçe aktarma yalnızca sizdekilerden daha yeni öz imzaları ekler ve bu kopyada böyle bir imza yok.</string>
 
@@ -758,6 +769,7 @@
     <string name="key_detail_detail_format">Biçim</string>
     <string name="key_detail_detail_format_v6">OpenPGP v6 · RFC 9580</string>
     <string name="key_detail_detail_format_v4">OpenPGP v4 · RFC 4880</string>
+    <string name="key_detail_detail_format_v4_v5_subkey">OpenPGP v4 · LibrePGP v5 alt anahtarı</string>
     <string name="key_detail_detail_created">Oluşturulma</string>
     <string name="key_detail_detail_drive_backup">Drive Yedeği</string>
     <string name="key_detail_detail_drive_backup_enabled">Etkin</string>
@@ -915,8 +927,6 @@
     <string name="key_detail_add_subkey_type_rsa_4096_encrypt">RSA 4096 (Şifreleme)</string>
     <string name="key_detail_add_subkey_type_ed25519_sign">Ed25519 (İmzalama)</string>
     <string name="key_detail_add_subkey_type_x25519_encrypt">X25519 (Şifreleme)</string>
-    <string name="key_detail_add_subkey_group_classical">Klasik</string>
-    <string name="key_detail_add_subkey_group_pq">Kuantum Sonrası</string>
     <string name="key_detail_add_subkey_type_mlkem768">ML-KEM-768 (Şifreleme)</string>
     <string name="key_detail_add_subkey_type_mlkem1024">ML-KEM-1024 (Şifreleme)</string>
     <string name="key_detail_add_subkey_type_mldsa65">ML-DSA-65 (İmzalama)</string>
@@ -978,6 +988,8 @@
     <string name="export_passphrase_label">Bu dışa aktarımı bir parola ifadesiyle koruyun (isteğe bağlı)</string>
     <string name="export_private_gpg_compat_label">GnuPG uyumlu biçim</string>
     <string name="export_private_gpg_compat_caption">Bileşik anahtarı GnuPG\'nin (GPG4WIN) beklediği biçimde üretir, böylece orada içe aktarılabilir. Diğer uygulamalar için kapalı bırakın.</string>
+    <string name="export_private_subkeys_only_label">Yalnızca alt anahtarlar</string>
+    <string name="export_private_subkeys_only_caption">gpg --export-secret-subkeys komutunun yaptığı gibi birincil anahtarın gizli kısmını dışarıda bırakır. Kopya yalnızca alt anahtarları üzerinden çalışır: anahtarları sertifikalayamaz veya anahtarı değiştiremez ve yalnızca bir imzalama alt anahtarı varsa imzalar.</string>
     <string name="export_passphrase_backup_label">Yedeği bir parola ifadesiyle koruyun (isteğe bağlı; anahtarın zaten bir parola ifadesi varsa yok sayılır)</string>
     <string name="export_passphrase_confirm_label">Dışa aktarma parola ifadesini onaylayın</string>
     <string name="export_passphrase_mismatch">Parola ifadeleri eşleşmiyor.</string>
@@ -1005,6 +1017,7 @@
     <!-- ── Export biometric prompt ─────────────────────────────────── -->
     <string name="key_detail_export_biometric_title">Kimliği doğrulayın</string>
     <string name="key_detail_export_biometric_subtitle">Gizli anahtarınızı dışa aktarmak için kimliğinizi doğrulayın</string>
+    <string name="key_detail_export_private_passphrase_body">Dışa aktarmak için bu anahtarın parola ifadesini girin.</string>
 
     <!-- ── Status / snackbar messages ──────────────────────────────── -->
     <string name="key_detail_status_pub_copied">Açık anahtar panoya kopyalandı</string>
@@ -1163,7 +1176,7 @@
     <string name="faq_a_biometric_lock">Biyometrik Kilit, kilidi açık telefonunuzu eline alan birinin parmak iziniz veya yüzünüzle kimlik doğrulaması yapmadan PGPony\'yi açmasını engeller.\n\nAnahtarlarınıza kriptografik koruma EKLEMEZ. Gizli anahtarlarınız depolanırken zaten şifrelidir. Biyometrik Kilit bir arayüz kapısıdır.\n\nAyrıca her mesajın şifresini çözdüğünüzde biyometrik doğrulama isteyen Şifre Çözme İçin İste seçeneğini de etkinleştirebilirsiniz. Kilidi açık bir telefonun başkasının eline geçmesinden endişe ediyorsanız bunu kullanın.</string>
 
     <string name="faq_q_algorithms">PGPony hangi şifreleme algoritmalarını kullanıyor?</string>
-    <string name="faq_a_algorithms">Yeni anahtarlar varsayılan olarak imzalar için Ed25519, şifreleme için Curve25519 kullanır. Bunlar Signal, SSH ve TLS 1.3 tarafından kullanılan eliptik eğrilerin aynısıdır.\n\nMesajlar AEAD OCB modunda (RFC 9580) AES-256 ile simetrik olarak şifrelenir; oturum anahtarı ise her alıcının açık anahtarına şifrelenir.\n\nPGPony, eski OpenPGP kurulumlarıyla birlikte çalışabilirlik için eski RSA ve DSA anahtarlarını da okuyabilir ve içe aktarabilir, ancak yeni kimlikler için yalnızca modern eğri tabanlı anahtarlar oluşturur.\n\nTüm kriptografik işlemler, dünya genelinde kurumsal ve kamu sistemlerinde kullanılan, denetlenmiş, endüstri standardı bir kütüphane olan Bouncy Castle 1.85 tarafından gerçekleştirilir.</string>
+    <string name="faq_a_algorithms">Yeni anahtarlar varsayılan olarak imzalar için Ed25519, şifreleme için Curve25519 kullanır. Bunlar Signal, SSH ve TLS 1.3 tarafından kullanılan eliptik eğrilerin aynısıdır.\n\nMesajlar AEAD OCB modunda (RFC 9580) AES-256 ile simetrik olarak şifrelenir; oturum anahtarı ise her alıcının açık anahtarına şifrelenir.\n\nPGPony, eski OpenPGP kurulumlarıyla birlikte çalışabilirlik için eski RSA ve DSA anahtarlarını da okuyabilir ve içe aktarabilir, ancak yeni kimlikler için yalnızca modern eğri tabanlı anahtarlar oluşturur.\n\nTüm kriptografik işlemler, dünya genelinde kurumsal ve kamu sistemlerinde kullanılan, denetlenmiş, endüstri standardı bir kütüphane olan Bouncy Castle 1.87 tarafından gerçekleştirilir.</string>
 
     <!-- ════════════════════════════════════════════════════════════════
          MainActivity tabs: adds Contacts (was missing earlier)
@@ -1183,7 +1196,7 @@
     <string name="security_info_block_algorithms_body">Yeni anahtarlar imzalama için Ed25519, şifreleme için Curve25519 kullanır. Bunlar Signal, SSH ve TLS 1.3 tarafından kullanılan eliptik eğrilerin aynısıdır. Simetrik şifreleme, AEAD OCB modunda (RFC 9580) AES-256 kullanır.</string>
 
     <string name="security_info_block_library_title">Bouncy Castle üzerine kurulu</string>
-    <string name="security_info_block_library_body">Tüm kriptografik işlemler, dünya genelinde kurumsal ve kamu sistemlerinde kullanılan endüstri standardı Java kripto kütüphanesi Bouncy Castle 1.85 üzerinden yürütülür. PGPony kendi kripto kodunu yazmaz.</string>
+    <string name="security_info_block_library_body">Tüm kriptografik işlemler, dünya genelinde kurumsal ve kamu sistemlerinde kullanılan endüstri standardı Java kripto kütüphanesi Bouncy Castle 1.87 üzerinden yürütülür. PGPony kendi kripto kodunu yazmaz.</string>
 
     <string name="security_info_block_on_device_title">Her şey cihazınızda kalır</string>
     <string name="security_info_block_on_device_body">Anahtarlarınız, siz açıkça paylaşmadıkça telefonunuzdan asla çıkmaz. PGPony\'de sunucu, hesap sistemi veya analiz yoktur. Uygulama, hiçbir temel şifreleme özelliği için İnternet izni gerektirmez.</string>
@@ -1647,6 +1660,19 @@
     <string name="card_scan_import_button">Anahtarlığa aktar</string>
     <string name="card_scan_importing">İçe aktarılıyor…</string>
     <string name="card_scan_imported">Donanım anahtarı içe aktarıldı</string>
+    <string name="card_lookup_title">Bu kartın açık anahtarı aransın mı?</string>
+    <string name="card_lookup_url_body">Anahtarlığınızdaki hiçbir anahtar bu karttaki anahtarları içermiyor. Kart, açık anahtarı için tercih edilen bir kaynak belirtiyor:</string>
+    <string name="card_lookup_url_or_servers">PGPony anahtarı oradan alabilir ya da Ayarlar\'da belirlenen anahtar sunucularında arayabilir.</string>
+    <string name="card_lookup_servers_body">Anahtarlığınızdaki hiçbir anahtar bu karttaki anahtarları içermiyor. Kartın açık anahtarı Ayarlar\'da belirlenen anahtar sunucularında aransın mı? Sunuculara kartın anahtarlarının parmak izleri gönderilir.</string>
+    <string name="card_lookup_use_url">Bu URL\'yi kullan</string>
+    <string name="card_lookup_use_servers">Anahtar sunucularını kullan</string>
+    <string name="card_lookup_look_up">Ara</string>
+    <string name="card_lookup_skip">Şimdi değil</string>
+    <string name="card_lookup_found">Açık anahtar bulundu ve karta bağlandı</string>
+    <string name="card_lookup_not_found">Açık anahtar bulunamadı. Kart, açık anahtar olmadan eklendi.</string>
+    <string name="card_lookup_mismatch">Bulunan anahtar bu kartın anahtarlarını içermiyor. Kart, açık anahtar olmadan eklendi.</string>
+    <string name="card_lookup_failed">Kaynağa ulaşılamadı. Kart, açık anahtar olmadan eklendi.</string>
+    <string name="card_lookup_no_servers">Ayarlar\'da Arama özelliği açık olan bir anahtar sunucusu yok. Kart, açık anahtar olmadan eklendi.</string>
     <string name="card_scan_scan_again">Tekrar tara</string>
     <string name="card_scan_back">Geri</string>
 
@@ -1659,16 +1685,16 @@
     <string name="card_mgmt_action_change_admin">Yönetici PIN\'ini değiştir</string>
     <string name="card_mgmt_action_unblock">Kullanıcı PIN\'inin blokesini kaldır</string>
     <string name="card_mgmt_action_factory_reset">Kartı fabrika ayarlarına sıfırla</string>
-    <string name="card_mgmt_admin_hint">Yönetici PIN\'i (PW3) yönetim işlemlerini yetkilendirir. Varsayılan değer 12345678\'dir. En az 8 hane.</string>
-    <string name="card_mgmt_unblock_hint">Kullanıcı PIN\'i bloke olduysa yönetici PIN\'ini kullanarak yeni bir PIN belirleyin. En az 6 hane.</string>
+    <string name="card_mgmt_admin_hint">Yönetici PIN\'i (PW3) yönetim işlemlerini yetkilendirir. Varsayılan değer 12345678\'dir. En az 8 karakter.</string>
+    <string name="card_mgmt_unblock_hint">Kullanıcı PIN\'i bloke olduysa yönetici PIN\'ini kullanarak yeni bir PIN belirleyin. En az 6 karakter.</string>
     <string name="card_mgmt_field_current_admin">Mevcut yönetici PIN\'i</string>
     <string name="card_mgmt_field_new_admin">Yeni yönetici PIN\'i</string>
     <string name="card_mgmt_field_admin">Yönetici PIN\'i</string>
     <string name="card_mgmt_field_new_user">Yeni kullanıcı PIN\'i</string>
     <string name="card_mgmt_field_confirm">Yeni PIN\'i onaylayın</string>
     <string name="card_mgmt_error_mismatch">PIN\'ler eşleşmiyor.</string>
-    <string name="card_mgmt_error_admin_short">Yönetici PIN\'i en az 8 haneli olmalıdır.</string>
-    <string name="card_mgmt_error_user_short">Kullanıcı PIN\'i en az 6 haneli olmalıdır.</string>
+    <string name="card_mgmt_error_admin_short">Yönetici PIN\'i en az 8 karakter olmalıdır.</string>
+    <string name="card_mgmt_error_user_short">Kullanıcı PIN\'i en az 6 karakter olmalıdır.</string>
     <string name="card_mgmt_submit_then_tap">Devam et, ardından kartı yaklaştır</string>
     <string name="card_mgmt_reset_warning">Bu işlem karttaki TÜM anahtarları ve verileri kalıcı olarak siler ve varsayılan PIN\'leri geri yükler. Geri alınamaz. Bunu yalnızca silmeyi amaçladığınız bir kartta yapın.</string>
     <string name="card_mgmt_reset_confirm1">Bu kartı fabrika ayarlarına sıfırla</string>
@@ -1708,6 +1734,13 @@
     <string name="settings_pass_store_biometric_subtitle">Parola Deposu açılmadan önce biyometrik kilit açma istenir.</string>
     <string name="settings_pass_store_open_title">Parola Deposu\'nu aç</string>
     <string name="settings_pass_store_open_subtitle">İçe aktardığınız depolara göz atın.</string>
+    <string name="passpony_notice_title">Otomatik doldurma ve düzenleme için PassPony\'yi kullanın</string>
+    <string name="passpony_notice_body">PGPony yalnızca pass depolarını okur ve yeni Parola Deposu özellikleri almayacak. Yine NorseHorse\'un geliştirdiği PassPony, uygulamalarda otomatik doldurma yapar, girdileri düzenler, git üzerinden eşitler ve tek kullanımlık kodları gösterir. PGPony\'de zaten bulunan anahtarlarınızı kullanabilir.</string>
+    <string name="passpony_notice_short">PGPony yalnızca pass depolarını okur. PassPony otomatik doldurma, düzenleme ve eşitleme ekler; PGPony anahtarlarınızı da kullanabilir.</string>
+    <string name="passpony_notice_open">PassPony\'yi aç</string>
+    <string name="passpony_notice_get">PassPony\'yi edin</string>
+    <string name="passpony_notice_hide">Gizle</string>
+    <string name="passpony_notice_keep">PGPony okuyucusuyla devam et</string>
     <string name="pass_store_title">Parola Deposu</string>
     <string name="pass_back">Geri</string>
     <string name="pass_cancel">İptal</string>
@@ -1894,14 +1927,14 @@
     <!-- 4.0.0 Phase 9 (G9): "Until I clear it" PIN cache mode -->
     <string name="settings_card_pin_cache_until_cleared">Ben temizleyene kadar</string>
     <string name="settings_session_until_locked">Telefon kilitlenene kadar</string>
-    <string name="settings_card_pin_cache_held_until_cleared">PIN, siz temizleyene kadar hatırlanıyor.</string>
+    <string name="settings_card_pin_cache_held_until_cleared">PIN, siz temizleyene veya telefon yeniden başlatılana kadar hatırlanıyor.</string>
     <!-- RC3 §J (#15): provider passphrase-cache duration picker. Duration chips,
          "Remember for", and "Clear now" reuse the card-PIN strings above. -->
     <string name="settings_passphrase_cache_title">Anahtar parola ifadelerini hatırla</string>
-    <string name="settings_passphrase_cache_subtitle">Bağlı uygulamalar için yazılan parola ifadelerini seçilen süre boyunca bellekte tutar. Asla diske kaydedilmez; yanlış bir parola ifadesi girildiğinde veya uygulama kapatıldığında temizlenir.</string>
+    <string name="settings_passphrase_cache_subtitle">Bağlı uygulamalar için yazılan parola ifadelerini seçilen süre boyunca bellekte tutar. Asla diske kaydedilmez; yanlış bir parola ifadesi girildiğinde, uygulama kapatıldığında veya telefon yeniden başlatıldığında temizlenir.</string>
     <string name="settings_passphrase_cache_countdown_format">Parola ifadesi hatırlanıyor. Temizlenmesine kalan süre: %1$s</string>
     <string name="settings_passphrase_cache_none_held">PGPony kendisi hiçbirini hatırlamıyor. E-posta ve diğer bağlı uygulamalar için girilen parola ifadeleri ayrı tutulur ve Şimdi temizle bunları da unutur.</string>
-    <string name="settings_passphrase_cache_held_until_cleared">Parola ifadesi, siz temizleyene kadar hatırlanıyor.</string>
+    <string name="settings_passphrase_cache_held_until_cleared">Parola ifadesi, siz temizleyene veya telefon yeniden başlatılana kadar hatırlanıyor.</string>
     <!-- 4.0.0 Phase 9b: settings parity (clear inputs, pubkey comment, licenses) -->
     <string name="settings_clear_inputs_title">Şifrelemeden sonra girdileri temizle</string>
     <string name="settings_clear_inputs_subtitle">Bir şifreleme sonucunu kapattığınızda mesajı, dosyaları ve parolaları siler</string>
@@ -1974,7 +2007,7 @@
         <item quantity="one">PGPony bunu yalnızca bu cihazda %1$d saat boyunca hatırlar.</item>
         <item quantity="other">PGPony bunu yalnızca bu cihazda %1$d saat boyunca hatırlar.</item>
     </plurals>
-    <string name="provider_passphrase_keep_until_cleared">PGPony bunu yalnızca bu cihazda, Ayarlar\'dan temizleyene kadar hatırlar.</string>
+    <string name="provider_passphrase_keep_until_cleared">PGPony bunu bu cihazın belleğinde, Ayarlar\'dan temizleyene veya telefon yeniden başlatılana kadar hatırlar.</string>
     <string name="provider_passphrase_keep_until_locked">PGPony bunu yalnızca bu cihazda, telefon kilitlenene kadar hatırlar.</string>
     <string name="provider_passphrase_wrong">Yanlış parola ifadesi. Yeniden deneyin.</string>
     <string name="provider_passphrase_hint">Parola ifadesi</string>
@@ -2064,6 +2097,7 @@
     <string name="settings_section_backup">Yedekleme</string>
     <string name="settings_backup_title">Yedekle ve geri yükle</string>
     <string name="settings_backup_subtitle">Tüm anahtarlığınızı şifreli bir dosyaya kaydedin veya bir yedeği geri yükleyin</string>
+    <string name="settings_backup_biometric_subtitle">Anahtarlarınızı yedeklemek için kimliğinizi doğrulayın</string>
     <string name="backup_screen_title">Yedekleme ve Geri Yükleme</string>
     <string name="backup_menu_backup_title">Anahtarlığımı yedekle</string>
     <string name="backup_menu_backup_subtitle">Tüm anahtarlarınızı tek bir şifreli dosyaya kaydedin</string>
@@ -2205,12 +2239,9 @@
     <string name="ssh_error_storage_recoverable">PGPony\'nin bu cihazdaki güvenli anahtar deposu sistem tarafından sıfırlandı. PGPony\'yi açın ve bu anahtarın kilidini parola ifadesiyle bir kez açın, ardından yeniden deneyin.</string>
     <string name="ssh_error_storage_unreadable">PGPony\'nin bu cihazdaki güvenli anahtar deposu sistem tarafından sıfırlandı ve bu anahtarın onu kurtaracak bir parola ifadesi yok. Anahtarı PGPony\'ye yeniden içe aktarın.</string>
     <string name="ssh_keypicker_title">SSH için bir anahtar seçin</string>
-    <string name="ssh_keypicker_empty">Anahtarlarınızın hiçbirinde SSH kimlik doğrulama alt anahtarı yok. PGPony\'de bir anahtar çifti açıp Kimlik Doğrulama alt anahtarı ekleyin, ardından yeniden deneyin.</string>
+    <string name="ssh_keypicker_empty">Anahtarlarınızın hiçbirinde SSH kimlik doğrulama alt anahtarı yok ve hiç SSH anahtarı da yok. PGPony\'de bir anahtar çiftine Kimlik Doğrulama alt anahtarı ekleyin veya Ayarlar, SSH anahtarları bölümünde bir anahtar oluşturun, ardından yeniden deneyin.</string>
     <string name="key_detail_action_copy_ssh_key">SSH Açık Anahtarını Kopyala</string>
     <string name="key_detail_ssh_key_copied">SSH açık anahtarı kopyalandı</string>
-    <string name="keyring_generate_ssh_auth_toggle">SSH kimlik doğrulama alt anahtarı ekle</string>
-    <string name="keyring_generate_ssh_auth_caption">Bir ssh-agent köprüsü aracılığıyla SSH üzerinden sunuculara giriş yapmak için bir alt anahtar: RSA anahtarında RSA, diğer tüm anahtarlarda Ed25519.</string>
-    <string name="keyring_generate_ssh_auth_failed">Anahtar oluşturuldu ancak SSH alt anahtarı eklenemedi: %1$s. Alt anahtarı Anahtar Ayrıntıları\'ndan ekleyebilirsiniz.</string>
     <!-- 4.6.0 (item 16): SSH from Termux via the OkcAgent fork -->
     <string name="ssh_help_title">Termux\'tan SSH</string>
     <string name="ssh_help_row_subtitle">PGPony anahtarlarınızı Termux\'ta ssh ve git ile kullanın</string>
@@ -2883,6 +2914,11 @@
     <string name="provider_review_dont_use_hint">\"Kullanım dışı\" olarak işaretlenen anahtarlar sunulmaz. Bunlardan birine şifrelemek için PGPony\'de güven düzeyini değiştirin.</string>
     <string name="provider_review_no_keys">PGPony\'de seçilebilecek anahtar yok. Önce alıcının açık anahtarını PGPony\'ye içe aktarın.</string>
     <string name="provider_review_confirm">Seçilenlere şifrele</string>
+    <!-- 4.8.1: the public key picker, for an app that asks for keys without naming an address. -->
+    <string name="provider_pick_title">Açık anahtarları seçin</string>
+    <string name="provider_pick_intro">%1$s, PGPony\'den açık anahtar istiyor. Bu uygulamaya verilecek anahtarları seçin veya iptal edin.</string>
+    <string name="provider_pick_no_keys">PGPony\'de seçilebilecek açık anahtar yok. Önce PGPony\'ye bir anahtar içe aktarın.</string>
+    <string name="provider_pick_confirm">Seç</string>
     <string name="err_provider_review_key_unusable">Bu mesaj için seçilen bir anahtar kullanılamıyor: %1$s. Mesajı yeniden gönderin ve alıcıları PGPony\'de seçin.</string>
     <string name="import_method_github">GitHub</string>
     <string name="import_github_label">GitHub kullanıcısı</string>
@@ -2962,6 +2998,9 @@
     <string name="key_detail_signing_subkey_option_format">Alt anahtar %1$s, %2$s, oluşturulma: %3$s</string>
     <string name="key_detail_signing_subkey_primary_format">Birincil anahtar %1$s, %2$s</string>
     <string name="key_detail_signing_subkey_pin_unusable">Seçtiğiniz alt anahtar artık imzalayamıyor, bu yüzden PGPony otomatik seçimle imzalıyor.</string>
+    <string name="key_detail_ssh_subkey_title">SSH için kullanılacak anahtar</string>
+    <string name="key_detail_ssh_subkey_help">Burada bir alt anahtar seçmediğiniz sürece SSH en yeni geçerli kimlik doğrulama alt anahtarını kullanır. Seçilen alt anahtar geçerli olduğu sürece kullanılır; süresi dolduğunda veya geçersiz kılındığında SSH otomatik seçime geri döner.</string>
+    <string name="key_detail_ssh_subkey_pin_unusable">Seçtiğiniz alt anahtar artık SSH için kullanılamıyor, bu yüzden PGPony otomatik seçimi kullanıyor.</string>
 
     <!-- 4.7.0 RC4 (item 47, #78): re-importing your own key pair with secret keys under a new passphrase. -->
     <string name="import_replace_secrets_title">Bu dosyadaki gizli anahtarları kullan</string>
@@ -3067,7 +3106,6 @@
     <string name="certifier_lookup_imported_body">Onaylayanın bu anahtardaki onayları yeniden doğrulanır.</string>
     <string name="key_detail_refresh_sigs_menu">Öz imzaları yenile</string>
     <string name="key_detail_refresh_sigs_title">Öz imzaları yenile</string>
-    <string name="key_detail_refresh_sigs_body">Bu anahtarın Kullanıcı Kimliklerini ve alt anahtar bağlamalarını SHA-256 ile yeniden imzalar. Tüm son kullanma tarihleri olduğu gibi kalır. Bağlaması SHA-1 kullandığı için dışarıda kalmış bir alt anahtar, gizli anahtarı bu telefondaysa geri gelir. Başkalarının yeni imzaları alması için ardından anahtarı yayımlayın.</string>
     <string name="key_detail_refresh_sigs_action">Yenile</string>
     <string name="key_detail_refresh_sigs_done">Öz imzalar yenilendi.</string>
     <plurals name="key_detail_refresh_sigs_done_restored">
@@ -3108,4 +3146,202 @@
     <string name="provider_review_included_format">%1$s için zaten dahil edildi</string>
     <!-- 4.7.0 RC7, translated Oct 2026 -->
     <string name="exchange_qr_too_large_inline">Bu anahtar bir QR kodu için çok büyük. Bunun yerine aşağıdaki Anahtarı Kopyala\'yı veya Yükle\'yi kullanın.</string>
+    <!-- 4.8.0 RC4 (#86) -->
+    <string name="key_detail_refresh_sigs_body_hash_choice">Bu anahtarın Kullanıcı Kimliklerini ve alt anahtar bağlamalarını aşağıda seçilen hash ile yeniden imzalar. Tüm son kullanma tarihleri olduğu gibi kalır. Bağlaması SHA-1 kullandığı için dışarıda kalmış bir alt anahtar, gizli anahtarı bu telefondaysa geri gelir. Başkalarının yeni imzaları alması için ardından anahtarı yayımlayın.</string>
+    <string name="self_sig_hash_label">Yeni imzalar için hash</string>
+    <string name="self_sig_hash_hint">İkisi de güvenlidir. SHA-512, 3072 bit veya daha büyük RSA anahtarlarına ve imzaları zaten onu kullanan anahtarlara uygundur.</string>
+    <string name="settings_signature_hash_label">İmza hash algoritması</string>
+    <string name="settings_signature_hash_help">Bu telefondaki bir anahtar metin veya dosya imzalarken kullanılan hash. İkisi de güvenlidir. ECDSA ve Ed448 anahtarları gerektiğinde yine daha uzun bir hash kullanır; güvenlik anahtarındaki anahtarlar ise SHA-256 ile imzalar.</string>
+    <!-- 4.8.0 RC4 (4l) -->
+    <string name="keyring_generate_algorithm_caption_ecdsa">Aynı eğri üzerinde ECDSA imzalama ve ECDH şifreleme (OpenPGP v4). Güvenlik anahtarlarının desteklediği eğriler farklıdır, bu yüzden bir anahtarı taşımadan önce sizinkinin bu eğriyi desteklediğini kontrol edin.</string>
+    <!-- 4.8.0 RC4 (#71) -->
+    <string name="err_card_primary_missing">Birincil anahtar bu güvenlik anahtarının imza yuvasında değil, bu yüzden bu değişiklik onunla yapılamaz</string>
+    <string name="key_detail_add_subkey_card_note">Yeni alt anahtar bu telefonda oluşturulur. Bu anahtar, güvenlik anahtarıyla imzalar ve şifre çözer, bu yüzden anahtarı paylaşmadan önce yeni alt anahtarı Güvenlik anahtarına taşı seçeneğiyle oraya taşıyın. O zamana kadar yeni bir şifreleme alt anahtarı için şifrelenmiş mesajlar açılamaz.</string>
+    <string name="key_detail_add_subkey_card_new_passphrase_hint">Yeni alt anahtarın gizli anahtarı bu telefonda kalır ve bu anahtarın buradaki gizli anahtarlarından hiçbirinin henüz parola ifadesi yok. Onu korumak için bir parola ifadesi seçin.</string>
+    <!-- 4.8.0 RC5 (#106) -->
+    <string name="verify_file_multi_hint">İmzayı ve dosyasını birlikte ya da her birinden birkaç tane seçebilirsiniz. Her imza, adına göre kendi dosyasıyla eşleştirilir.</string>
+    <string name="verify_pair_signature_format">İmza: %1$s</string>
+    <string name="verify_pair_file_not_picked">Bu imzanın ait olduğu dosya seçilmedi.</string>
+    <string name="verify_pair_several_files">Seçilen dosyalardan birden fazlası bu imzanın adıyla eşleşiyor.</string>
+    <string name="verify_pair_no_signature">Doğrulanmadı: bu dosya için imza seçilmedi.</string>
+    <!-- 4.8.0 RC5 (#103) -->
+    <string name="process_text_encrypt_label">PGPony ile şifrele</string>
+    <string name="process_text_sign_label">PGPony ile imzala</string>
+    <string name="process_text_input_label">Seçili metin</string>
+    <string name="process_text_result_not_replaced">Bu metin seçtiğiniz yerde değiştirilemiyor, bu yüzden kopyalamanız veya paylaşmanız için sonuç burada.</string>
+    <!-- 4.8.0 RC5 (#104) -->
+    <string name="settings_compress_large_title">Büyük dosyaları sıkıştır</string>
+    <string name="settings_compress_large_subtitle">16 MB üzerindeki dosyaları da sıkıştırır. Daha yavaştır ve kazanç dosyaya bağlıdır.</string>
+    <!-- 4.8.0 RC5 (4m) -->
+    <string name="keyring_reorder_menu">Anahtarları yeniden sırala</string>
+    <string name="keyring_reorder_title">Anahtarları yeniden sırala</string>
+    <!-- 4.8.0 RC5 (#72, #67) -->
+    <string name="share_target_action_sign_file_subtitle">Ayrık imza oluşturun (.asc veya .sig). Dosyanın kendisi olduğu gibi kalır.</string>
+    <string name="share_target_sign_result_subtitle">İmzayı dosyayla birlikte saklayın, böylece başkaları dosyanın sizden geldiğini ve değiştirilmediğini kontrol edebilir.</string>
+    <string name="share_target_action_restore_subtitle">Bu bir anahtarlık yedeği. Geri Yükle\'yi açın ve yedeğin kurtarma kodunu girin.</string>
+
+    <!-- Public-key QR exchange controls and recovery feedback. -->
+    <string name="qr_density_normal">Standart</string>
+    <string name="qr_density_roomy">Büyük noktalar</string>
+    <string name="qr_playback_slow">Yavaş oynat</string>
+    <string name="qr_enlarge">QR kodunu büyüt</string>
+    <string name="qr_render_small">Bu kod burada gösterilemeyecek kadar küçük. Telefonunuzun ayarlarından Görüntü boyutu değerini küçültün.</string>
+    <string name="qr_unsupported_version">Bu QR kodu daha yeni bir PGPony sürümü gerektiriyor. Uygulamayı güncelleyin veya göndericiden anahtarı başka bir yolla paylaşmasını isteyin.</string>
+    <string name="qr_integrity_error">Bu kodun parçaları birbirine uymuyor. Anahtarı yeniden tarayın.</string>
+    <string name="qr_enhanced_progress_format">Gereken %2$d parçadan %1$d tanesi alındı. Taramaya devam edin.</string>
+    <string name="qr_camera_error">Kamera başlatılamadı. Diğer kamera uygulamalarını kapatıp yeniden deneyin.</string>
+    <string name="qr_retry">Yeniden Dene</string>
+    <string name="qr_focus_hint">Odaklamak için koda dokunun.</string>
+    <!-- 4.8.0 RC7 (item 1, provider) -->
+    <string name="ssh_keypicker_sshkey_kind">SSH anahtarı, ML-DSA-44 + Ed25519 (deneysel)</string>
+    <string name="ssh_error_sshkey_unreadable">Bu SSH anahtarı artık bu cihazda okunamıyor. PGPony\'de anahtarı silip bir yedekten geri yükleyin veya yeniden içe aktarın.</string>
+    <!-- 4.8.0 RC7 (item 1, SSH keys screen) -->
+    <string name="ssh_keys_title">SSH anahtarları</string>
+    <string name="ssh_keys_row_subtitle">Bu telefonda saklanan deneysel kuantum sonrası SSH anahtarları</string>
+    <string name="ssh_keys_intro">Bunlar, OpenSSH 10.6 ile varsayılan olarak açılan ssh-mldsa44-ed25519 türündeki kuantum sonrası SSH oturum açma anahtarlarıdır. Hem sunucunun hem de ssh istemcinizin OpenSSH 10.6 veya sonrasına ihtiyacı vardır. Bu anahtarları, PGPony\'nin diğer SSH anahtarları gibi Termux\'tan OkcAgent üzerinden kullanırsınız.</string>
+    <string name="ssh_keys_experimental_label">Deneysel</string>
+    <string name="ssh_keys_experimental_body">Biçim hâlâ değişebilir ve bir anahtarın yeniden oluşturulması gerekebilir.</string>
+    <string name="ssh_keys_generate">Anahtar oluştur</string>
+    <string name="ssh_keys_import">Anahtar dosyasını içe aktar</string>
+    <string name="ssh_keys_empty">Henüz SSH anahtarı yok. Bir tane oluşturun veya ssh-keygen -t mldsa44-ed25519 ile oluşturulmuş bir anahtar dosyasını içe aktarın.</string>
+    <string name="ssh_keys_load_failed">Bu telefondaki SSH anahtarları okunamadı.</string>
+    <string name="ssh_keys_created_format">Oluşturulma: %1$s</string>
+    <string name="ssh_keys_copy_public">Açık anahtarı kopyala</string>
+    <string name="ssh_keys_share_public">Açık anahtarı paylaş</string>
+    <string name="ssh_keys_export_private">Gizli anahtarı dışa aktar</string>
+    <string name="ssh_keys_rename">Yeniden adlandır</string>
+    <string name="ssh_keys_generate_title">Yeni SSH anahtarı</string>
+    <string name="ssh_keys_rename_title">SSH anahtarını yeniden adlandır</string>
+    <string name="ssh_keys_label_field">Etiket</string>
+    <string name="ssh_keys_label_hint">Açık anahtar satırının sonundaki yorum</string>
+    <string name="ssh_keys_delete_title">Bu SSH anahtarı silinsin mi?</string>
+    <string name="ssh_keys_delete_body">%1$s bu telefondan kaldırılacak ve yalnızca bu anahtarı tanıyan sunucular artık girişinize izin vermeyecek. Yeniden ihtiyacınız olabilirse önce dışa aktarın.</string>
+    <string name="ssh_keys_export_body">Anahtar dosyası bu parola ifadesiyle şifrelenmiş olarak kaydedilir. Anahtar kullanıldığında ssh bu parola ifadesini sorar.</string>
+    <string name="ssh_keys_import_pass_title">Bu anahtar dosyasının bir parola ifadesi var</string>
+    <string name="ssh_keys_generated">SSH anahtarı oluşturuldu.</string>
+    <string name="ssh_keys_imported">SSH anahtarı içe aktarıldı.</string>
+    <string name="ssh_keys_already_held">Bu anahtar zaten bu telefonda.</string>
+    <string name="ssh_keys_error_wrong_type">Bu dosyada ssh-mldsa44-ed25519 anahtarı değil, %1$s anahtarı var.</string>
+    <string name="ssh_keys_error_encryption">Bu anahtar dosyası, PGPony\'nin okuyamadığı bir yöntemle şifrelenmiş (%1$s).</string>
+    <string name="ssh_keys_error_malformed">Bu bir OpenSSH gizli anahtar dosyası değil veya dosya hasarlı.</string>
+    <string name="ssh_keys_error_not_found">Bu SSH anahtarı artık bu telefonda değil.</string>
+    <string name="ssh_keys_error_unreadable">Bu SSH anahtarı artık bu telefonda okunamıyor. Anahtarı silip yeniden içe aktarın.</string>
+    <string name="ssh_keys_error_generate">SSH anahtarı oluşturulamadı.</string>
+    <string name="ssh_keys_error_change">SSH anahtarındaki değişiklik kaydedilemedi.</string>
+    <string name="restore_ssh_added">Eklenen SSH anahtarları</string>
+    <plurals name="ssh_backup_skipped">
+        <item quantity="one">%1$d SSH anahtarı okunamadı ve bu yedekte yer almıyor.</item>
+        <item quantity="other">%1$d SSH anahtarı okunamadı ve bu yedekte yer almıyor.</item>
+    </plurals>
+    <!-- 4.8.0 RC8 (#115) -->
+    <string name="key_detail_trust_certified_by">%1$s anahtarınızla doğrulandı</string>
+    <string name="key_detail_trust_certified_by_uids">%1$s anahtarınızla %2$s için doğrulandı</string>
+    <!-- 4.8.0 RC10 (#115) -->
+    <string name="key_detail_trust_certified_by_introducer">%2$s anahtarınız için güvenilir tanıtıcı olan %1$s anahtarıyla doğrulandı</string>
+    <string name="key_detail_trust_certified_by_introducer_uids">%2$s anahtarınız için güvenilir tanıtıcı olan %1$s anahtarıyla %3$s için doğrulandı</string>
+    <!-- 4.8.0 RC8 (item 4n, recipient groups) -->
+    <string name="groups_title">Gruplar</string>
+    <string name="groups_new">Yeni grup</string>
+    <string name="groups_empty">Henüz grup yok. Grup, Şifrele sekmesinde tek adımda alıcı olarak ekleyebileceğiniz, adı olan bir anahtar kümesidir.</string>
+    <string name="groups_load_failed">Gruplar okunamadı.</string>
+    <string name="groups_error_save">Gruptaki değişiklik kaydedilemedi.</string>
+    <plurals name="groups_member_count">
+        <item quantity="one">%1$d anahtar</item>
+        <item quantity="other">%1$d anahtar</item>
+    </plurals>
+    <plurals name="groups_member_deleted_count">
+        <item quantity="one">%1$d tanesi Son Silinenler\'de</item>
+        <item quantity="other">%1$d tanesi Son Silinenler\'de</item>
+    </plurals>
+    <string name="groups_name_label">Grup adı</string>
+    <string name="groups_name_blank">Bir ad girin.</string>
+    <string name="groups_name_too_long">En fazla %1$d karakter kullanın.</string>
+    <string name="groups_name_taken">Bu adda bir grup zaten var.</string>
+    <string name="groups_rename">Yeniden adlandır</string>
+    <string name="groups_rename_title">Grubu yeniden adlandır</string>
+    <string name="groups_edit_keys">Anahtarları düzenle</string>
+    <string name="groups_edit_keys_title">%1$s grubundaki anahtarlar</string>
+    <string name="groups_editor_no_keys">Anahtarlığınızda henüz anahtar yok.</string>
+    <string name="groups_delete_title">Bu grup silinsin mi?</string>
+    <string name="groups_delete_body">%1$s grubu silinecek. İçindeki anahtarlar anahtarlığınızda kalır.</string>
+    <string name="groups_keys_heading">Anahtarlar</string>
+    <string name="groups_save_as_group">Grup olarak kaydet</string>
+    <plurals name="groups_pick_added">
+        <item quantity="one">%2$s grubundan %1$d anahtar eklendi.</item>
+        <item quantity="other">%2$s grubundan %1$d anahtar eklendi.</item>
+    </plurals>
+    <string name="groups_pick_none">%1$s grubundaki anahtarların hiçbiri şu anda kullanılamıyor.</string>
+    <string name="groups_pick_left_out">Eklenmeyenler: %1$s</string>
+    <string name="groups_left_out_revoked">%1$s (geçersiz kılındı)</string>
+    <string name="groups_left_out_expired">%1$s (süresi doldu)</string>
+    <string name="groups_left_out_no_certificate">%1$s (henüz açık anahtar yok)</string>
+    <string name="groups_left_out_deleted">%1$s (Son Silinenler\'de)</string>
+    <string name="groups_left_out_missing">%1$s (anahtarlığınızda değil)</string>
+    <string name="groups_status_revoked">Geçersiz kılındı</string>
+    <string name="groups_status_expired">Süresi doldu</string>
+    <string name="groups_status_no_certificate">Henüz açık anahtar yok</string>
+    <string name="groups_status_deleted">Son Silinenler\'de</string>
+    <string name="groups_status_missing">Anahtarlığınızda değil</string>
+    <string name="key_detail_section_groups">Gruplar</string>
+    <string name="key_detail_groups_none">Bu anahtar hiçbir grupta değil.</string>
+    <string name="key_detail_groups_add">Gruba ekle</string>
+    <string name="key_detail_groups_new">Bu anahtarla yeni grup</string>
+    <string name="key_detail_groups_remove_cd">%1$s grubundan kaldır</string>
+    <string name="restore_groups_added">Eklenen gruplar</string>
+    <string name="restore_groups_merged">Yeni anahtar alan gruplar</string>
+    <!-- 4.8.0 RC8 (#100) -->
+    <plurals name="qr_scan_missing_parts">
+        <item quantity="one">Hâlâ eksik olan bölüm: %1$s.</item>
+        <item quantity="other">Hâlâ eksik olan bölümler: %1$s.</item>
+    </plurals>
+    <plurals name="qr_too_large_parts">
+        <item quantity="one">Bu anahtar için bir QR kodu %1$d bölüm gerektirir. Sınır %2$d.</item>
+        <item quantity="other">Bu anahtar için bir QR kodu %1$d bölüm gerektirir. Sınır %2$d.</item>
+    </plurals>
+    <string name="qr_too_large_long_hint">Anahtarı en fazla %1$d bölümde göstermek için Ayarlar\'da \"Uzun QR kodları\" seçeneğini açın. Bu kodlar yalnızca PGPony Android 4.8.0 veya sonraki sürümlerde taranabilir.</string>
+    <!-- %1$s is the qr_too_large_parts sentence, followed by qr_too_large_long_hint when it applies. -->
+    <string name="qr_too_large_with_parts">Bu anahtar bir QR kodu için çok büyük. %1$s Bunun yerine Paylaş veya Kopyala\'yı kullanın.</string>
+    <string name="settings_qr_long_codes_title">Uzun QR kodları</string>
+    <string name="settings_qr_long_codes_subtitle">%2$d QR bölümüne sığmayan bir anahtarı en fazla %1$d bölümde gösterir. %2$d bölümden uzun kodlar yalnızca PGPony Android 4.8.0 veya sonraki sürümlerde taranabilir.</string>
+    <!-- 4.8.0 RC10 (#109) -->
+    <string name="key_detail_add_subkey_group_sign">İmzalama</string>
+    <string name="key_detail_add_subkey_group_auth">Kimlik doğrulama</string>
+    <string name="key_detail_add_subkey_group_encrypt">Şifreleme</string>
+    <string name="key_detail_add_subkey_type_ecdsa_sign">ECDSA %1$s (İmzalama)</string>
+    <string name="key_detail_add_subkey_type_ecdsa_auth">ECDSA %1$s (Kimlik Doğrulama)</string>
+    <string name="key_detail_add_subkey_type_ecdh_encrypt">ECDH %1$s (Şifreleme)</string>
+    <string name="key_detail_add_subkey_ecdsa_ssh_note">SSH, ECDSA\'yı yalnızca NIST eğrilerinde kabul eder. Bu eğride bir kimlik doğrulama alt anahtarı, güvenlik anahtarı içindir.</string>
+    <!-- 4.8.0 RC11 (#109) -->
+    <string name="keyring_generate_auth_toggle">Kimlik doğrulama alt anahtarı</string>
+    <string name="keyring_generate_auth_caption">Bir ssh-agent köprüsü aracılığıyla SSH üzerinden ya da bir güvenlik anahtarının kimlik doğrulama yuvasından giriş yapmak için şu alt anahtarı ekler: %1$s.</string>
+    <string name="keyring_generate_auth_caption_choice">Bir kimlik doğrulama alt anahtarı ekler: güvenlik anahtarı için %1$s üzerinde ya da SSH için Ed25519. SSH\'de %1$s için bir anahtar türü yoktur.</string>
+    <string name="keyring_generate_auth_same_curve">Aynı eğri (güvenlik anahtarı için)</string>
+    <string name="keyring_generate_auth_ed25519">Ed25519 (SSH için)</string>
+    <string name="keyring_generate_auth_failed">Anahtar oluşturuldu ancak kimlik doğrulama alt anahtarı eklenemedi: %1$s. Alt anahtarı Anahtar Ayrıntıları\'ndan ekleyebilirsiniz.</string>
+    <string name="keyring_generate_granular_primary_caption">Birincil anahtar: %1$s, OpenPGP v%2$d. Sürüm birincil anahtara bağlıdır: %3$s bir v6 anahtarı, diğer tüm türler bir v4 anahtarı oluşturur.</string>
+    <string name="keyring_generate_granular_unavailable">Alt anahtarları yapılandırmak için klasik bir birincil anahtar gerekir. Kuantum sonrası alt anahtarlar için %1$s türünü ya da bir ML-KEM-768 alt anahtarı eklemek için %2$s türünü seçin.</string>
+    <string name="keyring_generate_granular_include_default_caption_format">Bu anahtar türünün varsayılan olarak aldığı şifreleme alt anahtarını ekler: %1$s.</string>
+    <string name="keyring_generate_auth_caption_choice_on">SSH\'de %1$s için bir anahtar türü yok. Bu alt anahtarın ne için kullanılacağını seçin:</string>
+    <string name="keyring_generate_granular_card_note">Güvenlik anahtarlarının desteklediği eğriler farklıdır, bu yüzden anahtarı taşımadan önce sizinkinin %1$s eğrisini desteklediğini kontrol edin.</string>
+    <string name="keyring_generate_granular_certify_only">Birincil anahtar yalnızca onaylar</string>
+    <!-- 4.8.0 RC11 (#109): the subkey picker's rows, and the picker group for RSA, ECDSA and the LibrePGP keys. -->
+    <string name="key_detail_add_subkey_use_label">Kullanım amacı</string>
+    <string name="key_detail_add_subkey_curve_heading">Eğri</string>
+    <string name="key_detail_add_subkey_size_label">Anahtar boyutu</string>
+    <string name="key_detail_add_subkey_level_label">Güvenlik düzeyi</string>
+    <string name="keyring_generate_algorithm_group_rsa_ecdsa">RSA, ECDSA ve LibrePGP</string>
+    <string name="keyring_generate_granular_certify_only_caption">Güvenlik anahtarı için: birincil anahtar yalnızca onaylama yapar ve karta taşınmaz; imzalama, şifreleme ve kimlik doğrulama alt anahtarlarla yapılır.</string>
+    <string name="keyring_generate_granular_fixed_v6">v6 birincil anahtar yalnızca onaylama yapar, bu yüzden anahtar her zaman şunu alır: %1$s.</string>
+    <string name="keyring_generate_granular_fixed_signing">Birincil anahtar yalnızca onaylama yapar, bu yüzden imzalamak için şu eklenir: %1$s.</string>
+    <string name="keyring_generate_granular_remove_cd">Alt anahtarı kaldır</string>
+    <plurals name="keyring_generate_granular_dropped_named">
+        <item quantity="one">Seçtiğiniz birincil anahtar bunu içeremediği için kaldırıldı: %1$s.</item>
+        <item quantity="other">Seçtiğiniz birincil anahtar bunları içeremediği için kaldırıldı: %1$s.</item>
+    </plurals>
+    <!-- 4.8.2 (item 1): X25519 key agreement through the provider (StegPony). -->
+    <string name="provider_x25519_title">Anahtar anlaşmasına izin verilsin mi?</string>
+    <string name="provider_x25519_body">%1$s uygulaması, X25519 anahtar anlaşması için şifreleme anahtarınızı kullanmak istiyor. Yalnızca bu işlemi az önce %1$s uygulamasında başlattıysanız izin verin.</string>
+    <string name="provider_x25519_key">Anahtar: %1$s\n%2$s</string>
+    <string name="provider_x25519_count">Anlaşma sayısı: %1$d</string>
+    <string name="provider_x25519_card_body">%1$s uygulaması, X25519 anahtar anlaşması için donanım anahtarınızdaki şifreleme anahtarını kullanmak istiyor. Yalnızca bu işlemi az önce %1$s uygulamasında başlattıysanız izin verin. Kart PIN\'ini girin, ardından anahtarı telefonunuzun arkasına yaklaştırın.</string>
 </resources>

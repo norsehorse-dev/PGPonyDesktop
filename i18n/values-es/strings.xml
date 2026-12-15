@@ -1027,4 +1027,10 @@
     <string name="d_card_err_sign_slot_no_rsa_exponent">La ranura de firma de la llave de seguridad no devolvió ningún exponente RSA.</string>
     <string name="d_card_err_dec_slot_no_rsa_modulus">La ranura de descifrado de la llave de seguridad no devolvió ningún módulo RSA.</string>
     <string name="d_card_err_dec_slot_no_rsa_exponent">La ranura de descifrado de la llave de seguridad no devolvió ningún exponente RSA.</string>
+    <string name="d_key_detail_add_subkey_group_classical">Clásico</string>
+    <string name="d_key_detail_add_subkey_group_pq">Poscuántico</string>
+    <string name="d_keyring_generate_algorithm_group_advanced">Avanzado / compatibilidad</string>
+    <string name="d_keyring_generate_ssh_auth_caption">Una subclave para iniciar sesión en servidores por SSH a través de un puente ssh-agent: RSA en una clave RSA, Ed25519 en cualquier otra.</string>
+    <string name="d_keyring_generate_ssh_auth_failed">Clave creada, pero no se pudo añadir la subclave SSH: %1$s. Puedes añadirla desde el detalle de la clave.</string>
+    <string name="d_keyring_generate_ssh_auth_toggle">Añadir subclave de autenticación SSH</string>
 </resources>

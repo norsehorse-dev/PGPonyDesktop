@@ -998,4 +998,10 @@
     <string name="d_card_err_sign_slot_no_rsa_exponent">하드웨어 키의 서명 슬롯이 RSA 지수를 반환하지 않았습니다.</string>
     <string name="d_card_err_dec_slot_no_rsa_modulus">하드웨어 키의 복호화 슬롯이 RSA 모듈러스를 반환하지 않았습니다.</string>
     <string name="d_card_err_dec_slot_no_rsa_exponent">하드웨어 키의 복호화 슬롯이 RSA 지수를 반환하지 않았습니다.</string>
+    <string name="d_key_detail_add_subkey_group_classical">기존</string>
+    <string name="d_key_detail_add_subkey_group_pq">포스트 양자</string>
+    <string name="d_keyring_generate_algorithm_group_advanced">고급 / 호환성</string>
+    <string name="d_keyring_generate_ssh_auth_caption">ssh-agent 브리지를 통해 SSH로 서버에 로그인하기 위한 하위 키입니다. RSA 키에는 RSA, 그 밖의 키에는 Ed25519를 사용합니다.</string>
+    <string name="d_keyring_generate_ssh_auth_failed">키가 생성되었지만 SSH 하위 키를 추가하지 못했습니다: %1$s. 키 세부 정보에서 추가할 수 있습니다.</string>
+    <string name="d_keyring_generate_ssh_auth_toggle">SSH 인증 하위 키 추가</string>
 </resources>

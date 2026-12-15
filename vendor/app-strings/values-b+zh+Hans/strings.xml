@@ -185,6 +185,8 @@
     <string name="settings_more_passpony_subtitle">你的 pass 和 passage 密码库，随身携带</string>
     <string name="settings_more_relaypony_subtitle">加密文件传输，手机到手机</string>
     <string name="settings_more_scrubpony_subtitle">从图片中清除可识别身份的元数据。不改动任何像素。</string>
+    <string name="settings_more_tappony_subtitle">轻触 NFC 标签，将其 ID 和内容发送到你自己的服务器。无需账号，不经云端。</string>
+    <string name="settings_more_hashpony_subtitle">像 sha256sum 一样计算和校验文件哈希，支持校验和文件、文件夹检查和所有常用算法。</string>
     <string name="settings_more_source_title">开源引擎</string>
     <string name="settings_more_source_subtitle">GitHub 上的 PGPonyCore，经过审计的加密核心</string>
     <string name="settings_more_appsource_title">源代码</string>
@@ -218,6 +220,10 @@
 
     <!-- ── Appearance section (Phase A12) ───────────────────────────── -->
     <string name="settings_appearance_theme_label">主题</string>
+    <string name="settings_tabs_label">底部栏标签页</string>
+    <string name="settings_tabs_help">关闭你不使用的标签页。密钥环和设置始终显示。</string>
+    <string name="settings_tabs_shown">显示</string>
+    <string name="settings_tabs_hidden">隐藏</string>
     <string name="settings_appearance_theme_system">跟随系统</string>
     <string name="settings_appearance_theme_light">浅色</string>
     <string name="settings_appearance_theme_dark">深色</string>
@@ -258,6 +264,8 @@
     <string name="settings_protect_destructive_subtitle">删除密钥、移除子钥或清除所有数据前，需要进行设备身份验证。关闭此项时，确认对话框仍然有效。</string>
     <string name="settings_disable_destructive_title">隐藏破坏性操作</string>
     <string name="settings_disable_destructive_subtitle">为从不使用这些功能的人隐藏删除密钥、移除子钥、移除用户 ID 和清除所有数据。吊销仍然可用。默认关闭。</string>
+    <string name="settings_block_screenshots_title">阻止截屏</string>
+    <string name="settings_block_screenshots_subtitle">在 PGPony 的所有窗口中阻止截屏、录屏和屏幕共享。显示备份恢复代码的屏幕始终会阻止这些操作。</string>
     <string name="settings_security_confirm_destructive_title">确认更改破坏性操作锁</string>
     <string name="settings_data_clear_key_list_header_format">将被永久销毁的密钥（%1$d）：</string>
     <string name="settings_data_clear_type_word">删除</string>
@@ -287,7 +295,7 @@
     <string name="settings_about_openpgp_label">OpenPGP 标准</string>
     <string name="settings_about_openpgp_value">RFC 4880 + 9580</string>
     <string name="settings_about_crypto_label">加密库</string>
-    <string name="settings_about_crypto_value">Bouncy Castle 1.85</string>
+    <string name="settings_about_crypto_value">Bouncy Castle 1.87</string>
     <string name="settings_about_replay_onboarding_title">再次显示欢迎引导</string>
     <string name="settings_about_replay_onboarding_subtitle">重新播放首次运行介绍</string>
     <string name="settings_about_reset_tips_title">重置提示</string>
@@ -468,6 +476,7 @@
     <string name="verify_file_pick_signature_label">选择签名（.sig/.asc）</string>
     <string name="verify_file_verify_button">验证</string>
     <string name="verify_file_error_pick_both">请同时选择原始文件及其签名。</string>
+    <string name="verify_file_error_unreadable">PGPony 无法读取 %1$s（%2$s）。请重新选择，或先将其保存到手机，再从手机中选择。</string>
 
     <!-- ── File picker (decrypt) ────────────────────────────────────── -->
     <string name="decrypt_file_choose">选择加密文件</string>
@@ -608,6 +617,8 @@
     <string name="keyring_generate_email_label">邮箱（可选）</string>
     <string name="settings_offer_publish_title">提示发布新密钥</string>
     <string name="settings_offer_publish_subtitle">生成密钥后，建议将其发布到密钥服务器。关闭此项可让密钥生成全程保持在本地。</string>
+    <string name="settings_keyring_drag_title">拖动以重新排序密钥</string>
+    <string name="settings_keyring_drag_subtitle">显示拖动手柄，用于将密钥调整为自定义排序。关闭此项可避免排序被意外改动。</string>
     <string name="keyring_generate_algorithm_label">算法</string>
     <string name="keyring_generate_algorithm_caption_v6">OpenPGP v6（RFC 9580）。现代格式，带有专用的签名子钥并支持硬件密钥。如果你的收件人使用较旧的软件，请选择 v4 类型。</string>
     <string name="keyring_generate_algorithm_caption_ed25519">快速、紧凑的椭圆曲线密钥（OpenPGP v4）。支持广泛。是不错的默认选择。</string>
@@ -616,7 +627,6 @@
     <string name="keyring_generate_algorithm_group_classical">传统算法</string>
     <string name="keyring_generate_algorithm_group_pqc">后量子</string>
     <string name="keyring_generate_algorithm_group_interop">互操作 / 兼容性</string>
-    <string name="keyring_generate_algorithm_group_advanced">高级 / 兼容性</string>
     <string name="keyring_generate_algorithm_caption_pqc_v4">覆盖面最广的后量子加密。一个所有 OpenPGP 工具都已支持的标准 v4 Ed25519 密钥，在传统加密子钥之外还带有一个后量子 ML-KEM-768 加密子钥，因此较旧的软件仍可向你加密，而最新的工具则使用 ML-KEM。若要与真实通信对象进行后量子加密，推荐选择此项。此类密钥暂不支持私钥备份。</string>
     <string name="keyring_generate_algorithm_caption_pqc_sign">完全后量子，没有传统算法回退：在现代 v6 密钥（RFC 9980）上使用 ML-DSA 签名身份加 ML-KEM 加密子钥。签名和加密都能抵御量子攻击，并且由于密钥不含较弱的传统子钥，也就不存在可降级的对象。只有最新的 OpenPGP 软件才能使用它。</string>
     <string name="keyring_generate_algorithm_caption_pqc_librepgp">仅用于与 GnuPG / LibrePGP 互操作。这是 GnuPG 2.5.x 使用的 LibrePGP 格式：ML-KEM（GnuPG 仍称之为 Kyber）加椭圆曲线，在 gpg 中显示为 ky768_cv25519 和 ky1024_cv448。它实际上只适用于 GnuPG，互操作性不广，因此仅在需要与 GnuPG 交换密钥时选择它。若要覆盖更广，请改用 RFC 9980 后量子选项。ML-KEM-1024 是强度更高的选项。</string>
@@ -721,6 +731,7 @@
     <string name="import_duplicate_view_key">查看密钥</string>
     <string name="import_result_merged">此密钥已在你的密钥环中。它已用较新的密钥材料更新。</string>
     <string name="import_result_already_in_keyring">此密钥已在你的密钥环中。</string>
+    <string name="import_result_restored_key_pair">此密钥原在「最近删除」中，现已连同私钥恢复到你的密钥环。如只想保留公钥，请删除此密钥，在「最近删除」中对它使用「永久删除」，然后重新导入公钥。</string>
     <string name="import_result_own_key_updated">你的密钥对已用此副本中较新的自签名（首选项、过期时间或绑定）更新。</string>
     <string name="import_duplicate_own_key_note">这是你的密钥对。导入只会添加比你现有的更新的自签名，而此副本中没有。</string>
 
@@ -756,6 +767,7 @@
     <string name="key_detail_detail_format">格式</string>
     <string name="key_detail_detail_format_v6">OpenPGP v6 · RFC 9580</string>
     <string name="key_detail_detail_format_v4">OpenPGP v4 · RFC 4880</string>
+    <string name="key_detail_detail_format_v4_v5_subkey">OpenPGP v4 · LibrePGP v5 子钥</string>
     <string name="key_detail_detail_created">创建时间</string>
     <string name="key_detail_detail_drive_backup">云端硬盘备份</string>
     <string name="key_detail_detail_drive_backup_enabled">已启用</string>
@@ -913,8 +925,6 @@
     <string name="key_detail_add_subkey_type_rsa_4096_encrypt">RSA 4096（加密）</string>
     <string name="key_detail_add_subkey_type_ed25519_sign">Ed25519（签名）</string>
     <string name="key_detail_add_subkey_type_x25519_encrypt">X25519（加密）</string>
-    <string name="key_detail_add_subkey_group_classical">传统算法</string>
-    <string name="key_detail_add_subkey_group_pq">后量子</string>
     <string name="key_detail_add_subkey_type_mlkem768">ML-KEM-768（加密）</string>
     <string name="key_detail_add_subkey_type_mlkem1024">ML-KEM-1024（加密）</string>
     <string name="key_detail_add_subkey_type_mldsa65">ML-DSA-65（签名）</string>
@@ -975,6 +985,8 @@
     <string name="export_passphrase_label">用口令保护此导出（可选）</string>
     <string name="export_private_gpg_compat_label">GnuPG 兼容格式</string>
     <string name="export_private_gpg_compat_caption">按 GnuPG（GPG4WIN）所需的方式输出复合密钥，以便能在其中导入。用于其他应用时请保持关闭。</string>
+    <string name="export_private_subkeys_only_label">仅子钥</string>
+    <string name="export_private_subkeys_only_caption">不包含主钥的私钥，与 gpg --export-secret-subkeys 的做法相同。此副本只能通过其子钥工作：它无法认证密钥或更改密钥，并且只有在包含签名子钥时才能签名。</string>
     <string name="export_passphrase_backup_label">用口令保护备份（可选；如果密钥已有口令，则忽略此项）</string>
     <string name="export_passphrase_confirm_label">确认导出口令</string>
     <string name="export_passphrase_mismatch">两次口令不一致。</string>
@@ -1002,6 +1014,7 @@
     <!-- ── Export biometric prompt ─────────────────────────────────── -->
     <string name="key_detail_export_biometric_title">验证身份</string>
     <string name="key_detail_export_biometric_subtitle">验证身份以导出你的私钥</string>
+    <string name="key_detail_export_private_passphrase_body">输入此密钥的口令以将其导出。</string>
 
     <!-- ── Status / snackbar messages ──────────────────────────────── -->
     <string name="key_detail_status_pub_copied">公钥已复制到剪贴板</string>
@@ -1160,7 +1173,7 @@
     <string name="faq_a_biometric_lock">生物识别锁可防止他人拿起你已解锁的手机后，在未通过指纹或面部验证的情况下打开 PGPony。\n\n它不会为你的密钥增加任何加密保护。你的私钥本来就已静态加密。生物识别锁只是一道界面关卡。\n\n你还可以启用「解密时验证」，这样每次解密消息都会要求生物识别验证。如果你担心已解锁的手机落入他人之手，可启用此项。</string>
 
     <string name="faq_q_algorithms">PGPony 使用哪些加密算法？</string>
-    <string name="faq_a_algorithms">新密钥默认使用 Ed25519 进行签名、Curve25519 进行加密，与 Signal、SSH 和 TLS 1.3 所用的椭圆曲线相同。\n\n消息以 AES-256 的 AEAD OCB 模式（RFC 9580）对称加密，会话密钥则用每个收件人的公钥加密。\n\nPGPony 还可读取并导入旧式的 RSA 和 DSA 密钥，以便与较老的 OpenPGP 安装互通，但为新身份只会生成现代的基于曲线的密钥。\n\n所有加密运算均由 Bouncy Castle 1.85 完成，这是一个业界标准的加密库，经过审计，并在全球的企业和政府系统中使用。</string>
+    <string name="faq_a_algorithms">新密钥默认使用 Ed25519 进行签名、Curve25519 进行加密，与 Signal、SSH 和 TLS 1.3 所用的椭圆曲线相同。\n\n消息以 AES-256 的 AEAD OCB 模式（RFC 9580）对称加密，会话密钥则用每个收件人的公钥加密。\n\nPGPony 还可读取并导入旧式的 RSA 和 DSA 密钥，以便与较老的 OpenPGP 安装互通，但为新身份只会生成现代的基于曲线的密钥。\n\n所有加密运算均由 Bouncy Castle 1.87 完成，这是一个业界标准的加密库，经过审计，并在全球的企业和政府系统中使用。</string>
 
     <!-- ════════════════════════════════════════════════════════════════
          MainActivity tabs: adds Contacts (was missing earlier)
@@ -1180,7 +1193,7 @@
     <string name="security_info_block_algorithms_body">新密钥使用 Ed25519 进行签名、Curve25519 进行加密，与 Signal、SSH 和 TLS 1.3 所用的椭圆曲线相同。对称加密采用 AES-256 的 AEAD OCB 模式（RFC 9580）。</string>
 
     <string name="security_info_block_library_title">基于 Bouncy Castle 构建</string>
-    <string name="security_info_block_library_body">所有加密运算均通过 Bouncy Castle 1.85 完成，这是全球企业和政府系统所使用的业界标准 Java 加密库。PGPony 不自行实现加密算法。</string>
+    <string name="security_info_block_library_body">所有加密运算均通过 Bouncy Castle 1.87 完成，这是全球企业和政府系统所使用的业界标准 Java 加密库。PGPony 不自行实现加密算法。</string>
 
     <string name="security_info_block_on_device_title">一切都留在你的设备上</string>
     <string name="security_info_block_on_device_body">除非你明确共享，否则你的密钥绝不会离开你的手机。PGPony 没有服务器，没有账户系统，也没有数据分析。任何核心加密功能都不需要互联网权限。</string>
@@ -1644,6 +1657,19 @@
     <string name="card_scan_import_button">导入到密钥环</string>
     <string name="card_scan_importing">正在导入…</string>
     <string name="card_scan_imported">硬件密钥已导入</string>
+    <string name="card_lookup_title">查找此卡的公钥？</string>
+    <string name="card_lookup_url_body">你的密钥环中没有任何密钥包含此卡上的密钥。此卡指定了其公钥的首选来源：</string>
+    <string name="card_lookup_url_or_servers">PGPony 可以从该处获取，也可以在设置中配置的密钥服务器上查找。</string>
+    <string name="card_lookup_servers_body">你的密钥环中没有任何密钥包含此卡上的密钥。要在设置中配置的密钥服务器上查找其公钥吗？这些服务器会收到此卡上密钥的指纹。</string>
+    <string name="card_lookup_use_url">使用此 URL</string>
+    <string name="card_lookup_use_servers">使用密钥服务器</string>
+    <string name="card_lookup_look_up">查找</string>
+    <string name="card_lookup_skip">暂不</string>
+    <string name="card_lookup_found">已找到公钥并关联到此卡</string>
+    <string name="card_lookup_not_found">未找到公钥。已添加此卡，但未附带公钥。</string>
+    <string name="card_lookup_mismatch">找到的密钥不包含此卡上的密钥。已添加此卡，但未附带公钥。</string>
+    <string name="card_lookup_failed">无法连接到该来源。已添加此卡，但未附带公钥。</string>
+    <string name="card_lookup_no_servers">设置中没有任何密钥服务器开启了“查找”。已添加此卡，但未附带公钥。</string>
     <string name="card_scan_scan_again">重新扫描</string>
     <string name="card_scan_back">返回</string>
 
@@ -1656,16 +1682,16 @@
     <string name="card_mgmt_action_change_admin">修改管理员 PIN</string>
     <string name="card_mgmt_action_unblock">解锁用户 PIN</string>
     <string name="card_mgmt_action_factory_reset">将卡恢复出厂设置</string>
-    <string name="card_mgmt_admin_hint">管理员 PIN（PW3）用于授权管理操作。默认值为 12345678。最少 8 位数字。</string>
-    <string name="card_mgmt_unblock_hint">如果用户 PIN 已被锁定，可使用管理员 PIN 设置新的用户 PIN。最少 6 位数字。</string>
+    <string name="card_mgmt_admin_hint">管理员 PIN（PW3）用于授权管理操作。默认值为 12345678。最少 8 个字符。</string>
+    <string name="card_mgmt_unblock_hint">如果用户 PIN 已被锁定，可使用管理员 PIN 设置新的用户 PIN。最少 6 个字符。</string>
     <string name="card_mgmt_field_current_admin">当前管理员 PIN</string>
     <string name="card_mgmt_field_new_admin">新管理员 PIN</string>
     <string name="card_mgmt_field_admin">管理员 PIN</string>
     <string name="card_mgmt_field_new_user">新用户 PIN</string>
     <string name="card_mgmt_field_confirm">确认新 PIN</string>
     <string name="card_mgmt_error_mismatch">两次输入的 PIN 不一致。</string>
-    <string name="card_mgmt_error_admin_short">管理员 PIN 至少需要 8 位数字。</string>
-    <string name="card_mgmt_error_user_short">用户 PIN 至少需要 6 位数字。</string>
+    <string name="card_mgmt_error_admin_short">管理员 PIN 至少需要 8 个字符。</string>
+    <string name="card_mgmt_error_user_short">用户 PIN 至少需要 6 个字符。</string>
     <string name="card_mgmt_submit_then_tap">继续，然后将卡贴近手机</string>
     <string name="card_mgmt_reset_warning">此操作将永久清除卡上的所有密钥和数据，并恢复默认 PIN。此操作无法撤销。仅在你打算清空的卡上执行此操作。</string>
     <string name="card_mgmt_reset_confirm1">将此卡恢复出厂设置</string>
@@ -1705,6 +1731,13 @@
     <string name="settings_pass_store_biometric_subtitle">打开密码库前要求生物识别解锁。</string>
     <string name="settings_pass_store_open_title">打开密码库</string>
     <string name="settings_pass_store_open_subtitle">浏览你已导入的密码库。</string>
+    <string name="passpony_notice_title">如需自动填充和编辑，请使用 PassPony</string>
+    <string name="passpony_notice_body">PGPony 只能读取 pass 密码库，其自带的密码库功能今后也不会再增加新特性。PassPony 同样由 NorseHorse 开发，可在应用中自动填充、编辑条目、通过 git 同步并显示一次性验证码。它可以使用你在 PGPony 中已有的密钥。</string>
+    <string name="passpony_notice_short">PGPony 只能读取 pass 密码库。PassPony 提供自动填充、编辑和同步功能，并可使用你的 PGPony 密钥。</string>
+    <string name="passpony_notice_open">打开 PassPony</string>
+    <string name="passpony_notice_get">获取 PassPony</string>
+    <string name="passpony_notice_hide">隐藏</string>
+    <string name="passpony_notice_keep">继续使用 PGPony 的读取器</string>
     <string name="pass_store_title">密码库</string>
     <string name="pass_back">返回</string>
     <string name="pass_cancel">取消</string>
@@ -1890,14 +1923,14 @@
     <!-- 4.0.0 Phase 9 (G9): "Until I clear it" PIN cache mode -->
     <string name="settings_card_pin_cache_until_cleared">直到我手动清除</string>
     <string name="settings_session_until_locked">直到手机锁定</string>
-    <string name="settings_card_pin_cache_held_until_cleared">PIN 已记住，直到你手动清除。</string>
+    <string name="settings_card_pin_cache_held_until_cleared">PIN 已记住，直到你手动清除或手机重启。</string>
     <!-- RC3 §J (#15): provider passphrase-cache duration picker. Duration chips,
          "Remember for", and "Clear now" reuse the card-PIN strings above. -->
     <string name="settings_passphrase_cache_title">记住密钥口令</string>
-    <string name="settings_passphrase_cache_subtitle">在所选时长内将为已连接应用输入的口令保留在内存中。绝不写入磁盘；输错口令或关闭应用时会被清除。</string>
+    <string name="settings_passphrase_cache_subtitle">在所选时长内将为已连接应用输入的口令保留在内存中。绝不写入磁盘；输错口令、关闭应用或重启手机时会被清除。</string>
     <string name="settings_passphrase_cache_countdown_format">口令已记住。将在 %1$s 后清除</string>
     <string name="settings_passphrase_cache_none_held">PGPony 本身没有记住任何口令。为邮件及其他已连接应用输入的口令单独保存，“立即清除”也会清除它们。</string>
-    <string name="settings_passphrase_cache_held_until_cleared">口令已记住，直到你手动清除。</string>
+    <string name="settings_passphrase_cache_held_until_cleared">口令已记住，直到你手动清除或手机重启。</string>
     <!-- 4.0.0 Phase 9b: settings parity (clear inputs, pubkey comment, licenses) -->
     <string name="settings_clear_inputs_title">加密后清除输入</string>
     <string name="settings_clear_inputs_subtitle">关闭加密结果时清除消息、文件和密码</string>
@@ -1968,7 +2001,7 @@
     <plurals name="provider_passphrase_keep_hours">
         <item quantity="other">PGPony 会记住它 %1$d 小时，且仅限此设备。</item>
     </plurals>
-    <string name="provider_passphrase_keep_until_cleared">PGPony 会记住它，直到你在设置中清除，且仅限此设备。</string>
+    <string name="provider_passphrase_keep_until_cleared">PGPony 会在此设备的内存中记住它，直到你在设置中清除或手机重启。</string>
     <string name="provider_passphrase_keep_until_locked">PGPony 会记住它，直到手机锁定，且仅限此设备。</string>
     <string name="provider_passphrase_wrong">口令错误。请重试。</string>
     <string name="provider_passphrase_hint">口令</string>
@@ -2058,6 +2091,7 @@
     <string name="settings_section_backup">备份</string>
     <string name="settings_backup_title">备份与恢复</string>
     <string name="settings_backup_subtitle">将整个密钥环存储为加密文件，或从中恢复</string>
+    <string name="settings_backup_biometric_subtitle">验证身份以备份你的密钥</string>
     <string name="backup_screen_title">备份与恢复</string>
     <string name="backup_menu_backup_title">备份我的密钥环</string>
     <string name="backup_menu_backup_subtitle">将你的所有密钥存储为一个加密文件</string>
@@ -2196,12 +2230,9 @@
     <string name="ssh_error_storage_recoverable">此设备上 PGPony 的密钥安全存储区已被系统重置。请打开 PGPony，用口令解锁此密钥一次，然后重试。</string>
     <string name="ssh_error_storage_unreadable">此设备上 PGPony 的密钥安全存储区已被系统重置，且此密钥没有可用于恢复的口令。请在 PGPony 中重新导入该密钥。</string>
     <string name="ssh_keypicker_title">选择用于 SSH 的密钥</string>
-    <string name="ssh_keypicker_empty">你的密钥都没有 SSH 身份验证子钥。请在 PGPony 中打开一个密钥对，添加一个身份验证子钥，然后重试。</string>
+    <string name="ssh_keypicker_empty">你的密钥都没有 SSH 身份验证子钥，也没有 SSH 密钥。请在 PGPony 中为一个密钥对添加身份验证子钥，或在「设置」中的「SSH 密钥」里创建一个密钥，然后重试。</string>
     <string name="key_detail_action_copy_ssh_key">复制 SSH 公钥</string>
     <string name="key_detail_ssh_key_copied">已复制 SSH 公钥</string>
-    <string name="keyring_generate_ssh_auth_toggle">添加 SSH 身份验证子钥</string>
-    <string name="keyring_generate_ssh_auth_caption">用于通过 ssh-agent 桥接经 SSH 登录服务器的子钥：RSA 密钥上使用 RSA，其他密钥上使用 Ed25519。</string>
-    <string name="keyring_generate_ssh_auth_failed">密钥已创建，但无法添加 SSH 子钥：%1$s。你可以在「密钥详情」中添加。</string>
     <!-- 4.6.0 (item 16): SSH from Termux via the OkcAgent fork -->
     <string name="ssh_help_title">在 Termux 中使用 SSH</string>
     <string name="ssh_help_row_subtitle">在 Termux 中将你的 PGPony 密钥用于 ssh 和 git</string>
@@ -2867,6 +2898,11 @@
     <string name="provider_review_dont_use_hint">标记为「弃用」的密钥不会列出。要加密给这类密钥，请先在 PGPony 中更改其信任级别。</string>
     <string name="provider_review_no_keys">PGPony 中没有可供选择的密钥。请先在 PGPony 中导入收件人的公钥。</string>
     <string name="provider_review_confirm">加密给所选密钥</string>
+    <!-- 4.8.1: the public key picker, for an app that asks for keys without naming an address. -->
+    <string name="provider_pick_title">选择公钥</string>
+    <string name="provider_pick_intro">%1$s 正在向 PGPony 请求公钥。请选择要提供给它的公钥，或取消。</string>
+    <string name="provider_pick_no_keys">PGPony 中没有可供选择的公钥。请先在 PGPony 中导入一个公钥。</string>
+    <string name="provider_pick_confirm">选择</string>
     <string name="err_provider_review_key_unusable">为此消息选择的某个密钥无法使用：%1$s。请重新发送该消息，并在 PGPony 中选择收件人。</string>
     <string name="import_method_github">GitHub</string>
     <string name="import_github_label">GitHub 用户</string>
@@ -2945,6 +2981,9 @@
     <string name="key_detail_signing_subkey_option_format">子钥 %1$s，%2$s，创建于 %3$s</string>
     <string name="key_detail_signing_subkey_primary_format">主钥 %1$s，%2$s</string>
     <string name="key_detail_signing_subkey_pin_unusable">你选择的子钥已无法再签名，因此 PGPony 会按自动选择进行签名。</string>
+    <string name="key_detail_ssh_subkey_title">用于 SSH</string>
+    <string name="key_detail_ssh_subkey_help">除非你在此选择一个子钥，否则 SSH 会使用最新的有效认证子钥。只要所选子钥仍然有效，就会使用它；一旦它过期或被吊销，SSH 将恢复为自动选择。</string>
+    <string name="key_detail_ssh_subkey_pin_unusable">你选择的子钥已无法再用于 SSH，因此 PGPony 会使用自动选择。</string>
 
     <!-- 4.7.0 RC4 (item 47, #78): re-importing your own key pair with secret keys under a new passphrase. -->
     <string name="import_replace_secrets_title">使用此文件中的私钥</string>
@@ -3046,7 +3085,6 @@
     <string name="certifier_lookup_imported_body">它对此密钥所做的认证将重新检查。</string>
     <string name="key_detail_refresh_sigs_menu">刷新自签名</string>
     <string name="key_detail_refresh_sigs_title">刷新自签名</string>
-    <string name="key_detail_refresh_sigs_body">使用 SHA-256 重新签名此密钥的用户 ID 和子钥绑定。所有有效期保持不变。因绑定使用 SHA-1 而被排除的子钥，如果其私钥在此手机上，将会恢复。完成后请发布此密钥，以便其他人获得新的签名。</string>
     <string name="key_detail_refresh_sigs_action">刷新</string>
     <string name="key_detail_refresh_sigs_done">自签名已刷新。</string>
     <plurals name="key_detail_refresh_sigs_done_restored">
@@ -3082,4 +3120,195 @@
     <string name="provider_review_included_format">已通过 %1$s 包含在内</string>
     <!-- 4.7.0 RC7, translated Oct 2026 -->
     <string name="exchange_qr_too_large_inline">此密钥太大，无法生成二维码。请改用下方的「复制密钥」或「上传」。</string>
+    <!-- 4.8.0 RC4 (#86) -->
+    <string name="key_detail_refresh_sigs_body_hash_choice">使用下方所选的哈希重新签名此密钥的用户 ID 和子钥绑定。所有有效期保持不变。因绑定使用 SHA-1 而被排除的子钥，如果其私钥在此手机上，将会恢复。完成后请发布此密钥，以便其他人获得新的签名。</string>
+    <string name="self_sig_hash_label">新签名使用的哈希</string>
+    <string name="self_sig_hash_hint">两者都安全。SHA-512 适合 3072 位及以上的 RSA 密钥，以及签名已在使用它的密钥。</string>
+    <string name="settings_signature_hash_label">签名哈希</string>
+    <string name="settings_signature_hash_help">此手机上的密钥签署文本或文件时使用的哈希。两者都安全。ECDSA 和 Ed448 密钥在需要时仍会使用更长的哈希，而安全密钥中的密钥使用 SHA-256 签名。</string>
+    <!-- 4.8.0 RC4 (4l) -->
+    <string name="keyring_generate_algorithm_caption_ecdsa">在同一条曲线上使用 ECDSA 签名和 ECDH 加密（OpenPGP v4）。不同硬件密钥支持的曲线各不相同，因此在将密钥移至硬件密钥之前，请确认你的硬件密钥支持此曲线。</string>
+    <!-- 4.8.0 RC4 (#71) -->
+    <string name="err_card_primary_missing">主钥不在此硬件密钥的签名槽位中，因此无法用它进行此更改</string>
+    <string name="key_detail_add_subkey_card_note">新子钥在此手机上生成。此密钥通过硬件密钥签名和解密，因此请在共享此密钥之前，使用「移至硬件密钥」将新子钥移到硬件密钥上。在此之前，加密给新加密子钥的消息将无法打开。</string>
+    <string name="key_detail_add_subkey_card_new_passphrase_hint">新子钥的私钥保留在此手机上，而此密钥在这里的私钥都还没有设置口令。请设置一个口令来保护它。</string>
+    <!-- 4.8.0 RC5 (#106) -->
+    <string name="verify_file_multi_hint">你可以同时选择签名及其文件，也可以各选多个。每个签名会按名称与其文件匹配。</string>
+    <string name="verify_pair_signature_format">签名：%1$s</string>
+    <string name="verify_pair_file_not_picked">未选择此签名对应的文件。</string>
+    <string name="verify_pair_several_files">有多个所选文件与此签名的名称匹配。</string>
+    <string name="verify_pair_no_signature">未验证：未选择此文件的签名。</string>
+    <!-- 4.8.0 RC5 (#103) -->
+    <string name="process_text_encrypt_label">使用 PGPony 加密</string>
+    <string name="process_text_sign_label">使用 PGPony 签名</string>
+    <string name="process_text_input_label">所选文本</string>
+    <string name="process_text_result_not_replaced">无法在你选择的位置替换此文本，因此结果显示在这里，供你复制或共享。</string>
+    <!-- 4.8.0 RC5 (#104) -->
+    <string name="settings_compress_large_title">压缩大文件</string>
+    <string name="settings_compress_large_subtitle">也压缩超过 16 MB 的文件。速度较慢，效果取决于文件。</string>
+    <!-- 4.8.0 RC5 (4m) -->
+    <string name="keyring_reorder_menu">重新排序密钥</string>
+    <string name="keyring_reorder_title">重新排序密钥</string>
+    <!-- 4.8.0 RC5 (#72, #67) -->
+    <string name="share_target_action_sign_file_subtitle">生成分离签名（.asc 或 .sig）。文件本身保持不变。</string>
+    <string name="share_target_sign_result_subtitle">请将签名与文件放在一起，以便其他人确认文件来自你且未被更改。</string>
+    <string name="share_target_action_restore_subtitle">这是密钥环备份。请打开「恢复」并输入它的恢复代码。</string>
+
+    <!-- Public-key QR exchange controls and recovery feedback. -->
+    <string name="qr_density_normal">标准码点</string>
+    <string name="qr_density_roomy">较大码点</string>
+    <string name="qr_playback_slow">慢速播放</string>
+    <string name="qr_enlarge">放大二维码</string>
+    <string name="qr_render_small">此二维码太小，无法在这里显示。请在手机设置中调小「显示大小」。</string>
+    <string name="qr_unsupported_version">此二维码需要更新版本的 PGPony。请更新应用，或让发送方通过其他方式共享密钥。</string>
+    <string name="qr_integrity_error">此二维码的各段无法拼合。请重新扫描密钥。</string>
+    <string name="qr_enhanced_progress_format">已收到 %1$d / %2$d 个所需的段，请继续扫描。</string>
+    <string name="qr_camera_error">无法启动相机，请关闭其他使用相机的应用后重试。</string>
+    <string name="qr_retry">重试</string>
+    <string name="qr_focus_hint">点击二维码区域以对焦。</string>
+    <!-- 4.8.0 RC7 (item 1, provider) -->
+    <string name="ssh_keypicker_sshkey_kind">SSH 密钥，ML-DSA-44 + Ed25519（实验性）</string>
+    <string name="ssh_error_sshkey_unreadable">此设备上已无法读取这个 SSH 密钥。请在 PGPony 中删除它，然后从备份恢复或重新导入。</string>
+    <!-- 4.8.0 RC7 (item 1, SSH keys screen) -->
+    <string name="ssh_keys_title">SSH 密钥</string>
+    <string name="ssh_keys_row_subtitle">保存在此手机上的实验性后量子 SSH 密钥</string>
+    <string name="ssh_keys_intro">这些是 ssh-mldsa44-ed25519 类型的后量子 SSH 登录密钥，OpenSSH 10.6 已默认启用这种类型。服务器和你的 ssh 客户端都需要 OpenSSH 10.6 或更高版本。与 PGPony 的其他 SSH 密钥一样，你可以在 Termux 中通过 OkcAgent 使用它们。</string>
+    <string name="ssh_keys_experimental_label">实验性</string>
+    <string name="ssh_keys_experimental_body">格式仍可能变化，届时可能需要重新创建密钥。</string>
+    <string name="ssh_keys_generate">生成密钥</string>
+    <string name="ssh_keys_import">导入密钥文件</string>
+    <string name="ssh_keys_empty">还没有 SSH 密钥。请生成一个，或导入用 ssh-keygen -t mldsa44-ed25519 创建的密钥文件。</string>
+    <string name="ssh_keys_load_failed">无法读取此手机上的 SSH 密钥。</string>
+    <string name="ssh_keys_created_format">创建于 %1$s</string>
+    <string name="ssh_keys_copy_public">复制公钥</string>
+    <string name="ssh_keys_share_public">共享公钥</string>
+    <string name="ssh_keys_export_private">导出私钥</string>
+    <string name="ssh_keys_rename">重命名</string>
+    <string name="ssh_keys_generate_title">新建 SSH 密钥</string>
+    <string name="ssh_keys_rename_title">重命名 SSH 密钥</string>
+    <string name="ssh_keys_label_field">标签</string>
+    <string name="ssh_keys_label_hint">公钥行末尾的注释</string>
+    <string name="ssh_keys_delete_title">删除此 SSH 密钥？</string>
+    <string name="ssh_keys_delete_body">%1$s 将从此手机中移除，只认可这个密钥的服务器将不再允许你登录。如果以后可能还需要它，请先导出。</string>
+    <string name="ssh_keys_export_body">密钥文件会用此口令加密保存。使用该密钥时，ssh 会要求输入这个口令。</string>
+    <string name="ssh_keys_import_pass_title">此密钥文件设有口令</string>
+    <string name="ssh_keys_generated">已创建 SSH 密钥。</string>
+    <string name="ssh_keys_imported">已导入 SSH 密钥。</string>
+    <string name="ssh_keys_already_held">此手机上已有这个密钥。</string>
+    <string name="ssh_keys_error_wrong_type">此文件包含的是 %1$s 密钥，而不是 ssh-mldsa44-ed25519 密钥。</string>
+    <string name="ssh_keys_error_encryption">此密钥文件的加密方式 PGPony 无法读取（%1$s）。</string>
+    <string name="ssh_keys_error_malformed">这不是 OpenSSH 私钥文件，或者文件已损坏。</string>
+    <string name="ssh_keys_error_not_found">此手机上已没有这个 SSH 密钥。</string>
+    <string name="ssh_keys_error_unreadable">此手机上已无法读取这个 SSH 密钥。请删除它，然后重新导入。</string>
+    <string name="ssh_keys_error_generate">无法创建 SSH 密钥。</string>
+    <string name="ssh_keys_error_change">无法保存对 SSH 密钥的更改。</string>
+    <string name="restore_ssh_added">已添加的 SSH 密钥</string>
+    <plurals name="ssh_backup_skipped">
+        <item quantity="other">有 %1$d 个 SSH 密钥无法读取，未包含在此备份中。</item>
+    </plurals>
+    <!-- 4.8.0 RC8 (#115) -->
+    <string name="key_detail_trust_certified_by">已由你的密钥 %1$s 验证</string>
+    <string name="key_detail_trust_certified_by_uids">已由你的密钥 %1$s 验证：%2$s</string>
+    <!-- 4.8.0 RC10 (#115) -->
+    <string name="key_detail_trust_certified_by_introducer">已由你的密钥 %2$s 的可信介绍人 %1$s 验证</string>
+    <string name="key_detail_trust_certified_by_introducer_uids">已由你的密钥 %2$s 的可信介绍人 %1$s 验证：%3$s</string>
+    <!-- 4.8.0 RC8 (item 4n, recipient groups) -->
+    <string name="groups_title">分组</string>
+    <string name="groups_new">新建分组</string>
+    <string name="groups_empty">还没有分组。分组是一组带名称的密钥，可以在「加密」标签页中一步添加为收件人。</string>
+    <string name="groups_load_failed">无法读取分组。</string>
+    <string name="groups_error_save">无法保存对分组的更改。</string>
+    <plurals name="groups_member_count">
+        <item quantity="other">%1$d 个密钥</item>
+    </plurals>
+    <plurals name="groups_member_deleted_count">
+        <item quantity="other">%1$d 个在「最近删除」中</item>
+    </plurals>
+    <string name="groups_name_label">分组名称</string>
+    <string name="groups_name_blank">请输入名称。</string>
+    <string name="groups_name_too_long">名称最多 %1$d 个字符。</string>
+    <string name="groups_name_taken">已有同名的分组。</string>
+    <string name="groups_rename">重命名</string>
+    <string name="groups_rename_title">重命名分组</string>
+    <string name="groups_edit_keys">编辑密钥</string>
+    <string name="groups_edit_keys_title">%1$s 中的密钥</string>
+    <string name="groups_editor_no_keys">你的密钥环中还没有密钥。</string>
+    <string name="groups_delete_title">删除此分组？</string>
+    <string name="groups_delete_body">%1$s 将被删除。其中的密钥仍会保留在你的密钥环中。</string>
+    <string name="groups_keys_heading">密钥</string>
+    <string name="groups_save_as_group">保存为分组</string>
+    <plurals name="groups_pick_added">
+        <item quantity="other">已从 %2$s 添加 %1$d 个密钥。</item>
+    </plurals>
+    <string name="groups_pick_none">%1$s 中目前没有可用的密钥。</string>
+    <string name="groups_pick_left_out">未添加：%1$s</string>
+    <string name="groups_left_out_revoked">%1$s（已吊销）</string>
+    <string name="groups_left_out_expired">%1$s（已过期）</string>
+    <string name="groups_left_out_no_certificate">%1$s（尚无公钥）</string>
+    <string name="groups_left_out_deleted">%1$s（在「最近删除」中）</string>
+    <string name="groups_left_out_missing">%1$s（不在你的密钥环中）</string>
+    <string name="groups_status_revoked">已吊销</string>
+    <string name="groups_status_expired">已过期</string>
+    <string name="groups_status_no_certificate">尚无公钥</string>
+    <string name="groups_status_deleted">在「最近删除」中</string>
+    <string name="groups_status_missing">不在你的密钥环中</string>
+    <string name="key_detail_section_groups">分组</string>
+    <string name="key_detail_groups_none">此密钥不在任何分组中。</string>
+    <string name="key_detail_groups_add">添加到分组</string>
+    <string name="key_detail_groups_new">用此密钥新建分组</string>
+    <string name="key_detail_groups_remove_cd">从 %1$s 中移除</string>
+    <string name="restore_groups_added">已添加的分组</string>
+    <string name="restore_groups_merged">加入了新密钥的分组</string>
+    <!-- 4.8.0 RC8 (#100) -->
+    <plurals name="qr_scan_missing_parts">
+        <item quantity="other">仍缺少第 %1$s 段。</item>
+    </plurals>
+    <plurals name="qr_too_large_parts">
+        <item quantity="other">此密钥的二维码需要分成 %1$d 段，上限为 %2$d 段。</item>
+    </plurals>
+    <string name="qr_too_large_long_hint">在设置中开启「长二维码」后，最多可分 %1$d 段显示，但只有 PGPony Android 4.8.0 或更高版本能扫描。</string>
+    <!-- %1$s is the qr_too_large_parts sentence, followed by qr_too_large_long_hint when it applies. -->
+    <string name="qr_too_large_with_parts">此密钥太大，无法生成二维码。%1$s请改用「共享」或「复制」。</string>
+    <string name="settings_qr_long_codes_title">长二维码</string>
+    <string name="settings_qr_long_codes_subtitle">%2$d 段二维码放不下的密钥，最多可分 %1$d 段显示。超过 %2$d 段的二维码只能用 PGPony Android 4.8.0 或更高版本扫描。</string>
+    <!-- 4.8.0 RC10 (#109) -->
+    <string name="key_detail_add_subkey_group_sign">签名</string>
+    <string name="key_detail_add_subkey_group_auth">身份验证</string>
+    <string name="key_detail_add_subkey_group_encrypt">加密</string>
+    <string name="key_detail_add_subkey_type_ecdsa_sign">ECDSA %1$s（签名）</string>
+    <string name="key_detail_add_subkey_type_ecdsa_auth">ECDSA %1$s（身份验证）</string>
+    <string name="key_detail_add_subkey_type_ecdh_encrypt">ECDH %1$s（加密）</string>
+    <string name="key_detail_add_subkey_ecdsa_ssh_note">SSH 只接受 NIST 曲线上的 ECDSA。在此曲线上，身份验证子钥仅用于硬件密钥。</string>
+    <!-- 4.8.0 RC11 (#109) -->
+    <string name="keyring_generate_auth_toggle">身份验证子钥</string>
+    <string name="keyring_generate_auth_caption">添加 %1$s，用于通过 ssh-agent 桥接经 SSH 登录，或通过硬件密钥的身份验证槽位登录。</string>
+    <string name="keyring_generate_auth_caption_choice">添加一个身份验证子钥：用于硬件密钥时使用 %1$s 曲线，用于 SSH 时使用 Ed25519，因为 SSH 没有适用于 %1$s 的密钥类型。</string>
+    <string name="keyring_generate_auth_same_curve">相同曲线（用于硬件密钥）</string>
+    <string name="keyring_generate_auth_ed25519">Ed25519（用于 SSH）</string>
+    <string name="keyring_generate_auth_failed">密钥已创建，但无法添加身份验证子钥：%1$s。你可以在「密钥详情」中添加。</string>
+    <string name="keyring_generate_granular_primary_caption">主钥：%1$s，OpenPGP v%2$d。版本取决于主钥：%3$s 生成 v6 密钥，其他类型都生成 v4 密钥。</string>
+    <string name="keyring_generate_granular_unavailable">自行组合子钥需要传统主钥。如需后量子子钥，请改选 %1$s；或选择 %2$s 来添加 ML-KEM-768 子钥。</string>
+    <string name="keyring_generate_granular_include_default_caption_format">添加 %1$s，即此密钥类型默认附带的加密子钥。</string>
+    <string name="keyring_generate_auth_caption_choice_on">SSH 没有适用于 %1$s 的密钥类型。请选择此子钥的用途：</string>
+    <string name="keyring_generate_granular_card_note">不同硬件密钥支持的曲线各不相同，因此在将密钥移至硬件密钥之前，请确认你的硬件密钥支持 %1$s 曲线。</string>
+    <string name="keyring_generate_granular_certify_only">主钥仅用于认证</string>
+    <!-- 4.8.0 RC11 (#109): the subkey picker's rows, and the picker group for RSA, ECDSA and the LibrePGP keys. -->
+    <string name="key_detail_add_subkey_use_label">用途</string>
+    <string name="key_detail_add_subkey_curve_heading">曲线</string>
+    <string name="key_detail_add_subkey_size_label">密钥长度</string>
+    <string name="key_detail_add_subkey_level_label">安全级别</string>
+    <string name="keyring_generate_algorithm_group_rsa_ecdsa">RSA、ECDSA 和 LibrePGP</string>
+    <string name="keyring_generate_granular_certify_only_caption">适用于硬件密钥：主钥仅用于认证，不放到卡上，签名、加密和身份验证由子钥负责。</string>
+    <string name="keyring_generate_granular_fixed_v6">v6 主钥仅用于认证，因此该密钥始终会带有 %1$s。</string>
+    <string name="keyring_generate_granular_fixed_signing">主钥仅用于认证，因此会添加 %1$s 用于签名。</string>
+    <string name="keyring_generate_granular_remove_cd">移除子钥</string>
+    <plurals name="keyring_generate_granular_dropped_named">
+        <item quantity="other">已移除，因为你选择的主钥无法容纳：%1$s。</item>
+    </plurals>
+    <!-- 4.8.2 (item 1): X25519 key agreement through the provider (StegPony). -->
+    <string name="provider_x25519_title">允许密钥协商吗？</string>
+    <string name="provider_x25519_body">%1$s 想要使用你的加密密钥进行 X25519 密钥协商。请仅在你刚刚于 %1$s 中发起此操作时允许。</string>
+    <string name="provider_x25519_key">密钥：%1$s\n%2$s</string>
+    <string name="provider_x25519_count">协商次数：%1$d</string>
+    <string name="provider_x25519_card_body">%1$s 想要使用你硬件密钥上的加密密钥进行 X25519 密钥协商。请仅在你刚刚于 %1$s 中发起此操作时允许。输入卡 PIN，然后将密钥贴紧手机背面。</string>
 </resources>

@@ -849,13 +849,21 @@ Answered Dec 12:
 - Found on the way: the test process aborted twice at the same place (exit 134), losing the last 18 test
   classes. The macOS crash report (in `/Library/Logs/DiagnosticReports`, not the one in the home folder) showed
   AWT starting AppKit and the registration being refused, nothing of ours in the stack. The tests now run AWT
-  headless, as on the Linux CI runner. Why macOS refused it that evening is not known.
+  headless, as on the Linux CI runner. The cause showed itself afterwards: `./gradlew run` aborted the same
+  way, and after `./gradlew --stop` it opened a window again. The Gradle daemon had been running since before
+  a fast user switch to another macOS user, and what it launched after the switch was refused a window. After
+  switching users on the Mac, stop the daemon before running tests or the app.
 
 Open:
 
 - Q11. Arabic. Android has `values-ar` from 4.8.5, so the v4.8.5 string sync brings it into `vendor/app-strings/`.
   Either desktop gains a thirteenth language (its own strings translated in the same pass as Polish) or the
   folder is left unmounted for 4.0.0. To answer before the sync.
+  DECIDED (Dec 14): Arabic is added to the desktop in 4.0.0, a thirteenth language with Polish the twelfth.
+  The v4.8.5 string sync itself stays at the eleven languages the desktop has: `values-ar` and `values-pl`
+  join `LOCALES` in `tools/sync-strings.sh`, `I18n.SUPPORTED` and the audit together, in the translation
+  pass that gives the desktop its own strings in both (several agents, a second read), with a right-to-left
+  check of the layout for Arabic.
 
 - Q12. A `--text` option on CLI `encrypt` (8.9): 4.0.0 makes binary the default either way. Either add the
   option in 4.0.0 or leave text mode out of the CLI until someone asks.

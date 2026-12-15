@@ -170,6 +170,10 @@
 
     <!-- ── Appearance section (Phase A12) ───────────────────────────── -->
     <string name="settings_appearance_theme_label">Design</string>
+    <string name="settings_tabs_label">Tabs in der unteren Leiste</string>
+    <string name="settings_tabs_help">Schalte einen Tab aus, den du nicht nutzt. Schlüsselbund und Einstellungen werden immer angezeigt.</string>
+    <string name="settings_tabs_shown">Angezeigt</string>
+    <string name="settings_tabs_hidden">Ausgeblendet</string>
     <string name="settings_appearance_theme_system">System</string>
     <string name="settings_appearance_theme_light">Hell</string>
     <string name="settings_appearance_theme_dark">Dunkel</string>
@@ -225,7 +229,7 @@
     <string name="settings_about_openpgp_label">OpenPGP-Standard</string>
     <string name="settings_about_openpgp_value">RFC 4880 + 9580</string>
     <string name="settings_about_crypto_label">Krypto-Bibliothek</string>
-    <string name="settings_about_crypto_value">Bouncy Castle 1.85</string>
+    <string name="settings_about_crypto_value">Bouncy Castle 1.87</string>
     <string name="settings_about_replay_onboarding_title">Willkommens-Tour erneut anzeigen</string>
     <string name="settings_about_replay_onboarding_subtitle">Erstes-Start-Intro erneut anzeigen</string>
     <string name="settings_about_reset_tips_title">Tipps zurücksetzen</string>
@@ -370,6 +374,7 @@ pgpony.app</string>
     <string name="verify_file_pick_signature_label">Signatur wählen (.sig/.asc)</string>
     <string name="verify_file_verify_button">Verifizieren</string>
     <string name="verify_file_error_pick_both">Wählen Sie sowohl die Originaldatei als auch ihre Signatur.</string>
+    <string name="verify_file_error_unreadable">PGPony konnte %1$s nicht lesen (%2$s). Wähle die Datei erneut aus oder speichere sie zuerst auf dem Telefon und wähle sie dann von dort aus.</string>
 
     <!-- ── File picker (decrypt) ────────────────────────────────────── -->
     <string name="decrypt_file_choose">Verschlüsselte Datei auswählen</string>
@@ -640,6 +645,7 @@ pgpony.app</string>
     <!-- ── Export biometric prompt ─────────────────────────────────── -->
     <string name="key_detail_export_biometric_title">Identität bestätigen</string>
     <string name="key_detail_export_biometric_subtitle">Authentifiziere dich, um deinen privaten Schlüssel zu exportieren</string>
+    <string name="key_detail_export_private_passphrase_body">Gib die Passphrase dieses Schlüssels ein, um ihn zu exportieren.</string>
 
     <!-- ── Status / snackbar messages ──────────────────────────────── -->
     <string name="key_detail_status_pub_copied">Öffentlicher Schlüssel in Zwischenablage kopiert</string>
@@ -822,7 +828,7 @@ Nachrichten werden symmetrisch mit AES-256 im AEAD-OCB-Modus (RFC 9580) verschl�
 
 PGPony kann zur Interoperabilität mit älteren OpenPGP-Installationen auch klassische RSA- und DSA-Schlüssel lesen und importieren, generiert für neue Identitäten aber ausschließlich moderne Kurven-basierte Schlüssel.
 
-Die gesamte Kryptografie wird von Bouncy Castle 1.85 ausgeführt, einer in Unternehmen und Behörden weltweit auditierten und eingesetzten Industriestandard-Bibliothek.</string>
+Die gesamte Kryptografie wird von Bouncy Castle 1.87 ausgeführt, einer in Unternehmen und Behörden weltweit auditierten und eingesetzten Industriestandard-Bibliothek.</string>
 
     <!-- ════════════════════════════════════════════════════════════════
          MainActivity tabs — adds Contacts (was missing earlier)
@@ -842,7 +848,7 @@ Die gesamte Kryptografie wird von Bouncy Castle 1.85 ausgeführt, einer in Unter
     <string name="security_info_block_algorithms_body">Neue Schlüssel verwenden Ed25519 zum Signieren und Curve25519 zum Verschlüsseln — dieselben elliptischen Kurven wie Signal, SSH und TLS 1.3. Symmetrische Verschlüsselung verwendet AES-256 im AEAD-OCB-Modus (RFC 9580).</string>
 
     <string name="security_info_block_library_title">Auf Bouncy Castle aufgebaut</string>
-    <string name="security_info_block_library_body">Die gesamte Kryptografie läuft über Bouncy Castle 1.85, die Industriestandard-Bibliothek für Java-Kryptografie, weltweit in Unternehmens- und Regierungssystemen im Einsatz. PGPony schreibt keine eigene Krypto.</string>
+    <string name="security_info_block_library_body">Die gesamte Kryptografie läuft über Bouncy Castle 1.87, die Industriestandard-Bibliothek für Java-Kryptografie, weltweit in Unternehmens- und Regierungssystemen im Einsatz. PGPony schreibt keine eigene Krypto.</string>
 
     <string name="security_info_block_on_device_title">Alles bleibt auf deinem Gerät</string>
     <string name="security_info_block_on_device_body">Deine Schlüssel verlassen dein Telefon nicht, es sei denn, du teilst sie ausdrücklich. PGPony hat keinen Server, kein Kontosystem und keine Analytik. Die App benötigt keine Internet-Berechtigung für irgendeine Kernverschlüsselungsfunktion.</string>
@@ -1363,15 +1369,15 @@ Optional kannst du die App hinter deinem Fingerabdruck oder Gesicht sperren, um 
     <string name="card_mgmt_action_change_admin">Admin-PIN ändern</string>
     <string name="card_mgmt_action_factory_reset">Karte auf Werkszustand zurücksetzen</string>
     <string name="card_mgmt_action_unblock">Benutzer-PIN entsperren</string>
-    <string name="card_mgmt_admin_hint">Die Admin-PIN (PW3) autorisiert Verwaltungsvorgänge. Standard ist 12345678. Mindestens 8 Ziffern.</string>
+    <string name="card_mgmt_admin_hint">Die Admin-PIN (PW3) autorisiert Verwaltungsvorgänge. Standard ist 12345678. Mindestens 8 Zeichen.</string>
     <string name="card_mgmt_back">Zurück</string>
     <string name="card_mgmt_done_admin">Admin-PIN geändert.</string>
     <string name="card_mgmt_done_button">Fertig</string>
     <string name="card_mgmt_done_reset">Karte auf Werkszustand zurückgesetzt. Standard-PINs wiederhergestellt (Benutzer 123456, Admin 12345678).</string>
     <string name="card_mgmt_done_unblock">Benutzer-PIN entsperrt.</string>
-    <string name="card_mgmt_error_admin_short">Die Admin-PIN muss mindestens 8 Ziffern haben.</string>
+    <string name="card_mgmt_error_admin_short">Die Admin-PIN muss mindestens 8 Zeichen haben.</string>
     <string name="card_mgmt_error_mismatch">PINs stimmen nicht überein.</string>
-    <string name="card_mgmt_error_user_short">Die Benutzer-PIN muss mindestens 6 Ziffern haben.</string>
+    <string name="card_mgmt_error_user_short">Die Benutzer-PIN muss mindestens 6 Zeichen haben.</string>
     <string name="card_mgmt_failed_generic">Kartenvorgang fehlgeschlagen.</string>
     <string name="card_mgmt_field_admin">Admin-PIN</string>
     <string name="card_mgmt_field_confirm">Neue PIN bestätigen</string>
@@ -1388,7 +1394,7 @@ Optional kannst du die App hinter deinem Fingerabdruck oder Gesicht sperren, um 
     <string name="card_mgmt_subtitle">Admin-PIN verwalten, Benutzer-PIN entsperren oder die Karte auf Werkszustand zurücksetzen.</string>
     <string name="card_mgmt_tap_prompt">Halte deine Karte an die Rückseite des Telefons.</string>
     <string name="card_mgmt_title">Kartenverwaltung</string>
-    <string name="card_mgmt_unblock_hint">Wenn die Benutzer-PIN blockiert ist, setze mit der Admin-PIN eine neue. Mindestens 6 Ziffern.</string>
+    <string name="card_mgmt_unblock_hint">Wenn die Benutzer-PIN blockiert ist, setze mit der Admin-PIN eine neue. Mindestens 6 Zeichen.</string>
     <string name="card_pin_change_button">PIN ändern</string>
     <string name="card_pin_change_confirm_label">Neue PIN bestätigen</string>
     <string name="card_pin_change_current_label">Aktuelle PIN</string>
@@ -1406,6 +1412,19 @@ Optional kannst du die App hinter deinem Fingerabdruck oder Gesicht sperren, um 
     <string name="card_scan_found_title">Karte erkannt</string>
     <string name="card_scan_import_button">In Schlüsselbund importieren</string>
     <string name="card_scan_imported">Hardware-Schlüssel importiert</string>
+    <string name="card_lookup_title">Öffentlichen Schlüssel dieser Karte suchen?</string>
+    <string name="card_lookup_url_body">Kein Schlüssel in deinem Schlüsselbund enthält die Schlüssel auf dieser Karte. Die Karte nennt eine bevorzugte Quelle für ihren öffentlichen Schlüssel:</string>
+    <string name="card_lookup_url_or_servers">PGPony kann ihn von dort abrufen oder auf den in den Einstellungen festgelegten Schlüsselservern suchen.</string>
+    <string name="card_lookup_servers_body">Kein Schlüssel in deinem Schlüsselbund enthält die Schlüssel auf dieser Karte. Ihren öffentlichen Schlüssel auf den in den Einstellungen festgelegten Schlüsselservern suchen? Diese erhalten die Fingerabdrücke der Schlüssel der Karte.</string>
+    <string name="card_lookup_use_url">Diese URL verwenden</string>
+    <string name="card_lookup_use_servers">Schlüsselserver verwenden</string>
+    <string name="card_lookup_look_up">Suchen</string>
+    <string name="card_lookup_skip">Nicht jetzt</string>
+    <string name="card_lookup_found">Öffentlicher Schlüssel gefunden und mit der Karte verknüpft</string>
+    <string name="card_lookup_not_found">Kein öffentlicher Schlüssel gefunden. Die Karte wurde ohne öffentlichen Schlüssel hinzugefügt.</string>
+    <string name="card_lookup_mismatch">Der gefundene Schlüssel enthält nicht die Schlüssel dieser Karte. Die Karte wurde ohne öffentlichen Schlüssel hinzugefügt.</string>
+    <string name="card_lookup_failed">Die Quelle war nicht erreichbar. Die Karte wurde ohne öffentlichen Schlüssel hinzugefügt.</string>
+    <string name="card_lookup_no_servers">Bei keinem Schlüsselserver ist „Suche“ in den Einstellungen aktiviert. Die Karte wurde ohne öffentlichen Schlüssel hinzugefügt.</string>
     <string name="card_scan_importing">Wird importiert…</string>
     <string name="card_scan_label_admin_tries">Verbleibende Admin-PIN-Versuche</string>
     <string name="card_scan_label_aid">AID</string>
@@ -1470,6 +1489,7 @@ Optional kannst du die App hinter deinem Fingerabdruck oder Gesicht sperren, um 
     <string name="import_paste_from_clipboard">Aus Zwischenablage einfügen</string>
     <string name="import_preview_source_keyserver">Über deine Schlüsselserver gefunden</string>
     <string name="import_result_already_in_keyring">Dieser Schlüssel ist bereits in deinem Schlüsselbund.</string>
+    <string name="import_result_restored_key_pair">Dieser Schlüssel war in „Zuletzt gelöscht“ und ist jetzt mit seinem privaten Schlüssel wieder in deinem Schlüsselbund. Wenn du nur den öffentlichen Schlüssel behalten willst, lösche diesen Schlüssel, wähle in „Zuletzt gelöscht“ für ihn „Endgültig löschen“ und importiere danach den öffentlichen Schlüssel erneut.</string>
     <string name="import_result_own_key_updated">Dein Schlüsselpaar wurde mit den neueren Selbstsignaturen aus dieser Kopie aktualisiert (Präferenzen, Ablaufdatum oder Bindungen).</string>
     <string name="import_duplicate_own_key_note">Das ist dein Schlüsselpaar. Ein Import fügt nur Selbstsignaturen hinzu, die neuer sind als deine vorhandenen, und diese Kopie enthält keine.</string>
     <string name="import_result_merged">Dieser Schlüssel war bereits in deinem Schlüsselbund. Er wurde mit dem neueren Schlüsselmaterial aktualisiert.</string>
@@ -1482,6 +1502,7 @@ Optional kannst du die App hinter deinem Fingerabdruck oder Gesicht sperren, um 
     <string name="key_detail_action_refresh_key_server">Vom Schlüsselserver aktualisieren</string>
     <string name="key_detail_detail_format">Format</string>
     <string name="key_detail_detail_format_v4">OpenPGP v4 · RFC 4880</string>
+    <string name="key_detail_detail_format_v4_v5_subkey">OpenPGP v4 · LibrePGP-v5-Unterschlüssel</string>
     <string name="key_detail_detail_format_v6">OpenPGP v6 · RFC 9580</string>
     <string name="key_detail_expiry_apply">Ablaufdatum aktualisieren</string>
     <string name="key_detail_expiry_card_hint">Gib deine PIN ein und halte den Sicherheitsschlüssel an dein Telefon, wenn du dazu aufgefordert wirst.</string>
@@ -1642,7 +1663,7 @@ Optional kannst du die App hinter deinem Fingerabdruck oder Gesicht sperren, um 
         <item quantity="one">PGPony merkt sie sich %1$d Stunde lang, nur auf diesem Gerät.</item>
         <item quantity="other">PGPony merkt sie sich %1$d Stunden lang, nur auf diesem Gerät.</item>
     </plurals>
-    <string name="provider_passphrase_keep_until_cleared">PGPony merkt sie sich nur auf diesem Gerät, bis du sie in den Einstellungen löschst.</string>
+    <string name="provider_passphrase_keep_until_cleared">PGPony merkt sie sich im Speicher dieses Geräts, bis du sie in den Einstellungen löschst oder das Telefon neu startet.</string>
     <string name="provider_passphrase_keep_until_locked">PGPony merkt sie sich nur auf diesem Gerät, bis das Telefon gesperrt wird.</string>
     <string name="provider_passphrase_unlock">Entsperren</string>
     <string name="provider_passphrase_wrong">Falsche Passphrase — versuche es erneut.</string>
@@ -1687,10 +1708,11 @@ Optional kannst du die App hinter deinem Fingerabdruck oder Gesicht sperren, um 
     <string name="settings_armor_comment_toggle_subtitle">Comment-Header zu verschlüsselten und signierten Nachrichten hinzufügen</string>
     <string name="settings_armor_comment_toggle_title">Kommentar in PGP-Ausgabe aufnehmen</string>
     <string name="settings_backup_subtitle">Deinen ganzen Schlüsselbund in eine verschlüsselte Datei sichern oder eine wiederherstellen</string>
+    <string name="settings_backup_biometric_subtitle">Authentifiziere dich, um deine Schlüssel zu sichern</string>
     <string name="settings_backup_title">Sichern &amp; Wiederherstellen</string>
     <string name="settings_biometric_sign_subtitle">Vor dem Signieren mit einem Software-Schlüssel per Fingerabdruck bestätigen. Hardware-Schlüssel nutzen weiter PIN + Antippen.</string>
     <string name="settings_biometric_sign_title">Fingerabdruck zum Signieren verlangen</string>
-    <string name="settings_card_pin_cache_held_until_cleared">PIN wird gemerkt, bis du sie löschst.</string>
+    <string name="settings_card_pin_cache_held_until_cleared">PIN wird gemerkt, bis du sie löschst oder das Telefon neu startet.</string>
     <string name="settings_card_pin_cache_until_cleared">Bis ich sie lösche</string>
     <string name="settings_session_until_locked">Bis das Telefon gesperrt wird</string>
     <string name="settings_clear_inputs_subtitle">Nachricht, Dateien und Passwörter löschen, wenn du ein Verschlüsselungsergebnis schließt</string>
@@ -1708,6 +1730,13 @@ Optional kannst du die App hinter deinem Fingerabdruck oder Gesicht sperren, um 
     <string name="settings_pass_store_enable_subtitle">Einen vorhandenen pass-Store öffnen und entschlüsseln. PGPony liest ihn an Ort und Stelle und verändert ihn nie.</string>
     <string name="settings_pass_store_enable_title">Password Store</string>
     <string name="settings_pass_store_open_subtitle">Deine importierten Stores durchsuchen.</string>
+    <string name="passpony_notice_title">Zum automatischen Ausfüllen und Bearbeiten nutze PassPony</string>
+    <string name="passpony_notice_body">PGPony kann pass-Stores nur lesen und erhält keine neuen Password-Store-Funktionen. PassPony, ebenfalls von NorseHorse, füllt in Apps automatisch aus, bearbeitet Einträge, synchronisiert über git und zeigt Einmalcodes an. Es kann die Schlüssel verwenden, die du bereits in PGPony hast.</string>
+    <string name="passpony_notice_short">PGPony kann pass-Stores nur lesen. PassPony bietet zusätzlich automatisches Ausfüllen, Bearbeiten und Synchronisieren und kann deine PGPony-Schlüssel verwenden.</string>
+    <string name="passpony_notice_open">PassPony öffnen</string>
+    <string name="passpony_notice_get">PassPony holen</string>
+    <string name="passpony_notice_hide">Ausblenden</string>
+    <string name="passpony_notice_keep">PGPonys Lesefunktion weiter nutzen</string>
     <string name="settings_pass_store_open_title">Password Store öffnen</string>
     <string name="settings_provider_clients_subtitle">Apps, die PGPony für OpenPGP-Verschlüsselung nutzen dürfen, z. B. Thunderbird oder K-9 Mail</string>
     <string name="settings_provider_clients_title">Verbundene Apps</string>
@@ -1904,9 +1933,9 @@ Optional kannst du die App hinter deinem Fingerabdruck oder Gesicht sperren, um 
     <string name="settings_more_relaypony_subtitle">Verschlüsselte Dateiübertragung von Telefon zu Telefon</string>
     <string name="settings_more_vaultpony_subtitle">VeraCrypt-kompatible verschlüsselte Tresore, vollständig auf deinem Gerät</string>
     <string name="settings_passphrase_cache_countdown_format">Passphrase gemerkt – wird gelöscht in %1$s</string>
-    <string name="settings_passphrase_cache_held_until_cleared">Passphrase gemerkt, bis du sie löschst.</string>
+    <string name="settings_passphrase_cache_held_until_cleared">Passphrase gemerkt, bis du sie löschst oder das Telefon neu startet.</string>
     <string name="settings_passphrase_cache_none_held">PGPony selbst hat keine gemerkt. Passphrasen, die für Mail-Apps und andere verbundene Apps eingegeben wurden, werden getrennt gehalten, und „Jetzt löschen“ entfernt auch diese.</string>
-    <string name="settings_passphrase_cache_subtitle">Halte für verbundene Apps eingegebene Passphrasen für eine gewählte Dauer im Speicher. Nie auf der Festplatte gespeichert; gelöscht bei falscher Passphrase oder beim Schließen der App.</string>
+    <string name="settings_passphrase_cache_subtitle">Halte für verbundene Apps eingegebene Passphrasen für eine gewählte Dauer im Speicher. Nie auf der Festplatte gespeichert; gelöscht bei falscher Passphrase, beim Schließen der App oder beim Neustart des Telefons.</string>
     <string name="settings_passphrase_cache_title">Schlüssel-Passphrasen merken</string>
     <string name="sign_file_save_button">In Dateien speichern</string>
     <string name="sign_verify_error_file_unreadable">Die ausgewählte Datei konnte nicht gelesen werden. Wähle sie erneut aus.</string>
@@ -1948,8 +1977,12 @@ Optional kannst du die App hinter deinem Fingerabdruck oder Gesicht sperren, um 
     <string name="key_detail_detail_storage_card">Hardware-Sicherheitskarte</string>
     <string name="export_private_gpg_compat_label">GnuPG-kompatibles Format</string>
     <string name="export_private_gpg_compat_caption">Gibt den zusammengesetzten Schlüssel so aus, wie GnuPG (GPG4WIN) es erwartet, damit er dort importiert werden kann. Für andere Apps ausgeschaltet lassen.</string>
+    <string name="export_private_subkeys_only_label">Nur Unterschlüssel</string>
+    <string name="export_private_subkeys_only_caption">Lässt den geheimen Teil des Hauptschlüssels weg, wie es gpg --export-secret-subkeys tut. Die Kopie funktioniert nur über ihre Unterschlüssel: Sie kann keine Schlüssel zertifizieren und den Schlüssel nicht ändern, und sie signiert nur, wenn sie einen Signatur-Unterschlüssel hat.</string>
     <string name="keyring_more_cd">Mehr</string>
     <string name="settings_more_scrubpony_subtitle">Entfernt identifizierende Metadaten aus Bildern. Keine Pixel werden verändert.</string>
+    <string name="settings_more_tappony_subtitle">Halte dein Telefon an ein NFC-Tag und sende seine ID und seinen Inhalt an deinen eigenen Server. Kein Konto, keine Cloud.</string>
+    <string name="settings_more_hashpony_subtitle">Dateien hashen und prüfen wie mit sha256sum, mit Prüfsummendateien, Ordnerprüfungen und allen gängigen Algorithmen.</string>
     <string name="settings_key_default_choose">Standardschlüssel wählen</string>
     <string name="kd_avatar_hint_encrypt">Tipp: Tippe auf das Avatar, um an diesen Schlüssel zu verschlüsseln</string>
     <string name="kd_avatar_hint_decrypt">Tipp: Tippe auf das Avatar, um mit diesem Schlüssel zu entschlüsseln</string>
@@ -1961,6 +1994,8 @@ Optional kannst du die App hinter deinem Fingerabdruck oder Gesicht sperren, um 
     <string name="settings_protect_destructive_subtitle">Erfordert deine Geräteauthentifizierung, bevor ein Schlüssel gelöscht, ein Unterschlüssel entfernt oder alle Daten gelöscht werden. Bestätigungsdialoge gelten weiterhin, wenn dies aus ist.</string>
     <string name="settings_disable_destructive_title">Destruktive Aktionen ausblenden</string>
     <string name="settings_disable_destructive_subtitle">Blendet Schlüssel löschen, Unterschlüssel entfernen, Benutzer-ID entfernen und alle Daten löschen für Personen aus, die sie nie nutzen. Widerrufen bleibt verfügbar. Standardmäßig aus.</string>
+    <string name="settings_block_screenshots_title">Screenshots blockieren</string>
+    <string name="settings_block_screenshots_subtitle">Blockiert Screenshots, Bildschirmaufnahmen und Bildschirmfreigabe in allen PGPony-Fenstern. Der Bildschirm mit dem Wiederherstellungscode des Backups wird immer blockiert.</string>
     <string name="settings_security_confirm_destructive_title">Änderung der Sperre für destruktive Aktionen bestätigen</string>
     <string name="encrypt_pq_mixed_warning">Post-Quanten-Schwachstelle: %1$s erhält diese Nachricht mit klassischer Verschlüsselung, daher ist die gesamte Nachricht nicht post-quanten-sicher. Für vollen Schutz braucht jeder Empfänger einen Post-Quanten-Schlüssel.</string>
     <string name="encrypt_subkey_label">%1$s: Verschlüsselungs-Unterschlüssel</string>
@@ -1977,10 +2012,11 @@ Optional kannst du die App hinter deinem Fingerabdruck oder Gesicht sperren, um 
     <string name="key_card_default_badge">STANDARD</string>
     <string name="settings_offer_publish_title">Veröffentlichung neuer Schlüssel anbieten</string>
     <string name="settings_offer_publish_subtitle">Schlägt nach dem Erzeugen eines Schlüssels vor, ihn auf Schlüsselservern zu veröffentlichen. Ausschalten, um die Schlüsselerzeugung vollständig lokal zu halten.</string>
+    <string name="settings_keyring_drag_title">Schlüssel per Ziehen umsortieren</string>
+    <string name="settings_keyring_drag_subtitle">Zeigt den Griff, mit dem du Schlüssel in eine eigene Reihenfolge ziehen kannst. Ausschalten, damit sich die Reihenfolge nicht versehentlich ändert.</string>
     <string name="keyring_generate_algorithm_group_classical">Klassisch</string>
     <string name="keyring_generate_algorithm_group_pqc">Post-Quanten</string>
     <string name="keyring_generate_algorithm_group_interop">Interop / Kompatibilität</string>
-    <string name="keyring_generate_algorithm_group_advanced">Erweitert / Kompatibilität</string>
     <string name="keyring_generate_algorithm_caption_pqc_v4">Post-Quanten-Verschlüsselung mit der größten Reichweite. Ein standardmäßiger v4-Ed25519-Schlüssel, den jedes OpenPGP-Werkzeug bereits versteht, mit einem Post-Quanten-Unterschlüssel ML-KEM-768 neben einem klassischen, sodass ältere Software weiterhin an dich verschlüsseln kann, während aktuelle Werkzeuge ML-KEM verwenden. Die empfohlene Wahl für Post-Quanten-Verschlüsselung, die mit echten Korrespondenten funktioniert. Eine Sicherung des privaten Schlüssels für diese Form ist noch nicht verfügbar.</string>
     <string name="keyring_generate_algorithm_caption_pqc_sign">Vollständig post-quanten ohne klassischen Rückfall: eine ML-DSA-Signaturidentität plus ein ML-KEM-Verschlüsselungs-Unterschlüssel auf einem modernen v6-Schlüssel (RFC 9980). Sowohl Signatur als auch Verschlüsselung widerstehen Quantenangriffen, und da der Schlüssel keinen schwächeren klassischen Unterschlüssel trägt, gibt es nichts, worauf man herabstufen könnte. Nur aktuelle OpenPGP-Software kann ihn verwenden.</string>
     <string name="keyring_generate_granular_toggle">Erweitert: Unterschlüssel zusammenstellen</string>
@@ -2005,8 +2041,6 @@ Optional kannst du die App hinter deinem Fingerabdruck oder Gesicht sperren, um 
     <string name="key_detail_subkey_last_enc_body">Dies ist der einzige Verschlüsselungs-Unterschlüssel dieses Schlüssels. Ihn zu entfernen oder zu widerrufen macht den Schlüssel unfähig, verschlüsselte Nachrichten zu empfangen. Trotzdem fortfahren?</string>
     <string name="key_detail_subkey_last_enc_action">Fortfahren</string>
     <string name="key_detail_subkey_action_failed">Die Unterschlüssel-Aktion konnte nicht abgeschlossen werden. Bitte versuche es erneut.</string>
-    <string name="key_detail_add_subkey_group_classical">Klassisch</string>
-    <string name="key_detail_add_subkey_group_pq">Post-Quanten</string>
     <string name="key_detail_add_subkey_type_mlkem768">ML-KEM-768 (Verschlüsseln)</string>
     <string name="key_detail_add_subkey_type_mlkem1024">ML-KEM-1024 (Verschlüsseln)</string>
     <string name="key_detail_add_subkey_type_mldsa65">ML-DSA-65 (Signieren)</string>
@@ -2114,12 +2148,9 @@ Optional kannst du die App hinter deinem Fingerabdruck oder Gesicht sperren, um 
     <string name="ssh_error_storage_recoverable">Der sichere Schlüsselspeicher von PGPony auf diesem Gerät wurde vom System zurückgesetzt. Öffne PGPony, entsperre diesen Schlüssel einmal mit seiner Passphrase und versuche es erneut.</string>
     <string name="ssh_error_storage_unreadable">Der sichere Schlüsselspeicher von PGPony auf diesem Gerät wurde vom System zurückgesetzt, und dieser Schlüssel hat keine Passphrase zur Wiederherstellung. Importiere den Schlüssel in PGPony erneut.</string>
     <string name="ssh_keypicker_title">Schlüssel für SSH wählen</string>
-    <string name="ssh_keypicker_empty">Keiner deiner Schlüssel hat einen SSH-Authentifizierungs-Unterschlüssel. Öffne in PGPony ein Schlüsselpaar, füge einen Authentifizierungs-Unterschlüssel hinzu und versuche es erneut.</string>
+    <string name="ssh_keypicker_empty">Keiner deiner Schlüssel hat einen SSH-Authentifizierungs-Unterschlüssel, und es gibt keine SSH-Schlüssel. Füge in PGPony einem Schlüsselpaar einen Authentifizierungs-Unterschlüssel hinzu oder erstelle einen Schlüssel unter Einstellungen, SSH-Schlüssel, und versuche es dann erneut.</string>
     <string name="key_detail_action_copy_ssh_key">Öffentlichen SSH-Schlüssel kopieren</string>
     <string name="key_detail_ssh_key_copied">Öffentlicher SSH-Schlüssel kopiert</string>
-    <string name="keyring_generate_ssh_auth_toggle">SSH-Authentifizierungs-Unterschlüssel hinzufügen</string>
-    <string name="keyring_generate_ssh_auth_caption">Ein Unterschlüssel, um dich über eine ssh-agent-Brücke per SSH an Servern anzumelden: RSA bei einem RSA-Schlüssel, sonst Ed25519.</string>
-    <string name="keyring_generate_ssh_auth_failed">Schlüssel erstellt, aber der SSH-Unterschlüssel konnte nicht hinzugefügt werden: %1$s. Du kannst ihn in den Schlüsseldetails hinzufügen.</string>
     <!-- 4.6.0 (item 16): SSH from Termux via the OkcAgent fork -->
     <string name="ssh_help_title">SSH aus Termux</string>
     <string name="ssh_help_row_subtitle">Deine PGPony-Schlüssel mit ssh und git in Termux nutzen</string>
@@ -2807,6 +2838,11 @@ Optional kannst du die App hinter deinem Fingerabdruck oder Gesicht sperren, um 
     <string name="provider_review_dont_use_hint">Als „Nicht verwenden“ markierte Schlüssel werden nicht angeboten. Ändere die Vertrauensstufe in PGPony, um an einen davon zu verschlüsseln.</string>
     <string name="provider_review_no_keys">Keine Schlüssel in PGPony zur Auswahl. Importiere zuerst den öffentlichen Schlüssel des Empfängers in PGPony.</string>
     <string name="provider_review_confirm">An Ausgewählte verschlüsseln</string>
+    <!-- 4.8.1: the public key picker, for an app that asks for keys without naming an address. -->
+    <string name="provider_pick_title">Öffentliche Schlüssel auswählen</string>
+    <string name="provider_pick_intro">%1$s fragt PGPony nach öffentlichen Schlüsseln. Wähle die aus, die übergeben werden sollen, oder brich ab.</string>
+    <string name="provider_pick_no_keys">Keine öffentlichen Schlüssel in PGPony zur Auswahl. Importiere zuerst einen in PGPony.</string>
+    <string name="provider_pick_confirm">Auswählen</string>
     <string name="err_provider_review_key_unusable">Ein für diese Nachricht gewählter Schlüssel kann nicht verwendet werden: %1$s. Sende die Nachricht erneut und wähle die Empfänger in PGPony.</string>
     <string name="import_method_github">GitHub</string>
     <string name="import_github_label">GitHub-Benutzer</string>
@@ -2886,6 +2922,9 @@ Optional kannst du die App hinter deinem Fingerabdruck oder Gesicht sperren, um 
     <string name="key_detail_signing_subkey_option_format">Unterschlüssel %1$s, %2$s, erstellt %3$s</string>
     <string name="key_detail_signing_subkey_primary_format">Hauptschlüssel %1$s, %2$s</string>
     <string name="key_detail_signing_subkey_pin_unusable">Der von dir ausgewählte Unterschlüssel kann nicht mehr signieren, daher signiert PGPony mit der automatischen Auswahl.</string>
+    <string name="key_detail_ssh_subkey_title">Für SSH verwenden</string>
+    <string name="key_detail_ssh_subkey_help">SSH verwendet den neuesten gültigen Authentifizierungs-Unterschlüssel, sofern du hier keinen auswählst. Ein ausgewählter Unterschlüssel wird verwendet, solange er gültig ist; sobald er abläuft oder widerrufen wird, gilt für SSH wieder die automatische Auswahl.</string>
+    <string name="key_detail_ssh_subkey_pin_unusable">Der von dir ausgewählte Unterschlüssel kann nicht mehr für SSH verwendet werden, daher nutzt PGPony die automatische Auswahl.</string>
 
     <!-- 4.7.0 RC4 (item 47, #78): re-importing your own key pair with secret keys under a new passphrase. -->
     <string name="import_replace_secrets_title">Die geheimen Schlüssel aus dieser Datei verwenden</string>
@@ -2991,7 +3030,6 @@ Optional kannst du die App hinter deinem Fingerabdruck oder Gesicht sperren, um 
     <string name="certifier_lookup_imported_body">Seine Beglaubigungen für diesen Schlüssel werden erneut geprüft.</string>
     <string name="key_detail_refresh_sigs_menu">Selbstsignaturen erneuern</string>
     <string name="key_detail_refresh_sigs_title">Selbstsignaturen erneuern</string>
-    <string name="key_detail_refresh_sigs_body">Signiert die Benutzer-IDs und Unterschlüssel-Bindungen dieses Schlüssels erneut mit SHA-256. Alle Ablaufdaten bleiben unverändert. Ein Unterschlüssel, der wegen einer SHA-1-Bindung ausgelassen wurde, ist wieder da, wenn sein geheimer Schlüssel auf diesem Telefon liegt. Veröffentliche den Schlüssel danach, damit andere die neuen Signaturen erhalten.</string>
     <string name="key_detail_refresh_sigs_action">Erneuern</string>
     <string name="key_detail_refresh_sigs_done">Selbstsignaturen erneuert.</string>
     <plurals name="key_detail_refresh_sigs_done_restored">
@@ -3032,4 +3070,202 @@ Optional kannst du die App hinter deinem Fingerabdruck oder Gesicht sperren, um 
     <string name="provider_review_included_format">%1$s: bereits enthalten</string>
     <!-- 4.7.0 RC7, translated Oct 2026 -->
     <string name="exchange_qr_too_large_inline">Dieser Schlüssel ist zu groß für einen QR-Code. Nutze stattdessen unten „Schlüssel kopieren“ oder „Hochladen“.</string>
+    <!-- 4.8.0 RC4 (#86) -->
+    <string name="key_detail_refresh_sigs_body_hash_choice">Signiert die Benutzer-IDs und Unterschlüssel-Bindungen dieses Schlüssels erneut mit dem unten gewählten Hash. Alle Ablaufdaten bleiben unverändert. Ein Unterschlüssel, der wegen einer SHA-1-Bindung ausgelassen wurde, ist wieder da, wenn sein geheimer Teil auf diesem Telefon liegt. Veröffentliche den Schlüssel danach, damit andere die neuen Signaturen erhalten.</string>
+    <string name="self_sig_hash_label">Hash für die neuen Signaturen</string>
+    <string name="self_sig_hash_hint">Beide sind sicher. SHA-512 eignet sich für RSA-Schlüssel ab 3072 Bit und für Schlüssel, deren Signaturen schon SHA-512 verwenden.</string>
+    <string name="settings_signature_hash_label">Signatur-Hash</string>
+    <string name="settings_signature_hash_help">Der Hash, der verwendet wird, wenn ein Schlüssel auf diesem Smartphone Text oder Dateien signiert. Beide sind sicher. ECDSA- und Ed448-Schlüssel verwenden weiterhin einen längeren Hash, wenn sie einen brauchen, und Schlüssel auf einem Sicherheitsschlüssel signieren mit SHA-256.</string>
+    <!-- 4.8.0 RC4 (4l) -->
+    <string name="keyring_generate_algorithm_caption_ecdsa">ECDSA-Signatur mit ECDH-Verschlüsselung auf derselben Kurve (OpenPGP v4). Sicherheitsschlüssel unterstützen unterschiedliche Kurven, prüfe also, ob deiner diese annimmt, bevor du einen Schlüssel darauf verschiebst.</string>
+    <!-- 4.8.0 RC4 (#71) -->
+    <string name="err_card_primary_missing">Der Hauptschlüssel liegt nicht im Signatur-Slot dieses Sicherheitsschlüssels, daher kann diese Änderung damit nicht vorgenommen werden</string>
+    <string name="key_detail_add_subkey_card_note">Der neue Unterschlüssel wird auf diesem Telefon erzeugt. Dieser Schlüssel signiert und entschlüsselt mit dem Sicherheitsschlüssel, verschiebe den neuen Unterschlüssel also mit „Auf Sicherheitsschlüssel verschieben“ dorthin, bevor du den Schlüssel teilst. Bis dahin lassen sich Nachrichten, die an einen neuen Verschlüsselungs-Unterschlüssel verschlüsselt wurden, nicht öffnen.</string>
+    <string name="key_detail_add_subkey_card_new_passphrase_hint">Der geheime Teil des neuen Unterschlüssels bleibt auf diesem Telefon, und noch kein geheimer Teil dieses Schlüssels hat hier eine Passphrase. Wähle eine, um ihn zu schützen.</string>
+    <!-- 4.8.0 RC5 (#106) -->
+    <string name="verify_file_multi_hint">Du kannst die Signatur und ihre Datei zusammen wählen oder jeweils mehrere. Jede Signatur wird ihrer Datei anhand des Namens zugeordnet.</string>
+    <string name="verify_pair_signature_format">Signatur: %1$s</string>
+    <string name="verify_pair_file_not_picked">Die Datei zu dieser Signatur wurde nicht gewählt.</string>
+    <string name="verify_pair_several_files">Mehr als eine gewählte Datei passt zum Namen dieser Signatur.</string>
+    <string name="verify_pair_no_signature">Nicht verifiziert: Für diese Datei wurde keine Signatur gewählt.</string>
+    <!-- 4.8.0 RC5 (#103) -->
+    <string name="process_text_encrypt_label">Mit PGPony verschlüsseln</string>
+    <string name="process_text_sign_label">Mit PGPony signieren</string>
+    <string name="process_text_input_label">Ausgewählter Text</string>
+    <string name="process_text_result_not_replaced">Dieser Text kann an der markierten Stelle nicht ersetzt werden, daher hier das Ergebnis zum Kopieren oder Teilen.</string>
+    <!-- 4.8.0 RC5 (#104) -->
+    <string name="settings_compress_large_title">Große Dateien komprimieren</string>
+    <string name="settings_compress_large_subtitle">Auch Dateien über 16 MB komprimieren. Langsamer, und die Ersparnis hängt von der Datei ab.</string>
+    <!-- 4.8.0 RC5 (4m) -->
+    <string name="keyring_reorder_menu">Schlüssel umsortieren</string>
+    <string name="keyring_reorder_title">Schlüssel umsortieren</string>
+    <!-- 4.8.0 RC5 (#72, #67) -->
+    <string name="share_target_action_sign_file_subtitle">Eine abgetrennte Signatur (.asc oder .sig) erstellen. Die Datei selbst bleibt unverändert.</string>
+    <string name="share_target_sign_result_subtitle">Bewahre die Signatur zusammen mit der Datei auf, damit andere prüfen können, dass sie von dir stammt und nicht verändert wurde.</string>
+    <string name="share_target_action_restore_subtitle">Das ist ein Backup des Schlüsselbunds. Öffne „Wiederherstellen“ und gib seinen Wiederherstellungscode ein.</string>
+
+    <!-- Public-key QR exchange controls and recovery feedback. -->
+    <string name="qr_density_normal">Standard</string>
+    <string name="qr_density_roomy">Größere Punkte</string>
+    <string name="qr_playback_slow">Langsamer abspielen</string>
+    <string name="qr_enlarge">QR-Code vergrößern</string>
+    <string name="qr_render_small">Dieser Code ist zu klein, um ihn hier anzuzeigen. Verkleinere die „Anzeigegröße“ in den Einstellungen deines Telefons.</string>
+    <string name="qr_unsupported_version">Dieser QR-Code erfordert eine neuere PGPony-Version. Aktualisiere die App oder bitte den Absender, den Schlüssel auf anderem Weg zu teilen.</string>
+    <string name="qr_integrity_error">Die Teile dieses Codes passen nicht zusammen. Scanne den Schlüssel erneut.</string>
+    <string name="qr_enhanced_progress_format">%1$d von %2$d benötigten Teilen empfangen. Weiter scannen.</string>
+    <string name="qr_camera_error">Die Kamera konnte nicht gestartet werden. Schließe andere Kamera-Apps und versuche es erneut.</string>
+    <string name="qr_retry">Erneut versuchen</string>
+    <string name="qr_focus_hint">Tippe auf den Code, um zu fokussieren.</string>
+    <!-- 4.8.0 RC7 (item 1, provider) -->
+    <string name="ssh_keypicker_sshkey_kind">SSH-Schlüssel, ML-DSA-44 + Ed25519 (experimentell)</string>
+    <string name="ssh_error_sshkey_unreadable">Dieser SSH-Schlüssel kann auf diesem Gerät nicht mehr gelesen werden. Lösche ihn in PGPony und stelle ihn aus einem Backup wieder her oder importiere ihn erneut.</string>
+    <!-- 4.8.0 RC7 (item 1, SSH keys screen) -->
+    <string name="ssh_keys_title">SSH-Schlüssel</string>
+    <string name="ssh_keys_row_subtitle">Experimentelle Post-Quanten-SSH-Schlüssel, die auf diesem Telefon liegen</string>
+    <string name="ssh_keys_intro">Das sind Post-Quanten-SSH-Anmeldeschlüssel vom Typ ssh-mldsa44-ed25519, den OpenSSH 10.6 standardmäßig aktiviert hat. Der Server und dein ssh-Client brauchen beide OpenSSH 10.6 oder neuer. Du verwendest sie aus Termux über OkcAgent, wie die anderen SSH-Schlüssel von PGPony.</string>
+    <string name="ssh_keys_experimental_label">Experimentell</string>
+    <string name="ssh_keys_experimental_body">Das Format kann sich noch ändern, und ein Schlüssel muss eventuell neu erstellt werden.</string>
+    <string name="ssh_keys_generate">Schlüssel erzeugen</string>
+    <string name="ssh_keys_import">Schlüsseldatei importieren</string>
+    <string name="ssh_keys_empty">Noch keine SSH-Schlüssel. Erzeuge einen oder importiere eine Schlüsseldatei, die mit ssh-keygen -t mldsa44-ed25519 erstellt wurde.</string>
+    <string name="ssh_keys_load_failed">Die SSH-Schlüssel auf diesem Telefon konnten nicht gelesen werden.</string>
+    <string name="ssh_keys_created_format">Erstellt %1$s</string>
+    <string name="ssh_keys_copy_public">Öffentlichen Schlüssel kopieren</string>
+    <string name="ssh_keys_share_public">Öffentlichen Schlüssel teilen</string>
+    <string name="ssh_keys_export_private">Privaten Schlüssel exportieren</string>
+    <string name="ssh_keys_rename">Umbenennen</string>
+    <string name="ssh_keys_generate_title">Neuer SSH-Schlüssel</string>
+    <string name="ssh_keys_rename_title">SSH-Schlüssel umbenennen</string>
+    <string name="ssh_keys_label_field">Label</string>
+    <string name="ssh_keys_label_hint">Der Kommentar am Ende der Zeile des öffentlichen Schlüssels</string>
+    <string name="ssh_keys_delete_title">Diesen SSH-Schlüssel löschen?</string>
+    <string name="ssh_keys_delete_body">%1$s wird von diesem Telefon entfernt, und Server, die nur diesen Schlüssel kennen, lassen dich nicht mehr hinein. Exportiere ihn vorher, falls du ihn noch einmal brauchen könntest.</string>
+    <string name="ssh_keys_export_body">Die Schlüsseldatei wird mit dieser Passphrase verschlüsselt gespeichert. ssh fragt danach, wenn der Schlüssel verwendet wird.</string>
+    <string name="ssh_keys_import_pass_title">Diese Schlüsseldatei hat eine Passphrase</string>
+    <string name="ssh_keys_generated">SSH-Schlüssel erstellt.</string>
+    <string name="ssh_keys_imported">SSH-Schlüssel importiert.</string>
+    <string name="ssh_keys_already_held">Dieser Schlüssel ist bereits auf diesem Telefon.</string>
+    <string name="ssh_keys_error_wrong_type">Diese Datei enthält einen Schlüssel vom Typ %1$s, keinen vom Typ ssh-mldsa44-ed25519.</string>
+    <string name="ssh_keys_error_encryption">Diese Schlüsseldatei ist auf eine Weise verschlüsselt, die PGPony nicht lesen kann (%1$s).</string>
+    <string name="ssh_keys_error_malformed">Das ist keine private OpenSSH-Schlüsseldatei, oder sie ist beschädigt.</string>
+    <string name="ssh_keys_error_not_found">Dieser SSH-Schlüssel ist nicht mehr auf diesem Telefon.</string>
+    <string name="ssh_keys_error_unreadable">Dieser SSH-Schlüssel kann auf diesem Telefon nicht mehr gelesen werden. Lösche ihn und importiere ihn erneut.</string>
+    <string name="ssh_keys_error_generate">Der SSH-Schlüssel konnte nicht erstellt werden.</string>
+    <string name="ssh_keys_error_change">Die Änderung am SSH-Schlüssel konnte nicht gespeichert werden.</string>
+    <string name="restore_ssh_added">SSH-Schlüssel hinzugefügt</string>
+    <plurals name="ssh_backup_skipped">
+        <item quantity="one">%1$d SSH-Schlüssel konnte nicht gelesen werden und ist nicht in diesem Backup enthalten.</item>
+        <item quantity="other">%1$d SSH-Schlüssel konnten nicht gelesen werden und sind nicht in diesem Backup enthalten.</item>
+    </plurals>
+    <!-- 4.8.0 RC8 (#115) -->
+    <string name="key_detail_trust_certified_by">Verifiziert durch deinen Schlüssel %1$s</string>
+    <string name="key_detail_trust_certified_by_uids">Verifiziert durch deinen Schlüssel %1$s für %2$s</string>
+    <!-- 4.8.0 RC10 (#115) -->
+    <string name="key_detail_trust_certified_by_introducer">Verifiziert durch %1$s, vertrauenswürdiger Vermittler für deinen Schlüssel %2$s</string>
+    <string name="key_detail_trust_certified_by_introducer_uids">Verifiziert für %3$s durch %1$s, vertrauenswürdiger Vermittler für deinen Schlüssel %2$s</string>
+    <!-- 4.8.0 RC8 (item 4n, recipient groups) -->
+    <string name="groups_title">Gruppen</string>
+    <string name="groups_new">Neue Gruppe</string>
+    <string name="groups_empty">Noch keine Gruppen. Eine Gruppe ist eine benannte Sammlung von Schlüsseln, die du im Tab „Verschlüsseln“ in einem Schritt als Empfänger hinzufügen kannst.</string>
+    <string name="groups_load_failed">Die Gruppen konnten nicht gelesen werden.</string>
+    <string name="groups_error_save">Die Änderung an der Gruppe konnte nicht gespeichert werden.</string>
+    <plurals name="groups_member_count">
+        <item quantity="one">%1$d Schlüssel</item>
+        <item quantity="other">%1$d Schlüssel</item>
+    </plurals>
+    <plurals name="groups_member_deleted_count">
+        <item quantity="one">%1$d in Zuletzt gelöscht</item>
+        <item quantity="other">%1$d in Zuletzt gelöscht</item>
+    </plurals>
+    <string name="groups_name_label">Gruppenname</string>
+    <string name="groups_name_blank">Gib einen Namen ein.</string>
+    <string name="groups_name_too_long">Verwende höchstens %1$d Zeichen.</string>
+    <string name="groups_name_taken">Es gibt bereits eine Gruppe mit diesem Namen.</string>
+    <string name="groups_rename">Umbenennen</string>
+    <string name="groups_rename_title">Gruppe umbenennen</string>
+    <string name="groups_edit_keys">Schlüssel bearbeiten</string>
+    <string name="groups_edit_keys_title">Schlüssel in %1$s</string>
+    <string name="groups_editor_no_keys">In deinem Schlüsselbund sind noch keine Schlüssel.</string>
+    <string name="groups_delete_title">Diese Gruppe löschen?</string>
+    <string name="groups_delete_body">%1$s wird gelöscht. Die Schlüssel darin bleiben in deinem Schlüsselbund.</string>
+    <string name="groups_keys_heading">Schlüssel</string>
+    <string name="groups_save_as_group">Als Gruppe speichern</string>
+    <plurals name="groups_pick_added">
+        <item quantity="one">%1$d Schlüssel aus %2$s hinzugefügt.</item>
+        <item quantity="other">%1$d Schlüssel aus %2$s hinzugefügt.</item>
+    </plurals>
+    <string name="groups_pick_none">Derzeit kann kein Schlüssel aus %1$s verwendet werden.</string>
+    <string name="groups_pick_left_out">Ausgelassen: %1$s</string>
+    <string name="groups_left_out_revoked">%1$s (widerrufen)</string>
+    <string name="groups_left_out_expired">%1$s (abgelaufen)</string>
+    <string name="groups_left_out_no_certificate">%1$s (noch kein öffentlicher Schlüssel)</string>
+    <string name="groups_left_out_deleted">%1$s (in Zuletzt gelöscht)</string>
+    <string name="groups_left_out_missing">%1$s (nicht in deinem Schlüsselbund)</string>
+    <string name="groups_status_revoked">Widerrufen</string>
+    <string name="groups_status_expired">Abgelaufen</string>
+    <string name="groups_status_no_certificate">Noch kein öffentlicher Schlüssel</string>
+    <string name="groups_status_deleted">In Zuletzt gelöscht</string>
+    <string name="groups_status_missing">Nicht in deinem Schlüsselbund</string>
+    <string name="key_detail_section_groups">Gruppen</string>
+    <string name="key_detail_groups_none">Dieser Schlüssel ist in keiner Gruppe.</string>
+    <string name="key_detail_groups_add">Zu Gruppe hinzufügen</string>
+    <string name="key_detail_groups_new">Neue Gruppe mit diesem Schlüssel</string>
+    <string name="key_detail_groups_remove_cd">Aus %1$s entfernen</string>
+    <string name="restore_groups_added">Gruppen hinzugefügt</string>
+    <string name="restore_groups_merged">Gruppen mit neuen Schlüsseln</string>
+    <!-- 4.8.0 RC8 (#100) -->
+    <plurals name="qr_scan_missing_parts">
+        <item quantity="one">Es fehlt noch Teil %1$s.</item>
+        <item quantity="other">Es fehlen noch die Teile %1$s.</item>
+    </plurals>
+    <plurals name="qr_too_large_parts">
+        <item quantity="one">Ein QR-Code für diesen Schlüssel würde %1$d Teil benötigen. Das Limit liegt bei %2$d.</item>
+        <item quantity="other">Ein QR-Code für diesen Schlüssel würde %1$d Teile benötigen. Das Limit liegt bei %2$d.</item>
+    </plurals>
+    <string name="qr_too_large_long_hint">Aktiviere „Lange QR-Codes“ in den Einstellungen, um ihn in bis zu %1$d Teilen anzuzeigen. Solche Codes kann nur PGPony Android 4.8.0 oder neuer scannen.</string>
+    <!-- %1$s is the qr_too_large_parts sentence, followed by qr_too_large_long_hint when it applies. -->
+    <string name="qr_too_large_with_parts">Dieser Schlüssel ist zu groß für einen QR-Code. %1$s Nutze stattdessen Teilen oder Kopieren.</string>
+    <string name="settings_qr_long_codes_title">Lange QR-Codes</string>
+    <string name="settings_qr_long_codes_subtitle">Zeigt einen Schlüssel, der nicht in %2$d QR-Teile passt, in bis zu %1$d Teilen an. Codes mit mehr als %2$d Teilen lassen sich nur mit PGPony Android 4.8.0 oder neuer scannen.</string>
+    <!-- 4.8.0 RC10 (#109) -->
+    <string name="key_detail_add_subkey_group_sign">Signatur</string>
+    <string name="key_detail_add_subkey_group_auth">Authentifizierung</string>
+    <string name="key_detail_add_subkey_group_encrypt">Verschlüsselung</string>
+    <string name="key_detail_add_subkey_type_ecdsa_sign">ECDSA %1$s (Signieren)</string>
+    <string name="key_detail_add_subkey_type_ecdsa_auth">ECDSA %1$s (Authentifizieren)</string>
+    <string name="key_detail_add_subkey_type_ecdh_encrypt">ECDH %1$s (Verschlüsseln)</string>
+    <string name="key_detail_add_subkey_ecdsa_ssh_note">SSH unterstützt ECDSA nur auf den NIST-Kurven. Auf dieser Kurve ist ein Authentifizierungs-Unterschlüssel für einen Sicherheitsschlüssel gedacht.</string>
+    <!-- 4.8.0 RC11 (#109) -->
+    <string name="keyring_generate_auth_toggle">Authentifizierungs-Unterschlüssel</string>
+    <string name="keyring_generate_auth_caption">Fügt %1$s hinzu. Damit meldest du dich per SSH über eine ssh-agent-Brücke oder über den Authentifizierungs-Slot eines Sicherheitsschlüssels an.</string>
+    <string name="keyring_generate_auth_caption_choice">Fügt einen Authentifizierungs-Unterschlüssel hinzu: auf der Kurve %1$s für einen Sicherheitsschlüssel oder Ed25519 für SSH, das keinen Schlüsseltyp für %1$s kennt.</string>
+    <string name="keyring_generate_auth_same_curve">Gleiche Kurve (für einen Sicherheitsschlüssel)</string>
+    <string name="keyring_generate_auth_ed25519">Ed25519 (für SSH)</string>
+    <string name="keyring_generate_auth_failed">Schlüssel erstellt, aber der Authentifizierungs-Unterschlüssel konnte nicht hinzugefügt werden: %1$s. Du kannst ihn in den Schlüsseldetails hinzufügen.</string>
+    <string name="keyring_generate_granular_primary_caption">Hauptschlüssel: %1$s, OpenPGP v%2$d. Die Version richtet sich nach dem Hauptschlüssel: %3$s ergibt einen v6-Schlüssel, jeder andere Typ einen v4-Schlüssel.</string>
+    <string name="keyring_generate_granular_unavailable">Das Zusammenstellen von Unterschlüsseln setzt einen klassischen Hauptschlüssel voraus. Für Post-Quanten-Unterschlüssel wähle %1$s oder, für einen ML-KEM-768-Unterschlüssel, %2$s.</string>
+    <string name="keyring_generate_granular_include_default_caption_format">Fügt %1$s hinzu, den Verschlüsselungs-Unterschlüssel, den dieser Schlüsseltyp standardmäßig erhält.</string>
+    <string name="keyring_generate_auth_caption_choice_on">SSH kennt keinen Schlüsseltyp für %1$s. Wähle, wofür dieser Unterschlüssel gedacht ist:</string>
+    <string name="keyring_generate_granular_card_note">Sicherheitsschlüssel unterstützen unterschiedliche Kurven, prüfe also, ob deiner die Kurve %1$s annimmt, bevor du den Schlüssel darauf verschiebst.</string>
+    <string name="keyring_generate_granular_certify_only">Hauptschlüssel nur zum Beglaubigen</string>
+    <!-- 4.8.0 RC11 (#109): the subkey picker's rows, and the picker group for RSA, ECDSA and the LibrePGP keys. -->
+    <string name="key_detail_add_subkey_use_label">Verwendung</string>
+    <string name="key_detail_add_subkey_curve_heading">Kurve</string>
+    <string name="key_detail_add_subkey_size_label">Schlüsselgröße</string>
+    <string name="key_detail_add_subkey_level_label">Sicherheitsstufe</string>
+    <string name="keyring_generate_algorithm_group_rsa_ecdsa">RSA, ECDSA und LibrePGP</string>
+    <string name="keyring_generate_granular_certify_only_caption">Für einen Sicherheitsschlüssel: Der Hauptschlüssel beglaubigt nur und bleibt außerhalb der Karte. Signieren, Verschlüsseln und Authentifizieren übernehmen Unterschlüssel.</string>
+    <string name="keyring_generate_granular_fixed_v6">Ein v6-Hauptschlüssel beglaubigt nur, daher erhält der Schlüssel immer %1$s.</string>
+    <string name="keyring_generate_granular_fixed_signing">Der Hauptschlüssel beglaubigt nur, daher wird zum Signieren %1$s hinzugefügt.</string>
+    <string name="keyring_generate_granular_remove_cd">Unterschlüssel entfernen</string>
+    <plurals name="keyring_generate_granular_dropped_named">
+        <item quantity="one">Entfernt, weil der gewählte Hauptschlüssel ihn nicht aufnehmen kann: %1$s.</item>
+        <item quantity="other">Entfernt, weil der gewählte Hauptschlüssel sie nicht aufnehmen kann: %1$s.</item>
+    </plurals>
+    <!-- 4.8.2 (item 1): X25519 key agreement through the provider (StegPony). -->
+    <string name="provider_x25519_title">Schlüsselvereinbarung erlauben?</string>
+    <string name="provider_x25519_body">%1$s möchte deinen Verschlüsselungsschlüssel für eine X25519-Schlüsselvereinbarung verwenden. Erlaube das nur, wenn du den Vorgang gerade selbst in %1$s gestartet hast.</string>
+    <string name="provider_x25519_key">Schlüssel: %1$s\n%2$s</string>
+    <string name="provider_x25519_count">Vereinbarungen: %1$d</string>
+    <string name="provider_x25519_card_body">%1$s möchte den Verschlüsselungsschlüssel auf deinem Hardware-Schlüssel für eine X25519-Schlüsselvereinbarung verwenden. Erlaube das nur, wenn du den Vorgang gerade selbst in %1$s gestartet hast. Gib die Karten-PIN ein und halte den Schlüssel dann an die Rückseite deines Telefons.</string>
 </resources>

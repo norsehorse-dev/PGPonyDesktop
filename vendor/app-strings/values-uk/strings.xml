@@ -185,6 +185,8 @@
     <string name="settings_more_passpony_subtitle">Ваше сховище pass і passage у кишені</string>
     <string name="settings_more_relaypony_subtitle">Зашифроване передавання файлів з телефона на телефон</string>
     <string name="settings_more_scrubpony_subtitle">Видаліть із зображень метадані, що вас ідентифікують. Жоден піксель не змінюється.</string>
+    <string name="settings_more_tappony_subtitle">Прикладіть NFC-мітку й надішліть її ідентифікатор і вміст на власний сервер. Без облікового запису, без хмари.</string>
+    <string name="settings_more_hashpony_subtitle">Обчислюйте й перевіряйте хеші файлів так само, як sha256sum: з файлами контрольних сум, перевіркою папок і всіма поширеними алгоритмами.</string>
     <string name="settings_more_source_title">Рушій з відкритим кодом</string>
     <string name="settings_more_source_subtitle">PGPonyCore на GitHub, криптографічне ядро, що пройшло аудит</string>
     <string name="settings_more_appsource_title">Вихідний код</string>
@@ -218,6 +220,10 @@
 
     <!-- ── Appearance section (Phase A12) ───────────────────────────── -->
     <string name="settings_appearance_theme_label">Тема</string>
+    <string name="settings_tabs_label">Вкладки нижньої панелі</string>
+    <string name="settings_tabs_help">Вимкніть вкладку, якою ви не користуєтеся. «Зв’язка ключів» і «Налаштування» показуються завжди.</string>
+    <string name="settings_tabs_shown">Показана</string>
+    <string name="settings_tabs_hidden">Прихована</string>
     <string name="settings_appearance_theme_system">Системна</string>
     <string name="settings_appearance_theme_light">Світла</string>
     <string name="settings_appearance_theme_dark">Темна</string>
@@ -258,6 +264,8 @@
     <string name="settings_protect_destructive_subtitle">Вимагати автентифікацію пристрою перед видаленням ключа, вилученням підключа або очищенням усіх даних. Діалоги підтвердження діють і тоді, коли цей параметр вимкнено.</string>
     <string name="settings_disable_destructive_title">Приховати руйнівні дії</string>
     <string name="settings_disable_destructive_subtitle">Приховує видалення ключа, вилучення підключа, вилучення ідентифікатора користувача та очищення всіх даних для тих, хто ними ніколи не користується. Відкликання залишається доступним. За замовчуванням вимкнено.</string>
+    <string name="settings_block_screenshots_title">Блокувати знімки екрана</string>
+    <string name="settings_block_screenshots_subtitle">Блокує знімки, запис і демонстрацію екрана в усіх вікнах PGPony. Екран коду відновлення резервної копії блокується завжди.</string>
     <string name="settings_security_confirm_destructive_title">Підтвердьте зміну блокування руйнівних дій</string>
     <string name="settings_data_clear_key_list_header_format">Ключі, які буде остаточно знищено (%1$d):</string>
     <string name="settings_data_clear_type_word">ВИДАЛИТИ</string>
@@ -287,7 +295,7 @@
     <string name="settings_about_openpgp_label">Стандарт OpenPGP</string>
     <string name="settings_about_openpgp_value">RFC 4880 і 9580</string>
     <string name="settings_about_crypto_label">Криптобібліотека</string>
-    <string name="settings_about_crypto_value">Bouncy Castle 1.85</string>
+    <string name="settings_about_crypto_value">Bouncy Castle 1.87</string>
     <string name="settings_about_replay_onboarding_title">Знову показати вітальний тур</string>
     <string name="settings_about_replay_onboarding_subtitle">Ще раз переглянути вступ, який показується під час першого запуску</string>
     <string name="settings_about_reset_tips_title">Скинути підказки</string>
@@ -468,6 +476,7 @@
     <string name="verify_file_pick_signature_label">Вибрати підпис (.sig/.asc)</string>
     <string name="verify_file_verify_button">Перевірити</string>
     <string name="verify_file_error_pick_both">Виберіть і оригінальний файл, і його підпис.</string>
+    <string name="verify_file_error_unreadable">PGPony не вдалося прочитати %1$s (%2$s). Виберіть файл ще раз або спочатку збережіть його на телефоні й виберіть звідти.</string>
 
     <!-- ── File picker (decrypt) ────────────────────────────────────── -->
     <string name="decrypt_file_choose">Вибрати зашифрований файл</string>
@@ -611,6 +620,8 @@
     <string name="keyring_generate_email_label">Ел. пошта (необов’язково)</string>
     <string name="settings_offer_publish_title">Пропонувати публікацію нових ключів</string>
     <string name="settings_offer_publish_subtitle">Після створення ключа пропонувати опублікувати його на серверах ключів. Вимкніть, щоб створення ключів залишалося повністю локальним.</string>
+    <string name="settings_keyring_drag_title">Змінювати порядок ключів перетягуванням</string>
+    <string name="settings_keyring_drag_subtitle">Показувати маркер, яким можна перетягувати ключі й задавати власний порядок. Вимкніть, щоб порядок не змінювався випадково.</string>
     <string name="keyring_generate_algorithm_label">Алгоритм</string>
     <string name="keyring_generate_algorithm_caption_v6">OpenPGP v6 (RFC 9580). Сучасний формат з окремим підключем для підпису та підтримкою апаратних ключів. Виберіть тип v4, якщо ваші отримувачі користуються старішими програмами.</string>
     <string name="keyring_generate_algorithm_caption_ed25519">Швидкі компактні ключі на еліптичних кривих (OpenPGP v4). Широко підтримуються. Добрий вибір за замовчуванням.</string>
@@ -619,7 +630,6 @@
     <string name="keyring_generate_algorithm_group_classical">Класичні</string>
     <string name="keyring_generate_algorithm_group_pqc">Постквантові</string>
     <string name="keyring_generate_algorithm_group_interop">Взаємодія / сумісність</string>
-    <string name="keyring_generate_algorithm_group_advanced">Розширені / сумісність</string>
     <string name="keyring_generate_algorithm_caption_pqc_v4">Постквантове шифрування з найширшим охопленням. Стандартний ключ v4 Ed25519, який уже підтримує кожен інструмент OpenPGP, містить постквантовий підключ шифрування ML-KEM-768 поряд із класичним, тож старіші програми все одно можуть шифрувати для вас, а сучасні інструменти використовують ML-KEM. Рекомендований вибір для постквантового шифрування, що працює з реальними співрозмовниками. Резервне копіювання закритого ключа для такого типу ключа поки що недоступне.</string>
     <string name="keyring_generate_algorithm_caption_pqc_sign">Повністю постквантовий, без класичного запасного варіанта: основний ключ підпису ML-DSA разом з підключем шифрування ML-KEM на сучасному ключі v6 (RFC 9980). І підпис, і шифрування стійкі до квантових атак, а оскільки ключ не містить слабшого класичного підключа, понизити захист немає до чого. Використовувати його можуть лише сучасні програми OpenPGP.</string>
     <string name="keyring_generate_algorithm_caption_pqc_librepgp">Лише для взаємодії з GnuPG / LibrePGP. Це формат LibrePGP, який використовує GnuPG 2.5.x: ML-KEM (який GnuPG досі називає Kyber) разом з еліптичною кривою; gpg показує такі ключі як ky768_cv25519 і ky1024_cv448. Фактично він працює лише з GnuPG і не має широкої сумісності, тому вибирайте його тільки для обміну ключами з GnuPG. Для ширшого охоплення використовуйте натомість постквантовий варіант RFC 9980. ML-KEM-1024 є варіантом підвищеної стійкості.</string>
@@ -727,6 +737,7 @@
     <string name="import_duplicate_view_key">Переглянути ключ</string>
     <string name="import_result_merged">Цей ключ уже був у вашій зв’язці ключів. Його оновлено новішим ключовим матеріалом.</string>
     <string name="import_result_already_in_keyring">Цей ключ уже є у вашій зв’язці ключів.</string>
+    <string name="import_result_restored_key_pair">Цей ключ був у розділі «Нещодавно видалені» і повернувся до вашої зв’язки ключів разом зі своїм закритим ключем. Щоб залишити лише відкритий ключ, видаліть цей ключ, застосуйте до нього «Видалити назавжди» в розділі «Нещодавно видалені», а потім знову імпортуйте відкритий ключ.</string>
     <string name="import_result_own_key_updated">Вашу пару ключів оновлено новішими самопідписами з цієї копії (налаштування, термін дії або прив’язки).</string>
     <string name="import_duplicate_own_key_note">Це ваша пара ключів. Імпорт додає лише самопідписи, новіші за наявні у вас, а в цій копії таких немає.</string>
 
@@ -762,6 +773,7 @@
     <string name="key_detail_detail_format">Формат</string>
     <string name="key_detail_detail_format_v6">OpenPGP v6 · RFC 9580</string>
     <string name="key_detail_detail_format_v4">OpenPGP v4 · RFC 4880</string>
+    <string name="key_detail_detail_format_v4_v5_subkey">OpenPGP v4 · підключ LibrePGP v5</string>
     <string name="key_detail_detail_created">Створено</string>
     <string name="key_detail_detail_drive_backup">Резервна копія на Диску</string>
     <string name="key_detail_detail_drive_backup_enabled">Увімкнено</string>
@@ -919,8 +931,6 @@
     <string name="key_detail_add_subkey_type_rsa_4096_encrypt">RSA 4096 (шифрування)</string>
     <string name="key_detail_add_subkey_type_ed25519_sign">Ed25519 (підпис)</string>
     <string name="key_detail_add_subkey_type_x25519_encrypt">X25519 (шифрування)</string>
-    <string name="key_detail_add_subkey_group_classical">Класичні</string>
-    <string name="key_detail_add_subkey_group_pq">Постквантові</string>
     <string name="key_detail_add_subkey_type_mlkem768">ML-KEM-768 (шифрування)</string>
     <string name="key_detail_add_subkey_type_mlkem1024">ML-KEM-1024 (шифрування)</string>
     <string name="key_detail_add_subkey_type_mldsa65">ML-DSA-65 (підпис)</string>
@@ -984,6 +994,8 @@
     <string name="export_passphrase_label">Захистити цей експорт парольною фразою (необов’язково)</string>
     <string name="export_private_gpg_compat_label">Формат, сумісний з GnuPG</string>
     <string name="export_private_gpg_compat_caption">Формувати композитний ключ у вигляді, якого очікує GnuPG (GPG4WIN), щоб його можна було туди імпортувати. Для інших застосунків залиште вимкненим.</string>
+    <string name="export_private_subkeys_only_label">Лише підключі</string>
+    <string name="export_private_subkeys_only_caption">Не включати закритий основний ключ, як це робить gpg --export-secret-subkeys. Копія працює лише через свої підключі: вона не може сертифікувати ключі чи змінювати ключ, а підписує, лише якщо має підключ для підпису.</string>
     <string name="export_passphrase_backup_label">Захистити резервну копію парольною фразою (необов’язково; ігнорується, якщо ключ уже має парольну фразу)</string>
     <string name="export_passphrase_confirm_label">Підтвердьте парольну фразу експорту</string>
     <string name="export_passphrase_mismatch">Парольні фрази не збігаються.</string>
@@ -1011,6 +1023,7 @@
     <!-- ── Export biometric prompt ─────────────────────────────────── -->
     <string name="key_detail_export_biometric_title">Підтвердьте свою особу</string>
     <string name="key_detail_export_biometric_subtitle">Пройдіть автентифікацію, щоб експортувати закритий ключ</string>
+    <string name="key_detail_export_private_passphrase_body">Введіть парольну фразу цього ключа, щоб експортувати його.</string>
 
     <!-- ── Status / snackbar messages ──────────────────────────────── -->
     <string name="key_detail_status_pub_copied">Відкритий ключ скопійовано в буфер обміну</string>
@@ -1169,7 +1182,7 @@
     <string name="faq_a_biometric_lock">Біометричне блокування не дає нікому, хто візьме ваш розблокований телефон, відкрити PGPony без автентифікації за відбитком пальця або обличчям.\n\nВоно НЕ додає криптографічного захисту вашим ключам. Ваші закриті ключі й так зашифровані під час зберігання. Біометричне блокування є лише бар’єром на рівні інтерфейсу.\n\nВи також можете ввімкнути параметр «Вимагати для розшифрування», який запитуватиме біометричну автентифікацію щоразу, коли ви розшифровуєте повідомлення. Скористайтеся ним, якщо побоюєтеся, що розблокований телефон потрапить до чужих рук.</string>
 
     <string name="faq_q_algorithms">Які алгоритми шифрування використовує PGPony?</string>
-    <string name="faq_a_algorithms">Нові ключі за замовчуванням використовують Ed25519 для підписів і Curve25519 для шифрування. Це ті самі еліптичні криві, що застосовуються в Signal, SSH і TLS 1.3.\n\nПовідомлення шифруються симетрично за допомогою AES-256 у режимі AEAD OCB (RFC 9580), а сеансовий ключ шифрується для відкритого ключа кожного отримувача.\n\nPGPony також може читати й імпортувати застарілі ключі RSA і DSA для сумісності зі старішими інсталяціями OpenPGP, але для нових ідентичностей створює лише сучасні ключі на основі еліптичних кривих.\n\nУся криптографія виконується бібліотекою Bouncy Castle 1.85, яка є галузевим стандартом, пройшла аудит і використовується в корпоративних та державних системах по всьому світу.</string>
+    <string name="faq_a_algorithms">Нові ключі за замовчуванням використовують Ed25519 для підписів і Curve25519 для шифрування. Це ті самі еліптичні криві, що застосовуються в Signal, SSH і TLS 1.3.\n\nПовідомлення шифруються симетрично за допомогою AES-256 у режимі AEAD OCB (RFC 9580), а сеансовий ключ шифрується для відкритого ключа кожного отримувача.\n\nPGPony також може читати й імпортувати застарілі ключі RSA і DSA для сумісності зі старішими інсталяціями OpenPGP, але для нових ідентичностей створює лише сучасні ключі на основі еліптичних кривих.\n\nУся криптографія виконується бібліотекою Bouncy Castle 1.87, яка є галузевим стандартом, пройшла аудит і використовується в корпоративних та державних системах по всьому світу.</string>
 
     <!-- ════════════════════════════════════════════════════════════════
          MainActivity tabs: adds Contacts (was missing earlier)
@@ -1189,7 +1202,7 @@
     <string name="security_info_block_algorithms_body">Нові ключі використовують Ed25519 для підпису і Curve25519 для шифрування. Це ті самі еліптичні криві, що застосовуються в Signal, SSH і TLS 1.3. Для симетричного шифрування використовується AES-256 у режимі AEAD OCB (RFC 9580).</string>
 
     <string name="security_info_block_library_title">Побудовано на Bouncy Castle</string>
-    <string name="security_info_block_library_body">Уся криптографія проходить через Bouncy Castle 1.85, криптографічну бібліотеку Java, яка є галузевим стандартом і використовується в корпоративних та державних системах по всьому світу. PGPony не створює власної криптографії.</string>
+    <string name="security_info_block_library_body">Уся криптографія проходить через Bouncy Castle 1.87, криптографічну бібліотеку Java, яка є галузевим стандартом і використовується в корпоративних та державних системах по всьому світу. PGPony не створює власної криптографії.</string>
 
     <string name="security_info_block_on_device_title">Усе залишається на вашому пристрої</string>
     <string name="security_info_block_on_device_body">Ваші ключі ніколи не залишають телефон, якщо ви явно ними не поділитеся. PGPony не має сервера, системи облікових записів чи аналітики. Для жодної з основних функцій шифрування застосунку не потрібен дозвіл на доступ до Інтернету.</string>
@@ -1653,6 +1666,19 @@
     <string name="card_scan_import_button">Імпортувати до зв’язки ключів</string>
     <string name="card_scan_importing">Імпорт…</string>
     <string name="card_scan_imported">Апаратний ключ імпортовано</string>
+    <string name="card_lookup_title">Знайти відкритий ключ цієї картки?</string>
+    <string name="card_lookup_url_body">Жоден ключ у вашій зв’язці ключів не містить ключів цієї картки. На картці вказано бажане джерело її відкритого ключа:</string>
+    <string name="card_lookup_url_or_servers">PGPony може завантажити його звідти або знайти на серверах ключів, заданих у Налаштуваннях.</string>
+    <string name="card_lookup_servers_body">Жоден ключ у вашій зв’язці ключів не містить ключів цієї картки. Знайти її відкритий ключ на серверах ключів, заданих у Налаштуваннях? Їм буде надіслано відбитки ключів картки.</string>
+    <string name="card_lookup_use_url">Використати цей URL</string>
+    <string name="card_lookup_use_servers">Використати сервери ключів</string>
+    <string name="card_lookup_look_up">Знайти</string>
+    <string name="card_lookup_skip">Не зараз</string>
+    <string name="card_lookup_found">Відкритий ключ знайдено й прив’язано до картки</string>
+    <string name="card_lookup_not_found">Відкритий ключ не знайдено. Картку додано без нього.</string>
+    <string name="card_lookup_mismatch">Знайдений ключ не містить ключів цієї картки. Картку додано без відкритого ключа.</string>
+    <string name="card_lookup_failed">Не вдалося зв’язатися з джерелом. Картку додано без відкритого ключа.</string>
+    <string name="card_lookup_no_servers">На жодному сервері ключів не ввімкнено «Пошук» у Налаштуваннях. Картку додано без відкритого ключа.</string>
     <string name="card_scan_scan_again">Сканувати знову</string>
     <string name="card_scan_back">Назад</string>
 
@@ -1665,16 +1691,16 @@
     <string name="card_mgmt_action_change_admin">Змінити PIN адміністратора</string>
     <string name="card_mgmt_action_unblock">Розблокувати PIN користувача</string>
     <string name="card_mgmt_action_factory_reset">Скинути картку до заводських налаштувань</string>
-    <string name="card_mgmt_admin_hint">PIN адміністратора (PW3) дозволяє виконувати операції керування. Значення за замовчуванням: 12345678. Щонайменше 8 цифр.</string>
-    <string name="card_mgmt_unblock_hint">Якщо PIN користувача заблоковано, задайте новий за допомогою PIN адміністратора. Щонайменше 6 цифр.</string>
+    <string name="card_mgmt_admin_hint">PIN адміністратора (PW3) дозволяє виконувати операції керування. Значення за замовчуванням: 12345678. Щонайменше 8 символів.</string>
+    <string name="card_mgmt_unblock_hint">Якщо PIN користувача заблоковано, задайте новий за допомогою PIN адміністратора. Щонайменше 6 символів.</string>
     <string name="card_mgmt_field_current_admin">Поточний PIN адміністратора</string>
     <string name="card_mgmt_field_new_admin">Новий PIN адміністратора</string>
     <string name="card_mgmt_field_admin">PIN адміністратора</string>
     <string name="card_mgmt_field_new_user">Новий PIN користувача</string>
     <string name="card_mgmt_field_confirm">Підтвердьте новий PIN</string>
     <string name="card_mgmt_error_mismatch">PIN-коди не збігаються.</string>
-    <string name="card_mgmt_error_admin_short">PIN адміністратора має містити щонайменше 8 цифр.</string>
-    <string name="card_mgmt_error_user_short">PIN користувача має містити щонайменше 6 цифр.</string>
+    <string name="card_mgmt_error_admin_short">PIN адміністратора має містити щонайменше 8 символів.</string>
+    <string name="card_mgmt_error_user_short">PIN користувача має містити щонайменше 6 символів.</string>
     <string name="card_mgmt_submit_then_tap">Продовжити, потім прикласти картку</string>
     <string name="card_mgmt_reset_warning">Це назавжди стирає ВСІ ключі та дані на картці й відновлює заводські PIN-коди. Цю дію неможливо скасувати. Робіть це лише з карткою, яку ви справді збираєтеся очистити.</string>
     <string name="card_mgmt_reset_confirm1">Скинути цю картку до заводських налаштувань</string>
@@ -1714,6 +1740,13 @@
     <string name="settings_pass_store_biometric_subtitle">Запитувати біометричне розблокування перед відкриттям сховища паролів.</string>
     <string name="settings_pass_store_open_title">Відкрити сховище паролів</string>
     <string name="settings_pass_store_open_subtitle">Переглядайте імпортовані сховища.</string>
+    <string name="passpony_notice_title">Для автозаповнення та редагування використовуйте PassPony</string>
+    <string name="passpony_notice_body">PGPony лише читає сховища pass і не отримає нових функцій Сховища паролів. PassPony, також від NorseHorse, автоматично заповнює дані в застосунках, редагує записи, синхронізує через git і показує одноразові коди. Він може використовувати ключі, які у вас уже є в PGPony.</string>
+    <string name="passpony_notice_short">PGPony лише читає сховища pass. PassPony додає автозаповнення, редагування та синхронізацію і може використовувати ваші ключі PGPony.</string>
+    <string name="passpony_notice_open">Відкрити PassPony</string>
+    <string name="passpony_notice_get">Отримати PassPony</string>
+    <string name="passpony_notice_hide">Сховати</string>
+    <string name="passpony_notice_keep">Продовжити в PGPony (лише читання)</string>
     <string name="pass_store_title">Сховище паролів</string>
     <string name="pass_back">Назад</string>
     <string name="pass_cancel">Скасувати</string>
@@ -1902,14 +1935,14 @@
     <!-- 4.0.0 Phase 9 (G9): "Until I clear it" PIN cache mode -->
     <string name="settings_card_pin_cache_until_cleared">Доки я не очищу</string>
     <string name="settings_session_until_locked">До блокування телефона</string>
-    <string name="settings_card_pin_cache_held_until_cleared">PIN запам’ятовано, доки ви його не очистите.</string>
+    <string name="settings_card_pin_cache_held_until_cleared">PIN запам’ятовано, доки ви його не очистите або телефон не перезавантажиться.</string>
     <!-- RC3 §J (#15): provider passphrase-cache duration picker. Duration chips,
          "Remember for", and "Clear now" reuse the card-PIN strings above. -->
     <string name="settings_passphrase_cache_title">Запам’ятовувати парольні фрази ключів</string>
-    <string name="settings_passphrase_cache_subtitle">Зберігати парольні фрази, введені для підключених застосунків, у пам’яті протягом вибраного часу. Ніколи не записуються на диск; очищуються після введення неправильної парольної фрази або закриття застосунку.</string>
+    <string name="settings_passphrase_cache_subtitle">Зберігати парольні фрази, введені для підключених застосунків, у пам’яті протягом вибраного часу. Ніколи не записуються на диск; очищуються після введення неправильної парольної фрази, закриття застосунку або перезавантаження телефону.</string>
     <string name="settings_passphrase_cache_countdown_format">Парольну фразу запам’ятовано. Очиститься через %1$s</string>
     <string name="settings_passphrase_cache_none_held">Сам PGPony нічого не запам’ятав. Парольні фрази, введені для поштових та інших під’єднаних застосунків, зберігаються окремо, і «Очистити зараз» стирає й їх.</string>
-    <string name="settings_passphrase_cache_held_until_cleared">Парольну фразу запам’ятовано, доки ви її не очистите.</string>
+    <string name="settings_passphrase_cache_held_until_cleared">Парольну фразу запам’ятовано, доки ви її не очистите або телефон не перезавантажиться.</string>
     <!-- 4.0.0 Phase 9b: settings parity (clear inputs, pubkey comment, licenses) -->
     <string name="settings_clear_inputs_title">Очищати введене після шифрування</string>
     <string name="settings_clear_inputs_subtitle">Стирати повідомлення, файли й паролі, коли ви закриваєте результат шифрування</string>
@@ -1986,7 +2019,7 @@
         <item quantity="many">PGPony запам’ятає її на %1$d годин лише на цьому пристрої.</item>
         <item quantity="other">PGPony запам’ятає її на %1$d години лише на цьому пристрої.</item>
     </plurals>
-    <string name="provider_passphrase_keep_until_cleared">PGPony запам’ятає її лише на цьому пристрої, доки ви не очистите її в налаштуваннях.</string>
+    <string name="provider_passphrase_keep_until_cleared">PGPony зберігатиме її в пам’яті цього пристрою, доки ви не очистите її в налаштуваннях або телефон не перезавантажиться.</string>
     <string name="provider_passphrase_keep_until_locked">PGPony запам’ятає її лише на цьому пристрої, до блокування телефона.</string>
     <string name="provider_passphrase_wrong">Неправильна парольна фраза. Спробуйте ще раз.</string>
     <string name="provider_passphrase_hint">Парольна фраза</string>
@@ -2076,6 +2109,7 @@
     <string name="settings_section_backup">Резервна копія</string>
     <string name="settings_backup_title">Резервна копія й відновлення</string>
     <string name="settings_backup_subtitle">Збережіть усю зв’язку ключів у зашифрований файл або відновіть її з такого файлу</string>
+    <string name="settings_backup_biometric_subtitle">Пройдіть автентифікацію, щоб створити резервну копію ключів</string>
     <string name="backup_screen_title">Резервна копія й відновлення</string>
     <string name="backup_menu_backup_title">Створити резервну копію зв’язки ключів</string>
     <string name="backup_menu_backup_subtitle">Зберегти всі ваші ключі в одному зашифрованому файлі</string>
@@ -2223,12 +2257,9 @@
     <string name="ssh_error_storage_recoverable">Система скинула захищене сховище ключів PGPony на цьому пристрої. Відкрийте PGPony, один раз розблокуйте цей ключ його парольною фразою і спробуйте ще раз.</string>
     <string name="ssh_error_storage_unreadable">Система скинула захищене сховище ключів PGPony на цьому пристрої, а цей ключ не має парольної фрази, за допомогою якої його можна відновити. Імпортуйте ключ у PGPony повторно.</string>
     <string name="ssh_keypicker_title">Виберіть ключ для SSH</string>
-    <string name="ssh_keypicker_empty">Жоден із ваших ключів не має підключа автентифікації SSH. У PGPony відкрийте пару ключів і додайте підключ автентифікації, а потім спробуйте ще раз.</string>
+    <string name="ssh_keypicker_empty">Жоден із ваших ключів не має підключа автентифікації SSH, і ключів SSH теж немає. У PGPony додайте підключ автентифікації до пари ключів або створіть ключ у розділі «Налаштування», «Ключі SSH», а потім спробуйте ще раз.</string>
     <string name="key_detail_action_copy_ssh_key">Копіювати відкритий ключ SSH</string>
     <string name="key_detail_ssh_key_copied">Відкритий ключ SSH скопійовано</string>
-    <string name="keyring_generate_ssh_auth_toggle">Додати підключ автентифікації SSH</string>
-    <string name="keyring_generate_ssh_auth_caption">Підключ для входу на сервери через SSH за допомогою мосту ssh-agent: RSA для ключа RSA, Ed25519 для будь-якого іншого ключа.</string>
-    <string name="keyring_generate_ssh_auth_failed">Ключ створено, але не вдалося додати підключ SSH: %1$s. Його можна додати в розділі «Відомості про ключ».</string>
     <!-- 4.6.0 (item 16): SSH from Termux via the OkcAgent fork -->
     <string name="ssh_help_title">SSH із Termux</string>
     <string name="ssh_help_row_subtitle">Використовуйте ключі PGPony з ssh і git у Termux</string>
@@ -2915,6 +2946,11 @@
     <string name="provider_review_dont_use_hint">Ключі з позначкою «Не використовувати» не пропонуються. Щоб шифрувати для такого ключа, змініть його рівень довіри в PGPony.</string>
     <string name="provider_review_no_keys">У PGPony немає ключів для вибору. Спершу імпортуйте відкритий ключ отримувача в PGPony.</string>
     <string name="provider_review_confirm">Зашифрувати для вибраних</string>
+    <!-- 4.8.1: the public key picker, for an app that asks for keys without naming an address. -->
+    <string name="provider_pick_title">Вибір відкритих ключів</string>
+    <string name="provider_pick_intro">%1$s запитує в PGPony відкриті ключі. Виберіть, які з них передати, або скасуйте.</string>
+    <string name="provider_pick_no_keys">У PGPony немає відкритих ключів для вибору. Спершу імпортуйте ключ у PGPony.</string>
+    <string name="provider_pick_confirm">Вибрати</string>
     <string name="err_provider_review_key_unusable">Вибраний для цього повідомлення ключ не можна використати: %1$s. Надішліть повідомлення ще раз і виберіть отримувачів у PGPony.</string>
     <string name="import_method_github">GitHub</string>
     <string name="import_github_label">Користувач GitHub</string>
@@ -2996,6 +3032,9 @@
     <string name="key_detail_signing_subkey_option_format">Підключ %1$s, %2$s, створено %3$s</string>
     <string name="key_detail_signing_subkey_primary_format">Основний ключ %1$s, %2$s</string>
     <string name="key_detail_signing_subkey_pin_unusable">Вибраний вами підключ більше не може підписувати, тому PGPony підписує за автоматичним вибором.</string>
+    <string name="key_detail_ssh_subkey_title">Ключ для SSH</string>
+    <string name="key_detail_ssh_subkey_help">SSH використовує найновіший дійсний підключ автентифікації, якщо ви не виберете підключ тут. Вибраний підключ використовується, доки він дійсний; щойно термін його дії закінчиться або його буде відкликано, SSH повернеться до автоматичного вибору.</string>
+    <string name="key_detail_ssh_subkey_pin_unusable">Вибраний вами підключ більше не можна використовувати для SSH, тому PGPony використовує автоматичний вибір.</string>
 
     <!-- 4.7.0 RC4 (item 47, #78): re-importing your own key pair with secret keys under a new passphrase. -->
     <string name="import_replace_secrets_title">Використати закриті ключі з цього файлу</string>
@@ -3109,7 +3148,6 @@
     <string name="certifier_lookup_imported_body">Його сертифікації на цьому ключі буде перевірено повторно.</string>
     <string name="key_detail_refresh_sigs_menu">Оновити самопідписи</string>
     <string name="key_detail_refresh_sigs_title">Оновити самопідписи</string>
-    <string name="key_detail_refresh_sigs_body">Повторно підписує ідентифікатори користувача та прив’язки підключів цього ключа за допомогою SHA-256. Усі терміни дії залишаються без змін. Підключ, пропущений через те, що його прив’язка використовувала SHA-1, повернеться, якщо його закритий ключ є на цьому телефоні. Після цього опублікуйте ключ, щоб інші отримали нові підписи.</string>
     <string name="key_detail_refresh_sigs_action">Оновити</string>
     <string name="key_detail_refresh_sigs_done">Самопідписи оновлено.</string>
     <plurals name="key_detail_refresh_sigs_done_restored">
@@ -3160,4 +3198,216 @@
     <string name="provider_review_included_format">Уже включено для %1$s</string>
     <!-- 4.7.0 RC7, translated Oct 2026 -->
     <string name="exchange_qr_too_large_inline">Цей ключ завеликий для QR-коду. Скористайтеся кнопкою «Копіювати ключ» або «Вивантажити» нижче.</string>
+    <!-- 4.8.0 RC4 (#86) -->
+    <string name="key_detail_refresh_sigs_body_hash_choice">Повторно підписує ідентифікатори користувача та прив’язки підключів цього ключа за допомогою хешу, вибраного нижче. Усі терміни дії залишаються без змін. Підключ, пропущений через те, що його прив’язка використовувала SHA-1, повернеться, якщо його закритий ключ є на цьому телефоні. Після цього опублікуйте ключ, щоб інші отримали нові підписи.</string>
+    <string name="self_sig_hash_label">Хеш для нових підписів</string>
+    <string name="self_sig_hash_hint">Обидва варіанти безпечні. SHA-512 підходить для ключів RSA завдовжки 3072 біти й більше, а також для ключів, підписи яких уже його використовують.</string>
+    <string name="settings_signature_hash_label">Хеш підпису</string>
+    <string name="settings_signature_hash_help">Хеш, який використовується, коли ключ на цьому телефоні підписує текст або файли. Обидва варіанти безпечні. Ключі ECDSA та Ed448 і далі використовують довший хеш, коли він їм потрібен, а ключі на апаратному ключі безпеки підписують за допомогою SHA-256.</string>
+    <!-- 4.8.0 RC4 (4l) -->
+    <string name="keyring_generate_algorithm_caption_ecdsa">Підпис ECDSA і шифрування ECDH на тій самій кривій (OpenPGP v4). Ключі безпеки підтримують різні криві, тому перед перенесенням ключа перевірте, чи підтримує ваш ключ безпеки цю криву.</string>
+    <!-- 4.8.0 RC4 (#71) -->
+    <string name="err_card_primary_missing">Основного ключа немає в слоті підпису цього ключа безпеки, тому цим ключем безпеки цю зміну внести неможливо</string>
+    <string name="key_detail_add_subkey_card_note">Новий підключ створюється на цьому телефоні. Цей ключ підписує та розшифровує за допомогою ключа безпеки, тому перенесіть туди новий підключ через «Перенести на ключ безпеки», перш ніж ділитися ключем. Доти повідомлення, зашифровані для нового підключа шифрування, неможливо відкрити.</string>
+    <string name="key_detail_add_subkey_card_new_passphrase_hint">Закритий ключ нового підключа залишається на цьому телефоні, а жоден закритий ключ цього ключа тут ще не має парольної фрази. Задайте її, щоб захистити його.</string>
+    <!-- 4.8.0 RC5 (#106) -->
+    <string name="verify_file_multi_hint">Можна вибрати підпис і його файл разом або одразу кілька підписів і файлів. Кожен підпис зіставляється зі своїм файлом за назвою.</string>
+    <string name="verify_pair_signature_format">Підпис: %1$s</string>
+    <string name="verify_pair_file_not_picked">Файл, до якого належить цей підпис, не вибрано.</string>
+    <string name="verify_pair_several_files">Назві цього підпису відповідає більше ніж один вибраний файл.</string>
+    <string name="verify_pair_no_signature">Не перевірено: підпис для цього файлу не вибрано.</string>
+    <!-- 4.8.0 RC5 (#103) -->
+    <string name="process_text_encrypt_label">Зашифрувати в PGPony</string>
+    <string name="process_text_sign_label">Підписати в PGPony</string>
+    <string name="process_text_input_label">Виділений текст</string>
+    <string name="process_text_result_not_replaced">Цей текст не можна замінити там, де ви його виділили, тому результат показано тут: скопіюйте його або поділіться ним.</string>
+    <!-- 4.8.0 RC5 (#104) -->
+    <string name="settings_compress_large_title">Стискати великі файли</string>
+    <string name="settings_compress_large_subtitle">Стискати й файли понад 16 МБ. Це повільніше, а виграш залежить від файлу.</string>
+    <!-- 4.8.0 RC5 (4m) -->
+    <string name="keyring_reorder_menu">Змінити порядок ключів</string>
+    <string name="keyring_reorder_title">Змінити порядок ключів</string>
+    <!-- 4.8.0 RC5 (#72, #67) -->
+    <string name="share_target_action_sign_file_subtitle">Створити окремий підпис (.asc або .sig). Сам файл не зміниться.</string>
+    <string name="share_target_sign_result_subtitle">Зберігайте підпис разом із файлом, щоб інші могли перевірити, що файл надійшов від вас і його не змінено.</string>
+    <string name="share_target_action_restore_subtitle">Це резервна копія зв’язки ключів. Відкрийте «Відновити» й введіть її код відновлення.</string>
+
+    <!-- Public-key QR exchange controls and recovery feedback. -->
+    <string name="qr_density_normal">Звичайні точки</string>
+    <string name="qr_density_roomy">Більші точки</string>
+    <string name="qr_playback_slow">Повільніше</string>
+    <string name="qr_enlarge">Збільшити QR-код</string>
+    <string name="qr_render_small">Цей код замалий, щоб показати його тут. Зменште «Розмір елементів» у налаштуваннях телефона.</string>
+    <string name="qr_unsupported_version">Для цього QR-коду потрібна новіша версія PGPony. Оновіть застосунок або попросіть відправника поділитися ключем іншим способом.</string>
+    <string name="qr_integrity_error">Частини цього коду не підходять одна до одної. Відскануйте ключ знову.</string>
+    <string name="qr_enhanced_progress_format">Отримано %1$d із %2$d потрібних частин. Продовжуйте сканування.</string>
+    <string name="qr_camera_error">Не вдалося запустити камеру. Закрийте інші застосунки, що використовують камеру, і спробуйте знову.</string>
+    <string name="qr_retry">Спробувати знову</string>
+    <string name="qr_focus_hint">Торкніться коду для фокусування.</string>
+    <!-- 4.8.0 RC7 (item 1, provider) -->
+    <string name="ssh_keypicker_sshkey_kind">Ключ SSH, ML-DSA-44 + Ed25519 (експериментальний)</string>
+    <string name="ssh_error_sshkey_unreadable">Цей ключ SSH більше не вдається прочитати на цьому пристрої. У PGPony видаліть його та відновіть із резервної копії або імпортуйте повторно.</string>
+    <!-- 4.8.0 RC7 (item 1, SSH keys screen) -->
+    <string name="ssh_keys_title">Ключі SSH</string>
+    <string name="ssh_keys_row_subtitle">Експериментальні постквантові ключі SSH, що зберігаються на цьому телефоні</string>
+    <string name="ssh_keys_intro">Це постквантові ключі для входу через SSH типу ssh-mldsa44-ed25519, який в OpenSSH 10.6 увімкнено за замовчуванням. І серверу, і вашому клієнту ssh потрібен OpenSSH 10.6 або новіший. Ви користуєтеся ними з Termux через OkcAgent, як і іншими ключами SSH у PGPony.</string>
+    <string name="ssh_keys_experimental_label">Експериментальна функція</string>
+    <string name="ssh_keys_experimental_body">Формат ще може змінитися, і ключ, можливо, доведеться створити заново.</string>
+    <string name="ssh_keys_generate">Створити ключ</string>
+    <string name="ssh_keys_import">Імпортувати файл ключа</string>
+    <string name="ssh_keys_empty">Ключів SSH поки немає. Створіть ключ або імпортуйте файл ключа, створений командою ssh-keygen -t mldsa44-ed25519.</string>
+    <string name="ssh_keys_load_failed">Не вдалося прочитати ключі SSH на цьому телефоні.</string>
+    <string name="ssh_keys_created_format">Створено %1$s</string>
+    <string name="ssh_keys_copy_public">Копіювати відкритий ключ</string>
+    <string name="ssh_keys_share_public">Поділитися відкритим ключем</string>
+    <string name="ssh_keys_export_private">Експортувати закритий ключ</string>
+    <string name="ssh_keys_rename">Перейменувати</string>
+    <string name="ssh_keys_generate_title">Новий ключ SSH</string>
+    <string name="ssh_keys_rename_title">Перейменувати ключ SSH</string>
+    <string name="ssh_keys_label_field">Мітка</string>
+    <string name="ssh_keys_label_hint">Коментар у кінці рядка відкритого ключа</string>
+    <string name="ssh_keys_delete_title">Видалити цей ключ SSH?</string>
+    <string name="ssh_keys_delete_body">Ключ «%1$s» буде вилучено з цього телефона, і сервери, які знають лише цей ключ, перестануть вас пускати. Якщо він може знадобитися знову, спершу експортуйте його.</string>
+    <string name="ssh_keys_export_body">Файл ключа зберігається зашифрованим цією парольною фразою. ssh запитує її, коли ключ використовується.</string>
+    <string name="ssh_keys_import_pass_title">Цей файл ключа захищено парольною фразою</string>
+    <string name="ssh_keys_generated">Ключ SSH створено.</string>
+    <string name="ssh_keys_imported">Ключ SSH імпортовано.</string>
+    <string name="ssh_keys_already_held">Цей ключ уже є на цьому телефоні.</string>
+    <string name="ssh_keys_error_wrong_type">У цьому файлі ключ %1$s, а не ключ ssh-mldsa44-ed25519.</string>
+    <string name="ssh_keys_error_encryption">Цей файл ключа зашифровано у спосіб, який PGPony не може прочитати (%1$s).</string>
+    <string name="ssh_keys_error_malformed">Це не файл закритого ключа OpenSSH, або його пошкоджено.</string>
+    <string name="ssh_keys_error_not_found">Цього ключа SSH більше немає на цьому телефоні.</string>
+    <string name="ssh_keys_error_unreadable">Цей ключ SSH більше не вдається прочитати на цьому телефоні. Видаліть його та імпортуйте повторно.</string>
+    <string name="ssh_keys_error_generate">Не вдалося створити ключ SSH.</string>
+    <string name="ssh_keys_error_change">Не вдалося зберегти зміну ключа SSH.</string>
+    <string name="restore_ssh_added">Додано ключів SSH</string>
+    <plurals name="ssh_backup_skipped">
+        <item quantity="one">%1$d ключ SSH не вдалося прочитати й додати до цієї резервної копії.</item>
+        <item quantity="few">%1$d ключі SSH не вдалося прочитати й додати до цієї резервної копії.</item>
+        <item quantity="many">%1$d ключів SSH не вдалося прочитати й додати до цієї резервної копії.</item>
+        <item quantity="other">%1$d ключа SSH не вдалося прочитати й додати до цієї резервної копії.</item>
+    </plurals>
+    <!-- 4.8.0 RC8 (#115) -->
+    <string name="key_detail_trust_certified_by">Перевірено вашим ключем %1$s</string>
+    <string name="key_detail_trust_certified_by_uids">Перевірено вашим ключем %1$s для %2$s</string>
+    <!-- 4.8.0 RC10 (#115) -->
+    <string name="key_detail_trust_certified_by_introducer">Перевірено ключем %1$s, довіреним посередником для вашого ключа %2$s</string>
+    <string name="key_detail_trust_certified_by_introducer_uids">Перевірено для %3$s ключем %1$s, довіреним посередником для вашого ключа %2$s</string>
+    <!-- 4.8.0 RC8 (item 4n, recipient groups) -->
+    <string name="groups_title">Групи</string>
+    <string name="groups_new">Нова група</string>
+    <string name="groups_empty">Груп поки немає. Група об’єднує ключі під однією назвою, щоб на вкладці «Зашифрувати» додавати їх як отримувачів за один крок.</string>
+    <string name="groups_load_failed">Не вдалося прочитати групи.</string>
+    <string name="groups_error_save">Не вдалося зберегти зміни в групі.</string>
+    <plurals name="groups_member_count">
+        <item quantity="one">%1$d ключ</item>
+        <item quantity="few">%1$d ключі</item>
+        <item quantity="many">%1$d ключів</item>
+        <item quantity="other">%1$d ключа</item>
+    </plurals>
+    <plurals name="groups_member_deleted_count">
+        <item quantity="one">%1$d у розділі «Нещодавно видалені»</item>
+        <item quantity="few">%1$d у розділі «Нещодавно видалені»</item>
+        <item quantity="many">%1$d у розділі «Нещодавно видалені»</item>
+        <item quantity="other">%1$d у розділі «Нещодавно видалені»</item>
+    </plurals>
+    <string name="groups_name_label">Назва групи</string>
+    <string name="groups_name_blank">Введіть назву.</string>
+    <string name="groups_name_too_long">Максимум символів: %1$d.</string>
+    <string name="groups_name_taken">Група з такою назвою вже існує.</string>
+    <string name="groups_rename">Перейменувати</string>
+    <string name="groups_rename_title">Перейменувати групу</string>
+    <string name="groups_edit_keys">Змінити ключі</string>
+    <string name="groups_edit_keys_title">Ключі в групі «%1$s»</string>
+    <string name="groups_editor_no_keys">У вашій зв’язці ключів поки немає ключів.</string>
+    <string name="groups_delete_title">Видалити цю групу?</string>
+    <string name="groups_delete_body">Групу «%1$s» буде видалено. Ключі з неї залишаться у вашій зв’язці ключів.</string>
+    <string name="groups_keys_heading">Ключі</string>
+    <string name="groups_save_as_group">Зберегти як групу</string>
+    <plurals name="groups_pick_added">
+        <item quantity="one">Додано %1$d ключ із групи «%2$s».</item>
+        <item quantity="few">Додано %1$d ключі з групи «%2$s».</item>
+        <item quantity="many">Додано %1$d ключів із групи «%2$s».</item>
+        <item quantity="other">Додано %1$d ключа з групи «%2$s».</item>
+    </plurals>
+    <string name="groups_pick_none">Жоден ключ із групи «%1$s» зараз не можна використати.</string>
+    <string name="groups_pick_left_out">Не додано: %1$s</string>
+    <string name="groups_left_out_revoked">%1$s (відкликано)</string>
+    <string name="groups_left_out_expired">%1$s (термін минув)</string>
+    <string name="groups_left_out_no_certificate">%1$s (відкритого ключа ще немає)</string>
+    <string name="groups_left_out_deleted">%1$s (у розділі «Нещодавно видалені»)</string>
+    <string name="groups_left_out_missing">%1$s (немає у вашій зв’язці ключів)</string>
+    <string name="groups_status_revoked">Відкликано</string>
+    <string name="groups_status_expired">Термін минув</string>
+    <string name="groups_status_no_certificate">Відкритого ключа ще немає</string>
+    <string name="groups_status_deleted">У розділі «Нещодавно видалені»</string>
+    <string name="groups_status_missing">Немає у вашій зв’язці ключів</string>
+    <string name="key_detail_section_groups">Групи</string>
+    <string name="key_detail_groups_none">Цей ключ не входить до жодної групи.</string>
+    <string name="key_detail_groups_add">Додати до групи</string>
+    <string name="key_detail_groups_new">Нова група з цим ключем</string>
+    <string name="key_detail_groups_remove_cd">Вилучити з групи «%1$s»</string>
+    <string name="restore_groups_added">Додано груп</string>
+    <string name="restore_groups_merged">Поповнено груп</string>
+    <!-- 4.8.0 RC8 (#100) -->
+    <plurals name="qr_scan_missing_parts">
+        <item quantity="one">Ще бракує частини %1$s.</item>
+        <item quantity="few">Ще бракує частин %1$s.</item>
+        <item quantity="many">Ще бракує частин %1$s.</item>
+        <item quantity="other">Ще бракує частин %1$s.</item>
+    </plurals>
+    <plurals name="qr_too_large_parts">
+        <item quantity="one">Для QR-коду цього ключа потрібна %1$d частина. Максимум: %2$d.</item>
+        <item quantity="few">Для QR-коду цього ключа потрібні %1$d частини. Максимум: %2$d.</item>
+        <item quantity="many">Для QR-коду цього ключа потрібно %1$d частин. Максимум: %2$d.</item>
+        <item quantity="other">Для QR-коду цього ключа потрібно %1$d частини. Максимум: %2$d.</item>
+    </plurals>
+    <string name="qr_too_large_long_hint">Увімкніть «Довгі QR-коди» на вкладці «Налаштування», щоб показати ключ у вигляді коду до %1$d частин. Такі коди скануються лише в PGPony Android 4.8.0 або новішому.</string>
+    <!-- %1$s is the qr_too_large_parts sentence, followed by qr_too_large_long_hint when it applies. -->
+    <string name="qr_too_large_with_parts">Цей ключ завеликий для QR-коду. %1$s Скористайтеся функцією «Поділитися» або «Копіювати».</string>
+    <string name="settings_qr_long_codes_title">Довгі QR-коди</string>
+    <string name="settings_qr_long_codes_subtitle">Показувати ключ, що не вміщується в QR-код із %2$d частин, у вигляді коду до %1$d частин. Коди з понад %2$d частин скануються лише в PGPony Android 4.8.0 або новішому.</string>
+    <!-- 4.8.0 RC10 (#109) -->
+    <string name="key_detail_add_subkey_group_sign">Підпис</string>
+    <string name="key_detail_add_subkey_group_auth">Автентифікація</string>
+    <string name="key_detail_add_subkey_group_encrypt">Шифрування</string>
+    <string name="key_detail_add_subkey_type_ecdsa_sign">ECDSA %1$s (підпис)</string>
+    <string name="key_detail_add_subkey_type_ecdsa_auth">ECDSA %1$s (автентифікація)</string>
+    <string name="key_detail_add_subkey_type_ecdh_encrypt">ECDH %1$s (шифрування)</string>
+    <string name="key_detail_add_subkey_ecdsa_ssh_note">SSH підтримує ECDSA лише на кривих NIST. На цій кривій підключ автентифікації призначений для ключа безпеки.</string>
+    <!-- 4.8.0 RC11 (#109) -->
+    <string name="keyring_generate_auth_toggle">Підключ автентифікації</string>
+    <string name="keyring_generate_auth_caption">Додає %1$s для входу через SSH за допомогою мосту ssh-agent або через слот автентифікації ключа безпеки.</string>
+    <string name="keyring_generate_auth_caption_choice">Додає підключ автентифікації: на кривій %1$s для ключа безпеки або Ed25519 для SSH, де немає типу ключа для %1$s.</string>
+    <string name="keyring_generate_auth_same_curve">Та сама крива (для ключа безпеки)</string>
+    <string name="keyring_generate_auth_ed25519">Ed25519 (для SSH)</string>
+    <string name="keyring_generate_auth_failed">Ключ створено, але не вдалося додати підключ автентифікації: %1$s. Його можна додати в розділі «Відомості про ключ».</string>
+    <string name="keyring_generate_granular_primary_caption">Основний ключ: %1$s, OpenPGP v%2$d. Версія залежить від основного ключа: %3$s дає ключ v6, будь-який інший тип дає ключ v4.</string>
+    <string name="keyring_generate_granular_unavailable">Налаштування складу підключів потребує класичного основного ключа. Для постквантових підключів виберіть %1$s або %2$s, щоб додати підключ ML-KEM-768.</string>
+    <string name="keyring_generate_granular_include_default_caption_format">Додає %1$s, підключ шифрування, який цей тип ключа отримує за замовчуванням.</string>
+    <string name="keyring_generate_auth_caption_choice_on">У SSH немає типу ключа для %1$s. Виберіть, для чого потрібен цей підключ:</string>
+    <string name="keyring_generate_granular_card_note">Ключі безпеки підтримують різні криві, тому перед перенесенням ключа перевірте, чи підтримує ваш ключ безпеки криву %1$s.</string>
+    <string name="keyring_generate_granular_certify_only">Основний ключ лише для сертифікації</string>
+    <!-- 4.8.0 RC11 (#109): the subkey picker's rows, and the picker group for RSA, ECDSA and the LibrePGP keys. -->
+    <string name="key_detail_add_subkey_use_label">Призначення</string>
+    <string name="key_detail_add_subkey_curve_heading">Крива</string>
+    <string name="key_detail_add_subkey_size_label">Розмір ключа</string>
+    <string name="key_detail_add_subkey_level_label">Рівень безпеки</string>
+    <string name="keyring_generate_algorithm_group_rsa_ecdsa">RSA, ECDSA і LibrePGP</string>
+    <string name="keyring_generate_granular_certify_only_caption">Для ключа безпеки: основний ключ лише сертифікує й не переноситься на картку, а підпис, шифрування та автентифікацію виконують підключі.</string>
+    <string name="keyring_generate_granular_fixed_v6">Основний ключ v6 лише сертифікує, тому ключ завжди отримує %1$s.</string>
+    <string name="keyring_generate_granular_fixed_signing">Основний ключ лише сертифікує, тому для підпису додається %1$s.</string>
+    <string name="keyring_generate_granular_remove_cd">Вилучити підключ</string>
+    <plurals name="keyring_generate_granular_dropped_named">
+        <item quantity="one">Вилучено, бо вибраний основний ключ не може його містити: %1$s.</item>
+        <item quantity="few">Вилучено, бо вибраний основний ключ не може їх містити: %1$s.</item>
+        <item quantity="many">Вилучено, бо вибраний основний ключ не може їх містити: %1$s.</item>
+        <item quantity="other">Вилучено, бо вибраний основний ключ не може їх містити: %1$s.</item>
+    </plurals>
+    <!-- 4.8.2 (item 1): X25519 key agreement through the provider (StegPony). -->
+    <string name="provider_x25519_title">Дозволити узгодження ключів?</string>
+    <string name="provider_x25519_body">%1$s хоче використати ваш ключ шифрування для узгодження ключів X25519. Дозвольте це, лише якщо ви щойно розпочали цю дію в застосунку %1$s.</string>
+    <string name="provider_x25519_key">Ключ: %1$s\n%2$s</string>
+    <string name="provider_x25519_count">Кількість узгоджень: %1$d</string>
+    <string name="provider_x25519_card_body">%1$s хоче використати ключ шифрування на вашому апаратному ключі для узгодження ключів X25519. Дозвольте це, лише якщо ви щойно розпочали цю дію в застосунку %1$s. Введіть PIN картки, потім прикладіть ключ до задньої панелі телефона.</string>
 </resources>

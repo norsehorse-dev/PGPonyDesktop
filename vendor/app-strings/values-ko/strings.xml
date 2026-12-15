@@ -192,6 +192,8 @@
     <string name="settings_more_relaypony_subtitle">암호화된 파일 전송, 폰 대 폰</string>
     <string name="settings_more_scrubpony_title" translatable="false">ScrubPony</string>
     <string name="settings_more_scrubpony_subtitle">이미지에서 신원 메타데이터를 제거합니다. 픽셀은 그대로입니다.</string>
+    <string name="settings_more_tappony_subtitle">NFC 태그를 탭해 태그의 ID와 내용을 내 서버로 보냅니다. 계정도 클라우드도 없습니다.</string>
+    <string name="settings_more_hashpony_subtitle">sha256sum처럼 파일을 해시하고 검증합니다. 체크섬 파일, 폴더 검사, 널리 쓰이는 모든 알고리즘을 지원합니다.</string>
     <string name="settings_more_source_title">오픈 소스 엔진</string>
     <string name="settings_more_source_subtitle">GitHub의 PGPonyCore, 감사받은 암호 코어</string>
     <string name="settings_more_appsource_title">소스 코드</string>
@@ -225,6 +227,10 @@
 
     <!-- ── Appearance section (Phase A12) ───────────────────────────── -->
     <string name="settings_appearance_theme_label">테마</string>
+    <string name="settings_tabs_label">하단 바 탭</string>
+    <string name="settings_tabs_help">사용하지 않는 탭은 끌 수 있습니다. 키링과 설정은 항상 표시됩니다.</string>
+    <string name="settings_tabs_shown">표시</string>
+    <string name="settings_tabs_hidden">숨김</string>
     <string name="settings_appearance_theme_system">시스템</string>
     <string name="settings_appearance_theme_light">라이트</string>
     <string name="settings_appearance_theme_dark">다크</string>
@@ -281,7 +287,7 @@
     <string name="settings_about_openpgp_label">OpenPGP 표준</string>
     <string name="settings_about_openpgp_value">RFC 4880 + 9580</string>
     <string name="settings_about_crypto_label">암호 라이브러리</string>
-    <string name="settings_about_crypto_value">Bouncy Castle 1.85</string>
+    <string name="settings_about_crypto_value">Bouncy Castle 1.87</string>
     <string name="settings_about_replay_onboarding_title">환영 둘러보기 다시 보이기</string>
     <string name="settings_about_replay_onboarding_subtitle">첫 실행 인트로 다시 재생하기</string>
     <string name="settings_about_reset_tips_title">팁 초기화</string>
@@ -447,6 +453,7 @@
     <string name="verify_file_pick_signature_label">서명을 선택하세요 (.sig/.asc)</string>
     <string name="verify_file_verify_button">검증</string>
     <string name="verify_file_error_pick_both">원본 파일과 그의 서명을 둘 다 선택하세요.</string>
+    <string name="verify_file_error_unreadable">PGPony가 %1$s 파일을 읽지 못했습니다(%2$s). 다시 선택하거나, 먼저 휴대폰에 저장한 뒤 거기서 선택하세요.</string>
 
     <!-- ── File picker (decrypt) ────────────────────────────────────── -->
     <string name="decrypt_file_choose">암호화된 파일을 선택하세요</string>
@@ -678,6 +685,7 @@
     <string name="import_duplicate_view_key">키 보기</string>
     <string name="import_result_merged">이 키는 이미 키링에 있었습니다. 더 새로운 키 자료로 갱신되었습니다.</string>
     <string name="import_result_already_in_keyring">이 키는 이미 키링에 있습니다.</string>
+    <string name="import_result_restored_key_pair">이 키는 최근 삭제됨에 있었으며, 개인 키와 함께 키링으로 돌아왔습니다. 공개 키만 남기려면 이 키를 삭제하고, 최근 삭제됨에서 이 키에 ‘영구히 삭제’를 실행한 다음, 공개 키를 다시 가져오세요.</string>
     <string name="import_result_own_key_updated">이 사본에 있는 더 새로운 자체 서명(환경설정, 만료일 또는 바인딩)으로 키 쌍을 업데이트했습니다.</string>
     <string name="import_duplicate_own_key_note">내 키 쌍입니다. 가져오기는 이미 있는 것보다 새로운 자체 서명만 추가하며, 이 사본에는 그런 서명이 없습니다.</string>
 
@@ -709,6 +717,7 @@
     <string name="key_detail_detail_format">형식</string>
     <string name="key_detail_detail_format_v6">OpenPGP v6 · RFC 9580</string>
     <string name="key_detail_detail_format_v4">OpenPGP v4 · RFC 4880</string>
+    <string name="key_detail_detail_format_v4_v5_subkey">OpenPGP v4 · LibrePGP v5 보조 키</string>
     <string name="key_detail_detail_created">생성됨</string>
     <string name="key_detail_detail_drive_backup">드라이브 백업</string>
     <string name="key_detail_detail_drive_backup_enabled">활성화됨</string>
@@ -898,6 +907,8 @@
     <string name="export_passphrase_label">이 내보내기를 비밀구절로 보호 (선택)</string>
     <string name="export_private_gpg_compat_label">GnuPG 호환 형식</string>
     <string name="export_private_gpg_compat_caption">GnuPG(GPG4WIN)가 기대하는 합성 키 형태로 내보내, 그곳에서 가져올 수 있게 합니다. 다른 앱에서는 끄세요.</string>
+    <string name="export_private_subkeys_only_label">보조 키만</string>
+    <string name="export_private_subkeys_only_caption">gpg --export-secret-subkeys처럼 기본 키의 개인 키를 제외합니다. 이 사본은 보조 키로만 작동합니다. 키를 인증하거나 키를 변경할 수 없으며, 서명 보조 키가 있을 때만 서명할 수 있습니다.</string>
     <string name="export_passphrase_backup_label">백업을 비밀구절로 보호 (선택, 키에 이미 있으면 무시됩니다)</string>
     <string name="export_passphrase_confirm_label">내보내기 비밀구절 확인</string>
     <string name="export_passphrase_mismatch">비밀구절이 일치하지 않습니다.</string>
@@ -925,6 +936,7 @@
     <!-- ── Export biometric prompt ─────────────────────────────────── -->
     <string name="key_detail_export_biometric_title">신원 확인</string>
     <string name="key_detail_export_biometric_subtitle">개인 키를 내보내려면 인증하세요</string>
+    <string name="key_detail_export_private_passphrase_body">내보내려면 이 키의 비밀구절을 입력하세요.</string>
 
     <!-- ── Status / snackbar messages ──────────────────────────────── -->
     <string name="key_detail_status_pub_copied">공개 키가 클립보드에 복사되었습니다</string>
@@ -1082,7 +1094,7 @@
     <string name="faq_a_biometric_lock">생체 인증 잠금은 잠금 해제된 폰을 집어 든 누구도 지문이나 얼굴로 인증하지 않고는 PGPony를 열지 못하게 합니다.\n\n키에 암호학적 보호를 추가하지는 않습니다. 개인 키는 이미 저장 시 암호화되어 있습니다. 생체 인증 잠금은 UI 관문입니다.\n\n복호화할 때 요구도 켤 수 있는데, 메시지를 복호화할 때마다 생체 인증을 요구합니다. 다른 사람 손에 넘어간 잠금 해제된 폰이 걱정이라면 켜세요.</string>
 
     <string name="faq_q_algorithms">PGPony는 어떤 암호 알고리즘을 쓰나요?</string>
-    <string name="faq_a_algorithms">새 키는 기본적으로 서명에 Ed25519, 암호화에 Curve25519를 씁니다. Signal, SSH, TLS 1.3이 쓰는 것과 같은 타원 곡선입니다.\n\n메시지는 AES-256, AEAD OCB 모드(RFC 9580)로 대칭 암호화되며, 세션 키는 각 받는 사람의 공개 키로 암호화됩니다.\n\nPGPony는 오래된 OpenPGP 설치와의 상호 운용을 위해 고전 RSA와 DSA 키도 읽고 가져올 수 있지만, 새 신원에는 현대적인 곡선 기반 키만 생성합니다.\n\n모든 암호는 Bouncy Castle 1.85가 수행합니다. 전 세계 기업과 정부 시스템에서 감사받고 쓰이는 표준 라이브러리입니다.</string>
+    <string name="faq_a_algorithms">새 키는 기본적으로 서명에 Ed25519, 암호화에 Curve25519를 씁니다. Signal, SSH, TLS 1.3이 쓰는 것과 같은 타원 곡선입니다.\n\n메시지는 AES-256, AEAD OCB 모드(RFC 9580)로 대칭 암호화되며, 세션 키는 각 받는 사람의 공개 키로 암호화됩니다.\n\nPGPony는 오래된 OpenPGP 설치와의 상호 운용을 위해 고전 RSA와 DSA 키도 읽고 가져올 수 있지만, 새 신원에는 현대적인 곡선 기반 키만 생성합니다.\n\n모든 암호는 Bouncy Castle 1.87가 수행합니다. 전 세계 기업과 정부 시스템에서 감사받고 쓰이는 표준 라이브러리입니다.</string>
 
     <!-- ════════════════════════════════════════════════════════════════
          MainActivity tabs — adds Contacts (was missing earlier)
@@ -1102,7 +1114,7 @@
     <string name="security_info_block_algorithms_body">새 키는 서명에 Ed25519, 암호화에 Curve25519를 씁니다. Signal, SSH, TLS 1.3이 쓰는 것과 같은 타원 곡선입니다. 대칭 암호화는 AES-256, AEAD OCB 모드(RFC 9580)를 씁니다.</string>
 
     <string name="security_info_block_library_title">Bouncy Castle 기반</string>
-    <string name="security_info_block_library_body">모든 암호는 전 세계 기업과 정부 시스템에서 쓰이는 표준 자바 암호 라이브러리 Bouncy Castle 1.85를 거칩니다. PGPony는 자체 암호를 만들지 않습니다.</string>
+    <string name="security_info_block_library_body">모든 암호는 전 세계 기업과 정부 시스템에서 쓰이는 표준 자바 암호 라이브러리 Bouncy Castle 1.87를 거칩니다. PGPony는 자체 암호를 만들지 않습니다.</string>
 
     <string name="security_info_block_on_device_title">모든 것은 기기에 남습니다</string>
     <string name="security_info_block_on_device_body">명시적으로 공유하지 않는 한 키는 폰을 떠나지 않습니다. PGPony에는 서버, 계정 시스템, 분석이 없습니다. 핵심 암호화 기능에는 인터넷 권한이 필요하지 않습니다.</string>
@@ -1111,7 +1123,7 @@
     <string name="security_info_block_at_rest_body">개인 키는 androidx.security.crypto로 저장되며, Android Keystore가 생성하고 보호하는 마스터 키로 지켜집니다. 현대 기기에서 Keystore는 하드웨어 보안(Titan M, Secure Enclave 또는 동등물)으로 뒷받침됩니다.</string>
 
     <string name="security_info_block_biometric_title">선택적 생체 인증 잠금</string>
-    <string name="security_info_block_biometric_body">설정 및 보안에서 생체 인증 잠금을 켜면 PGPony를 열 때마다 지문이나 얼굴 잠금 해제를 요구합니다. 모든 복호화 작업마다 재인증을 요구하게 할 수도 있습니다.</string>
+    <string name="security_info_block_biometric_body">설정 &gt; 보안에서 생체 인증 잠금을 켜면 PGPony를 열 때마다 지문이나 얼굴 잠금 해제를 요구합니다. 모든 복호화 작업마다 재인증을 요구하게 할 수도 있습니다.</string>
 
     <string name="security_info_block_clipboard_title">클립보드 자동 비우기</string>
     <string name="security_info_block_clipboard_body">클립보드에 복사된 민감한 내용은 설정 가능한 시간 제한(기본 60초) 후 자동으로 지워져, 다른 앱이 읽을 수 있는 곳에 남지 않습니다.</string>
@@ -1564,6 +1576,19 @@
     <string name="card_scan_import_button">키링으로 가져오기</string>
     <string name="card_scan_importing">가져오는 중…</string>
     <string name="card_scan_imported">하드웨어 키 가져옴</string>
+    <string name="card_lookup_title">이 카드의 공개 키를 찾을까요?</string>
+    <string name="card_lookup_url_body">키링에 이 카드의 키를 가진 키가 없습니다. 카드에 공개 키의 기본 출처가 지정되어 있습니다:</string>
+    <string name="card_lookup_url_or_servers">PGPony가 그곳에서 가져오거나, 설정에 지정된 키 서버에서 조회할 수 있습니다.</string>
+    <string name="card_lookup_servers_body">키링에 이 카드의 키를 가진 키가 없습니다. 설정에 지정된 키 서버에서 이 카드의 공개 키를 조회할까요? 키 서버에 카드 키의 지문이 전송됩니다.</string>
+    <string name="card_lookup_use_url">이 URL 사용</string>
+    <string name="card_lookup_use_servers">키 서버 사용</string>
+    <string name="card_lookup_look_up">조회</string>
+    <string name="card_lookup_skip">나중에</string>
+    <string name="card_lookup_found">공개 키를 찾아 카드에 연결했습니다</string>
+    <string name="card_lookup_not_found">공개 키를 찾지 못했습니다. 공개 키 없이 카드를 추가했습니다.</string>
+    <string name="card_lookup_mismatch">찾은 키에 이 카드의 키가 없습니다. 공개 키 없이 카드를 추가했습니다.</string>
+    <string name="card_lookup_failed">출처에 연결할 수 없습니다. 공개 키 없이 카드를 추가했습니다.</string>
+    <string name="card_lookup_no_servers">설정에서 조회가 켜진 키 서버가 없습니다. 공개 키 없이 카드를 추가했습니다.</string>
     <string name="card_scan_scan_again">다시 스캔</string>
     <string name="card_scan_back">뒤로</string>
 
@@ -1576,16 +1601,16 @@
     <string name="card_mgmt_action_change_admin">관리자 PIN 변경</string>
     <string name="card_mgmt_action_unblock">사용자 PIN 잠금 해제</string>
     <string name="card_mgmt_action_factory_reset">카드 공장 초기화</string>
-    <string name="card_mgmt_admin_hint">관리자 PIN(PW3)은 관리 작업에 필요합니다. 기본값은 12345678이고 최소 8자리입니다.</string>
-    <string name="card_mgmt_unblock_hint">사용자 PIN이 잠겼다면 관리자 PIN으로 새 PIN을 설정하세요. 최소 6자리입니다.</string>
+    <string name="card_mgmt_admin_hint">관리자 PIN(PW3)은 관리 작업에 필요합니다. 기본값은 12345678이고 최소 8자입니다.</string>
+    <string name="card_mgmt_unblock_hint">사용자 PIN이 잠겼다면 관리자 PIN으로 새 PIN을 설정하세요. 최소 6자입니다.</string>
     <string name="card_mgmt_field_current_admin">현재 관리자 PIN</string>
     <string name="card_mgmt_field_new_admin">새 관리자 PIN</string>
     <string name="card_mgmt_field_admin">관리자 PIN</string>
     <string name="card_mgmt_field_new_user">새 사용자 PIN</string>
     <string name="card_mgmt_field_confirm">새 PIN 확인</string>
     <string name="card_mgmt_error_mismatch">PIN이 일치하지 않습니다.</string>
-    <string name="card_mgmt_error_admin_short">관리자 PIN은 8자리 이상이어야 합니다.</string>
-    <string name="card_mgmt_error_user_short">사용자 PIN은 6자리 이상이어야 합니다.</string>
+    <string name="card_mgmt_error_admin_short">관리자 PIN은 8자 이상이어야 합니다.</string>
+    <string name="card_mgmt_error_user_short">사용자 PIN은 6자 이상이어야 합니다.</string>
     <string name="card_mgmt_submit_then_tap">계속한 뒤 카드를 탭하세요</string>
     <string name="card_mgmt_reset_warning">카드의 모든 키와 데이터를 영구히 지우고 기본 PIN을 복원합니다. 되돌릴 수 없습니다. 지우고 싶은 카드에서만 실행하세요.</string>
     <string name="card_mgmt_reset_confirm1">이 카드 공장 초기화</string>
@@ -1625,6 +1650,13 @@
     <string name="settings_pass_store_biometric_subtitle">Password Store를 열기 전에 생체 인증 잠금 해제를 요구합니다.</string>
     <string name="settings_pass_store_open_title">비밀번호 저장소 열기</string>
     <string name="settings_pass_store_open_subtitle">가져온 저장소를 찾아봅니다.</string>
+    <string name="passpony_notice_title">자동 완성과 편집은 PassPony를 사용하세요</string>
+    <string name="passpony_notice_body">PGPony는 pass 저장소를 읽기만 하며, 비밀번호 저장소 기능에는 앞으로 새 기능이 추가되지 않습니다. 역시 NorseHorse가 만든 PassPony는 앱에서 자동 완성하고, 항목을 편집하고, git으로 동기화하며, 일회용 코드를 표시합니다. PGPony에 이미 있는 키를 그대로 사용할 수 있습니다.</string>
+    <string name="passpony_notice_short">PGPony는 pass 저장소를 읽기만 합니다. PassPony는 자동 완성, 편집, 동기화를 제공하며 PGPony 키를 사용할 수 있습니다.</string>
+    <string name="passpony_notice_open">PassPony 열기</string>
+    <string name="passpony_notice_get">PassPony 받기</string>
+    <string name="passpony_notice_hide">숨기기</string>
+    <string name="passpony_notice_keep">PGPony 리더 계속 사용</string>
     <string name="pass_store_title">비밀번호 저장소</string>
     <string name="pass_back">뒤로</string>
     <string name="pass_cancel">취소</string>
@@ -1811,14 +1843,14 @@
     <!-- 4.0.0 Phase 9 (G9) — "Until I clear it" PIN cache mode -->
     <string name="settings_card_pin_cache_until_cleared">내가 지울 때까지</string>
     <string name="settings_session_until_locked">폰이 잠길 때까지</string>
-    <string name="settings_card_pin_cache_held_until_cleared">내가 지울 때까지 PIN이 기억됩니다.</string>
+    <string name="settings_card_pin_cache_held_until_cleared">내가 지우거나 휴대폰이 다시 시작될 때까지 PIN이 기억됩니다.</string>
     <!-- RC3 §J (#15): provider passphrase-cache duration picker. Duration chips,
          "Remember for", and "Clear now" reuse the card-PIN strings above. -->
     <string name="settings_passphrase_cache_title">키 비밀구절 기억</string>
-    <string name="settings_passphrase_cache_subtitle">연결된 앱에서 입력한 비밀구절을 선택한 시간 동안 메모리에 유지합니다. 디스크에 저장되지 않고, 잘못된 비밀구절이나 앱 종료 시 지워집니다.</string>
+    <string name="settings_passphrase_cache_subtitle">연결된 앱에서 입력한 비밀구절을 선택한 시간 동안 메모리에 유지합니다. 디스크에 저장되지 않고, 잘못된 비밀구절, 앱 종료 또는 휴대폰 재시작 시 지워집니다.</string>
     <string name="settings_passphrase_cache_countdown_format">비밀구절 기억 중. %1$s 후 지워집니다</string>
     <string name="settings_passphrase_cache_none_held">PGPony 자체가 기억하는 비밀구절은 없습니다. 메일과 다른 연결된 앱에서 입력한 비밀구절은 따로 보관되며, 지금 비우기를 누르면 그것들도 잊습니다.</string>
-    <string name="settings_passphrase_cache_held_until_cleared">내가 지울 때까지 비밀구절이 기억됩니다.</string>
+    <string name="settings_passphrase_cache_held_until_cleared">내가 지우거나 휴대폰이 다시 시작될 때까지 비밀구절이 기억됩니다.</string>
     <!-- 4.0.0 Phase 9b: settings parity (clear inputs, pubkey comment, licenses) -->
     <string name="settings_clear_inputs_title">암호화 후 입력 지우기</string>
     <string name="settings_clear_inputs_subtitle">암호화 결과를 닫을 때 메시지, 파일, 비밀번호를 지웁니다</string>
@@ -1945,10 +1977,11 @@
     <string name="settings_section_backup">백업</string>
     <string name="settings_backup_title">백업 및 복구</string>
     <string name="settings_backup_subtitle">전체 키링을 암호화된 파일로 저장하거나 복원합니다</string>
+    <string name="settings_backup_biometric_subtitle">키를 백업하려면 인증하세요</string>
     <string name="backup_screen_title">백업 및 복구</string>
-    <string name="backup_menu_backup_title">내 키링 복구하기</string>
+    <string name="backup_menu_backup_title">내 키링 백업하기</string>
     <string name="backup_menu_backup_subtitle">모든 키를 하나의 암호화된 파일로 저장합니다</string>
-    <string name="backup_menu_restore_title">벡업 복구하기</string>
+    <string name="backup_menu_restore_title">백업에서 복구하기</string>
     <string name="backup_menu_restore_subtitle">.pgpony 백업 파일에서 키를 가져옵니다</string>
     <string name="backup_code_heading">당신의 복구 코드</string>
     <string name="backup_code_explain">이 코드가 백업을 여는 유일한 방법입니다. 적어서 안전한 곳에 보관하세요. PGPony가 복구해 드릴 수 없습니다.</string>
@@ -1984,7 +2017,7 @@
     <!-- 4.0.0 Phase 3 — OpenKeychain migration card -->
     <string name="okc_migration_title">OpenKeychain에서 오셨나요?</string>
     <string name="okc_migration_body">OpenKeychain에서 키를 내보낸 뒤 아래에서 그 파일을 고르세요. 모두 한 번에 가져와집니다. 암호화된 OpenKeychain 백업(.sec.pgp 파일)은 설정 → 백업 → 복원을 대신 쓰세요.</string>
-    <string name="okc_migration_onboarding_body">암호화된 OpenKeychain 백업은 \"백업에서 복원\"을, 내보낸 키 파일은 \"이미 키가 있습니다\"를 고르세요.</string>
+    <string name="okc_migration_onboarding_body">암호화된 OpenKeychain 백업은 \"백업 복구하기\"를, 내보낸 키 파일은 \"이미 키가 있습니다\"를 고르세요.</string>
     <!-- 4.3.0 (#26): change key passphrase -->
     <string name="key_detail_action_change_passphrase">비밀구절 바꾸기</string>
     <string name="change_passphrase_sheet_title">비밀구절 바꾸기</string>
@@ -2027,6 +2060,8 @@
     <string name="settings_protect_destructive_subtitle">키 삭제, 보조 키 제거, 모든 데이터 지우기 전에 기기 인증을 요구합니다. 이 기능이 꺼져 있어도 확인 대화상자는 계속 표시됩니다.</string>
     <string name="settings_disable_destructive_title">파괴적 작업 숨기기</string>
     <string name="settings_disable_destructive_subtitle">키 삭제, 보조 키 제거, 사용자 ID 제거, 모든 데이터 지우기를 전혀 사용하지 않는 사람을 위해 숨깁니다. 철회는 계속 사용할 수 있습니다. 기본값은 꺼짐입니다.</string>
+    <string name="settings_block_screenshots_title">스크린샷 차단</string>
+    <string name="settings_block_screenshots_subtitle">모든 PGPony 창에서 스크린샷, 화면 녹화, 화면 공유를 차단합니다. 백업 복구 코드 화면은 항상 차단됩니다.</string>
     <string name="settings_security_confirm_destructive_title">파괴적 작업 잠금 변경 확인</string>
     <string name="encrypt_pq_mixed_warning">포스트 양자의 약한 고리: %1$s 님은 이 메시지를 기존 암호화로 받게 되므로 메시지 전체가 포스트 양자 안전을 갖지 못합니다. 완전한 보호를 위해서는 모든 받는 사람에게 포스트 양자 키가 필요합니다.</string>
     <string name="encrypt_subkey_label">%1$s: 암호화 보조 키</string>
@@ -2043,10 +2078,11 @@
     <string name="key_card_default_badge">기본</string>
     <string name="settings_offer_publish_title">새 키 게시 제안</string>
     <string name="settings_offer_publish_subtitle">키를 생성한 후 키 서버에 게시하도록 제안합니다. 키 생성을 완전히 로컬로 유지하려면 끄세요.</string>
+    <string name="settings_keyring_drag_title">키를 끌어 순서 바꾸기</string>
+    <string name="settings_keyring_drag_subtitle">키를 끌어 사용자 지정 순서로 바꾸는 핸들을 표시합니다. 실수로 순서가 바뀌지 않게 하려면 끄세요.</string>
     <string name="keyring_generate_algorithm_group_classical">기존</string>
     <string name="keyring_generate_algorithm_group_pqc">포스트 양자</string>
     <string name="keyring_generate_algorithm_group_interop">상호 운용 / 호환성</string>
-    <string name="keyring_generate_algorithm_group_advanced">고급 / 호환성</string>
     <string name="keyring_generate_algorithm_caption_pqc_v4">가장 폭넓게 쓰이는 포스트 양자 암호화입니다. 모든 OpenPGP 도구가 이미 처리하는 표준 v4 Ed25519 키에 기존 보조 키와 함께 포스트 양자 ML-KEM-768 암호화 보조 키를 담아, 오래된 소프트웨어도 여전히 당신에게 암호화할 수 있고 최신 도구는 ML-KEM을 사용합니다. 실제 상대와 함께 쓰는 포스트 양자 암호화로 권장되는 선택입니다. 이 형식의 개인 키 백업은 아직 지원되지 않습니다.</string>
     <string name="keyring_generate_algorithm_caption_pqc_sign">기존 방식으로의 대체가 없는 완전한 포스트 양자입니다. 최신 v6 키(RFC 9980)의 ML-DSA 서명 신원과 ML-KEM 암호화 보조 키. 서명과 암호화 모두 양자 공격에 견디며, 키에 더 약한 기존 보조 키가 없어 하향될 대상이 없습니다. 최신 OpenPGP 소프트웨어만 사용할 수 있습니다.</string>
     <string name="keyring_generate_granular_toggle">고급: 보조 키 구성</string>
@@ -2071,8 +2107,6 @@
     <string name="key_detail_subkey_last_enc_body">이 키의 유일한 암호화 보조 키입니다. 제거하거나 철회하면 이 키로 암호화된 메시지를 받을 수 없게 됩니다. 그래도 계속할까요?</string>
     <string name="key_detail_subkey_last_enc_action">계속</string>
     <string name="key_detail_subkey_action_failed">보조 키 작업을 완료할 수 없습니다. 다시 시도하세요.</string>
-    <string name="key_detail_add_subkey_group_classical">기존</string>
-    <string name="key_detail_add_subkey_group_pq">포스트 양자</string>
     <string name="key_detail_add_subkey_type_mlkem768">ML-KEM-768 (암호화)</string>
     <string name="key_detail_add_subkey_type_mlkem1024">ML-KEM-1024 (암호화)</string>
     <string name="key_detail_add_subkey_type_mldsa65">ML-DSA-65 (서명)</string>
@@ -2125,7 +2159,7 @@
     <string name="revocation_result_publish_button">키 서버에 폐기 게시</string>
     <string name="keyring_generate_algorithm_experimental">지원 앱 제한적</string>
     <string name="keyring_generate_algorithm_experimental_note">이 키는 PGPony에서 완전히 작동합니다. 많은 다른 앱은 아직 포스트 양자 키를 읽지 못하며, 서로 호환되지 않는 두 가지 포스트 양자 형식이 쓰이고 있습니다.</string>
-    <string name="keyring_generate_algorithm_caption_pqc_sign_87">최고 보안 등급: v6 키(RFC 9980)의 ML-DSA-87 서명 ID와 ML-KEM-1024 암호화 하위 키입니다. 권장 선택인 ML-DSA-65 + ML-KEM-768보다 키가 크고 느립니다. 최신 OpenPGP 소프트웨어에서만 사용할 수 있습니다.</string>
+    <string name="keyring_generate_algorithm_caption_pqc_sign_87">최고 보안 등급: v6 키(RFC 9980)의 ML-DSA-87 서명 ID와 ML-KEM-1024 암호화 보조 키입니다. 권장 선택인 ML-DSA-65 + ML-KEM-768보다 키가 크고 느립니다. 최신 OpenPGP 소프트웨어에서만 사용할 수 있습니다.</string>
     <string name="key_detail_label_add">라벨 추가</string>
     <string name="keyring_same_identity_body">이 중 하나로 암호화하거나 신뢰하기 전에 지문을 비교하세요.</string>
     <string name="keyring_same_identity_created_format">생성 %1$s</string>
@@ -2149,7 +2183,7 @@
     <string name="import_url_error_http_format">서버 응답: HTTP %1$d</string>
     <string name="import_url_error_failed_format">링크를 가져오지 못했습니다: %1$s</string>
     <string name="import_preview_source_url_format">링크: %1$s</string>
-    <string name="key_detail_add_subkey_v6_note">Thunderbird와 GnuPG는 아직 v6 키를 읽지 못하므로 여기서 추가한 하위 키는 거기서 작동하지 않습니다.</string>
+    <string name="key_detail_add_subkey_v6_note">Thunderbird와 GnuPG는 아직 v6 키를 읽지 못하므로 여기서 추가한 보조 키는 거기서 작동하지 않습니다.</string>
     <string name="share_target_action_import">키 가져오기</string>
     <string name="share_target_action_import_subtitle">지문을 확인한 뒤 키링에 추가</string>
     <string name="share_target_action_import_encrypt">가져와서 이 키로 암호화</string>
@@ -2165,29 +2199,26 @@
     <string name="ssh_cardop_body">PGPony가 하드웨어 키의 인증 슬롯으로 SSH 로그인에 서명합니다. 카드 PIN을 입력한 다음 키를 휴대폰 뒷면에 대세요.</string>
     <string name="ssh_cardop_slot_mismatch">이 카드의 인증 슬롯에 선택한 SSH 키가 없습니다.</string>
     <string name="ssh_error_unsupported_algorithm">이 인증 키의 알고리즘은 SSH에 사용할 수 없습니다.</string>
-    <string name="ssh_error_storage_recoverable">이 기기에서 PGPony의 보안 키 저장소가 시스템에 의해 초기화되었습니다. PGPony를 열고 이 키를 암호문으로 한 번 잠금 해제한 뒤 다시 시도하세요.</string>
-    <string name="ssh_error_storage_unreadable">이 기기에서 PGPony의 보안 키 저장소가 시스템에 의해 초기화되었고, 이 키에는 복구할 암호문이 없습니다. PGPony에서 키를 다시 가져오세요.</string>
+    <string name="ssh_error_storage_recoverable">이 기기에서 PGPony의 보안 키 저장소가 시스템에 의해 초기화되었습니다. PGPony를 열고 이 키를 비밀구절으로 한 번 잠금 해제한 뒤 다시 시도하세요.</string>
+    <string name="ssh_error_storage_unreadable">이 기기에서 PGPony의 보안 키 저장소가 시스템에 의해 초기화되었고, 이 키에는 복구할 비밀구절이 없습니다. PGPony에서 키를 다시 가져오세요.</string>
     <string name="ssh_keypicker_title">SSH에 사용할 키 선택</string>
-    <string name="ssh_keypicker_empty">SSH 인증 하위 키가 있는 키가 없습니다. PGPony에서 키 쌍을 열고 인증 하위 키를 추가한 뒤 다시 시도하세요.</string>
+    <string name="ssh_keypicker_empty">SSH 인증 보조 키가 있는 키가 없고, SSH 키도 없습니다. PGPony에서 키쌍에 인증 보조 키를 추가하거나 ‘설정’의 ‘SSH 키’에서 키를 만든 뒤 다시 시도하세요.</string>
     <string name="key_detail_action_copy_ssh_key">SSH 공개 키 복사</string>
     <string name="key_detail_ssh_key_copied">SSH 공개 키를 복사했습니다</string>
-    <string name="keyring_generate_ssh_auth_toggle">SSH 인증 하위 키 추가</string>
-    <string name="keyring_generate_ssh_auth_caption">ssh-agent 브리지를 통해 SSH로 서버에 로그인하기 위한 하위 키입니다. RSA 키에는 RSA, 그 밖의 키에는 Ed25519를 사용합니다.</string>
-    <string name="keyring_generate_ssh_auth_failed">키가 생성되었지만 SSH 하위 키를 추가하지 못했습니다: %1$s. 키 세부 정보에서 추가할 수 있습니다.</string>
     <!-- 4.6.0 (item 16): SSH from Termux via the OkcAgent fork -->
     <string name="ssh_help_title">Termux에서 SSH</string>
     <string name="ssh_help_row_subtitle">Termux의 ssh와 git에서 PGPony 키 사용</string>
     <string name="ssh_help_body">PGPony는 Termux의 SSH 로그인에 서명할 수 있습니다. OkcAgent가 ssh의 요청을 PGPony에 전달하며, 개인 키는 PGPony 밖으로 나가지 않습니다.</string>
     <string name="ssh_help_get">PGPony용 OkcAgent 받기</string>
-    <string name="ssh_help_steps">1. 키에 인증 하위 키를 추가하세요 (키 세부 정보, 하위 키 추가). 키 세부 정보의 SSH 공개 키 복사로 서버 authorized_keys에 넣을 줄을 얻을 수 있습니다.
+    <string name="ssh_help_steps">1. 키에 인증 보조 키를 추가하세요 (키 세부 정보, 보조 키 추가). 키 세부 정보의 SSH 공개 키 복사로 서버 authorized_keys에 넣을 줄을 얻을 수 있습니다.
 2. 위 링크에서 OkcAgent를 설치하세요. 다른 OkcAgent가 있으면 먼저 제거하세요.
 3. OkcAgent에서 Settings, Crypto provider를 열어 PGPony를 선택하고 OkcAgent 알림을 허용하세요.
 4. OkcAgent에서 Add SSH key를 탭하고 키를 선택하세요.
 5. Termux에서 pkg install okc-agents를 실행한 뒤 eval $(okc-ssh-agent)를 실행하세요. 이제 ssh와 ssh를 통한 git이 내 키를 사용합니다.</string>
-    <string name="ssh_help_note">암호문과 보안 키 확인은 OkcAgent 알림으로 옵니다. ssh가 멈춘 것 같으면 알림을 확인하세요. GrapheneOS에서는 OkcAgent의 네트워크 권한도 켜세요. Termux가 로컬 연결로 OkcAgent에 접속하므로 권한이 없으면 ssh가 멈춥니다.</string>
+    <string name="ssh_help_note">비밀구절과 보안 키 확인은 OkcAgent 알림으로 옵니다. ssh가 멈춘 것 같으면 알림을 확인하세요. GrapheneOS에서는 OkcAgent의 네트워크 권한도 켜세요. Termux가 로컬 연결로 OkcAgent에 접속하므로 권한이 없으면 ssh가 멈춥니다.</string>
     <string name="key_detail_action_ssh_setup">Termux에서 SSH 설정</string>
     <!-- 4.6.0: API consent and SSH scope -->
-    <string name="ssh_error_dual_use_auth">이 키의 인증 하위 키는 서명도 할 수 있습니다. 키 세부 정보에서 인증 전용 하위 키를 추가하세요.</string>
+    <string name="ssh_error_dual_use_auth">이 키의 인증 보조 키는 서명도 할 수 있습니다. 키 세부 정보에서 인증 전용 보조 키를 추가하세요.</string>
     <string name="provider_consent_ssh_title">%1$s에 SSH를 허용할까요?</string>
     <string name="provider_consent_ssh_body">%1$s(%2$s)이(가) PGPony 인증 키로 SSH 서버에 로그인하려고 합니다. 메시지를 암호화, 복호화하거나 서명할 수는 없습니다.\n\n다음에 키를 선택하며, 이 앱은 그 키만 사용할 수 있습니다. 설정 → 연결된 앱에서 언제든지 제거할 수 있습니다.</string>
     <string name="ssh_keypicker_confirm">%1$s이(가) 이 키로 로그인하려고 합니다. 허용하려면 탭하세요.</string>
@@ -2221,7 +2252,7 @@
     <plurals name="provider_passphrase_keep_hours">
         <item quantity="other">PGPony가 이 기기에서만 %1$d 시간 동안 기억합니다.</item>
     </plurals>
-    <string name="provider_passphrase_keep_until_cleared">PGPony가 설정에서 지울 때까지 이 기기에서만 기억합니다.</string>
+    <string name="provider_passphrase_keep_until_cleared">PGPony가 설정에서 지우거나 휴대폰이 다시 시작될 때까지 이 기기의 메모리에 기억합니다.</string>
     <string name="provider_passphrase_keep_until_locked">PGPony가 폰이 잠길 때까지 이 기기에서만 기억합니다.</string>
     <string name="restore_settings_ask">이 백업에는 프락시와 키 서버 설정도 들어 있습니다. 적용할까요? 복구해도 기존 프락시가 꺼지는 일은 없으며, 신뢰 수준은 복구되지 않습니다.</string>
     <string name="restore_settings_apply">설정 적용</string>
@@ -2330,7 +2361,7 @@
     <string name="err_card_has_kdf_configured_but_no">카드에 KDF가 설정되어 있지만 %1$s PIN의 솔트가 없습니다</string>
     <string name="err_card_i_o_failed">카드 입출력에 실패했습니다: %1$s</string>
     <string name="err_card_kept_announcing_more_response_data">카드가 응답 데이터가 더 있다고 계속 알렸습니다</string>
-    <string name="err_card_moved_away_hold_still_try">카드가 멀어졌습니다. 카드를 움직이지 않게 잡고 다시 시도하세요</string>
+    <string name="err_card_moved_away_hold_still_try">카드가 인식 범위를 벗어났습니다. 카드를 움직이지 말고 다시 시도하세요</string>
     <string name="err_card_mute_did_not_answer">카드가 응답하지 않습니다</string>
     <string name="err_card_protocol_not_supported">지원되지 않는 카드 프로토콜입니다</string>
     <string name="err_card_rejected_corrected_le">카드가 수정된 Le를 거부했습니다</string>
@@ -2443,7 +2474,7 @@
     <string name="err_key_import_failed">키 가져오기 실패: %1$s</string>
     <string name="err_key_lives_hardware_key_so_user">이 키는 하드웨어 키에 있으므로, 카드 기반 키의 사용자 ID는 여기서 편집할 수 없습니다</string>
     <string name="err_key_lives_hardware_key_subkeys_can">이 키는 하드웨어 키에 있습니다. 카드 기반 키에는 여기서 보조 키를 추가할 수 없습니다</string>
-    <string name="err_key_lives_hardware_key_use_card">이 키는 하드웨어 키에 있습니다. 만료일을 편집하려면 카드 절차를 이용하세요.</string>
+    <string name="err_key_lives_hardware_key_use_card">이 키는 하드웨어 키에 저장되어 있습니다. 만료일을 변경하려면 카드 관리 기능을 사용하세요.</string>
     <string name="err_key_lives_hardware_key_user_ids">이 키는 하드웨어 키에 있습니다. 카드 기반 키의 사용자 ID는 여기서 편집할 수 없습니다</string>
     <string name="err_key_needs_its_passphrase_recover_before">이 키를 변경하려면 먼저 비밀구절로 키를 복구해야 합니다</string>
     <string name="err_key_not_found">키 %1$s을(를) 찾을 수 없습니다</string>
@@ -2477,7 +2508,7 @@
     <string name="err_no_encrypted_data_found_message">메시지에서 암호화된 데이터를 찾을 수 없습니다</string>
     <string name="err_no_encrypted_data_found_message_2">메시지에서 암호화된 데이터를 찾을 수 없습니다.</string>
     <string name="err_no_encryption_subkey_found">%1$s의 암호화 보조 키를 찾을 수 없습니다</string>
-    <string name="err_no_held_composite_secret_key_any">이 메시지의 복합 받는 사람 %1$s명 중 누구의 복합 개인 키도 보유하고 있지 않습니다</string>
+    <string name="err_no_held_composite_secret_key_any">이 메시지의 복합 키 받는 사람 %1$s명에 해당하는 복합 개인 키가 하나도 없습니다</string>
     <string name="err_no_held_librepgp_composite_secret_key">이 메시지의 복합 받는 사람 %1$s명 중 누구의 LibrePGP 복합 개인 키도 보유하고 있지 않습니다</string>
     <string name="err_no_input_data_provided">입력 데이터가 제공되지 않았습니다</string>
     <string name="err_no_key_id_request">요청에 키 ID가 없습니다</string>
@@ -2524,8 +2555,8 @@
     <string name="err_pgpony_does_not_have_permission_use">PGPony에 아직 이 USB 기기를 사용할 권한이 없습니다</string>
     <string name="err_pgpony_does_not_implement_yet_crypto">PGPony는 아직 %1$s 기능을 구현하지 않았습니다. 암호 작업은 다음 릴리스 단계에서 제공됩니다.</string>
     <string name="err_pgpony_offline_mode_no_network_request">PGPony 오프라인 모드가 켜져 있어 네트워크 요청을 보내지 않았습니다</string>
-    <string name="err_pgpony_s_secure_key_storage_device">이 기기에서 PGPony의 보안 키 저장소가 운영체제에 의해 무효화되었습니다. 접근을 복원하려면 PGPony를 열고 이 키를 비밀구절로 한 번 잠금 해제한 뒤 다시 시도하세요.</string>
-    <string name="err_pgpony_s_secure_key_storage_device_2">이 기기에서 PGPony의 보안 키 저장소가 운영체제에 의해 무효화되었고, 이 키에는 복구에 쓸 비밀구절이 없어 저장된 키 자료가 사라졌습니다. PGPony를 열고 키를 다시 가져오세요.</string>
+    <string name="err_pgpony_s_secure_key_storage_device">운영체제가 이 기기의 PGPony 보안 키 저장소를 무효화했습니다. PGPony를 열고 이 키의 비밀구절로 한 번 잠금을 해제하여 접근을 복구한 뒤 다시 시도하세요.</string>
+    <string name="err_pgpony_s_secure_key_storage_device_2">운영체제가 이 기기의 PGPony 보안 키 저장소를 무효화했습니다. 이 키에는 복구에 사용할 비밀구절이 없어 저장된 키 자료가 손실되었습니다. PGPony를 열고 키를 다시 가져오세요.</string>
     <string name="err_pgpony_supports_openpgp_api_versions_client">PGPony가 지원하는 OpenPGP API 버전은 %1$s-%2$s인데 클라이언트가 %3$s 버전을 보냈습니다</string>
     <string name="err_pgpony_supports_ssh_authentication_api_versi">PGPony가 지원하는 SSH 인증 API 버전은 %1$s인데 클라이언트가 %2$s 버전을 보냈습니다</string>
     <string name="err_pin_blocked_too_many_wrong_attempts">PIN이 잠겼습니다. 잘못 입력한 횟수가 너무 많습니다(0x6983)</string>
@@ -2548,7 +2579,7 @@
     <string name="err_reader_busy_automatic_sequence">리더가 자동 시퀀스를 실행하는 중입니다</string>
     <string name="err_reader_error_0x">리더 오류 0x%1$s</string>
     <string name="err_reader_hardware_error">리더 하드웨어 오류</string>
-    <string name="err_reader_kept_answering_sequence_while_was">시퀀스 %2$s 요청이 아직 처리되지 않았는데 리더가 계속 시퀀스 %1$s 응답을 보냈습니다</string>
+    <string name="err_reader_kept_answering_sequence_while_was">시퀀스 %2$s의 응답을 기다리는 동안 리더가 계속 시퀀스 %1$s로 응답했습니다</string>
     <string name="err_reader_missing_bulk_endpoints_ccid_requires">이 리더에는 CCID에 필요한 벌크 엔드포인트가 없습니다</string>
     <string name="err_reader_rejected_command">리더가 명령을 거부했습니다: %1$s</string>
     <string name="err_reader_returned_empty_response">리더가 빈 응답을 반환했습니다</string>
@@ -2667,7 +2698,7 @@
     <string name="err_v4_fingerprint_must_20_bytes">v4 지문은 20바이트여야 합니다</string>
     <string name="err_v4_fingerprint_must_exactly_20_bytes">v4 지문은 정확히 20바이트여야 하지만 %1$s바이트입니다</string>
     <string name="err_v4_key_supports_ml_kem_768">v4 키는 ML-KEM-768(알고리즘 35) 포스트 양자 보조 키만 지원합니다</string>
-    <string name="err_v6_granular_key_takes_ed25519_x25519">v6 개별 구성 키는 Ed25519/X25519 기존 방식 보조 키만 받습니다</string>
+    <string name="err_v6_granular_key_takes_ed25519_x25519">보조 키 구성을 지정하는 v6 키에는 기존 방식의 Ed25519/X25519 보조 키만 사용할 수 있습니다</string>
     <string name="err_verification_error">검증 오류: %1$s</string>
     <string name="err_wrapped_session_key_length_out_range">래핑된 세션 키 길이가 범위를 벗어났습니다</string>
     <string name="err_wrong_pin_no_tries_remaining_pin">PIN이 틀렸습니다. 남은 횟수가 없어 PIN이 잠겼습니다</string>
@@ -2862,6 +2893,11 @@
     <string name="provider_review_dont_use_hint">‘사용 안 함’으로 표시된 키는 목록에 나오지 않습니다. 그런 키로 암호화하려면 PGPony에서 신뢰 수준을 변경하세요.</string>
     <string name="provider_review_no_keys">선택할 키가 PGPony에 없습니다. 먼저 PGPony에서 받는 사람의 공개 키를 가져오세요.</string>
     <string name="provider_review_confirm">선택한 키로 암호화</string>
+    <!-- 4.8.1: the public key picker, for an app that asks for keys without naming an address. -->
+    <string name="provider_pick_title">공개 키 선택</string>
+    <string name="provider_pick_intro">%1$s에서 PGPony에 공개 키를 요청하고 있습니다. 전달할 키를 선택하거나 취소하세요.</string>
+    <string name="provider_pick_no_keys">선택할 공개 키가 PGPony에 없습니다. 먼저 PGPony에서 공개 키를 가져오세요.</string>
+    <string name="provider_pick_confirm">선택</string>
     <string name="err_provider_review_key_unusable">이 메시지에 선택된 키를 사용할 수 없습니다: %1$s. 메시지를 다시 보내고 PGPony에서 받는 사람을 선택하세요.</string>
     <string name="import_method_github">GitHub</string>
     <string name="import_github_label">GitHub 사용자</string>
@@ -2940,6 +2976,9 @@
     <string name="key_detail_signing_subkey_option_format">보조 키 %1$s, %2$s, %3$s에 생성됨</string>
     <string name="key_detail_signing_subkey_primary_format">기본 키 %1$s, %2$s</string>
     <string name="key_detail_signing_subkey_pin_unusable">선택한 보조 키로 더 이상 서명할 수 없으므로 PGPony는 자동 선택으로 서명합니다.</string>
+    <string name="key_detail_ssh_subkey_title">SSH에 사용할 키</string>
+    <string name="key_detail_ssh_subkey_help">여기서 보조 키를 선택하지 않으면 SSH는 유효한 인증 보조 키 중 가장 새로운 것을 사용합니다. 선택한 보조 키는 유효한 동안 사용되며, 만료되거나 철회되면 SSH는 자동 선택으로 돌아갑니다.</string>
+    <string name="key_detail_ssh_subkey_pin_unusable">선택한 보조 키를 더 이상 SSH에 사용할 수 없으므로 PGPony는 자동 선택을 사용합니다.</string>
 
     <!-- 4.7.0 RC4 (item 47, #78): re-importing your own key pair with secret keys under a new passphrase. -->
     <string name="import_replace_secrets_title">이 파일의 개인 키 사용</string>
@@ -3043,7 +3082,6 @@
     <string name="certifier_lookup_imported_body">이 키에 있는 해당 인증자의 인증이 다시 검증됩니다.</string>
     <string name="key_detail_refresh_sigs_menu">자체 서명 새로 고침</string>
     <string name="key_detail_refresh_sigs_title">자체 서명 새로 고침</string>
-    <string name="key_detail_refresh_sigs_body">이 키의 사용자 ID와 보조 키 바인딩에 SHA-256으로 다시 서명합니다. 만료일은 모두 그대로 유지됩니다. 바인딩에 SHA-1을 써서 빠졌던 보조 키는 그 개인 키가 이 폰에 있으면 복원됩니다. 다른 사람들도 새 서명을 받을 수 있도록 그다음에 키를 공개하세요.</string>
     <string name="key_detail_refresh_sigs_action">새로 고침</string>
     <string name="key_detail_refresh_sigs_done">자체 서명을 새로 고쳤습니다.</string>
     <plurals name="key_detail_refresh_sigs_done_restored">
@@ -3080,4 +3118,195 @@
     <string name="provider_review_included_format">%1$s을(를) 통해 이미 포함됨</string>
     <!-- 4.7.0 RC7, translated Oct 2026 -->
     <string name="exchange_qr_too_large_inline">이 키는 QR 코드에 담기 너무 큽니다. 대신 아래의 ‘키 복사’나 ‘올리기’를 사용하세요.</string>
+    <!-- 4.8.0 RC4 (#86) -->
+    <string name="key_detail_refresh_sigs_body_hash_choice">이 키의 사용자 ID와 보조 키 바인딩에 아래에서 고른 해시로 다시 서명합니다. 만료일은 모두 그대로 유지됩니다. 바인딩에 SHA-1을 써서 빠졌던 보조 키는 그 개인 키가 이 폰에 있으면 복원됩니다. 다른 사람들도 새 서명을 받을 수 있도록 그다음에 키를 공개하세요.</string>
+    <string name="self_sig_hash_label">새 서명에 쓸 해시</string>
+    <string name="self_sig_hash_hint">둘 다 안전합니다. SHA-512는 3072비트 이상의 RSA 키와, 서명에 이미 SHA-512를 쓰는 키에 알맞습니다.</string>
+    <string name="settings_signature_hash_label">서명 해시</string>
+    <string name="settings_signature_hash_help">이 휴대폰에 있는 키로 텍스트나 파일에 서명할 때 쓰는 해시입니다. 둘 다 안전합니다. ECDSA 및 Ed448 키는 필요한 경우 여전히 더 긴 해시를 쓰며, 보안 키에 있는 키는 SHA-256으로 서명합니다.</string>
+    <!-- 4.8.0 RC4 (4l) -->
+    <string name="keyring_generate_algorithm_caption_ecdsa">같은 곡선에서 ECDSA 서명과 ECDH 암호화를 쓰는 키 (OpenPGP v4). 보안 키마다 지원하는 곡선이 다르므로, 키를 옮기기 전에 사용하는 보안 키가 이 곡선을 지원하는지 확인하세요.</string>
+    <!-- 4.8.0 RC4 (#71) -->
+    <string name="err_card_primary_missing">기본 키가 이 보안 키의 서명 슬롯에 없으므로 이 보안 키로는 이 변경을 할 수 없습니다</string>
+    <string name="key_detail_add_subkey_card_note">새 보조 키는 이 폰에서 만들어집니다. 이 키는 보안 키로 서명하고 복호화하므로, 키를 공유하기 전에 ‘보안 키로 옮기기’를 사용해 새 보조 키를 보안 키에 옮기세요. 그때까지는 새 암호화 보조 키로 암호화된 메시지를 열 수 없습니다.</string>
+    <string name="key_detail_add_subkey_card_new_passphrase_hint">새 보조 키의 개인 키는 이 폰에 남는데, 여기 있는 이 키의 개인 키에는 아직 비밀구절이 없습니다. 이를 보호할 비밀구절을 정하세요.</string>
+    <!-- 4.8.0 RC5 (#106) -->
+    <string name="verify_file_multi_hint">서명과 그 파일을 함께 고르거나, 각각 여러 개를 고를 수 있습니다. 각 서명은 이름으로 해당 파일과 짝지어집니다.</string>
+    <string name="verify_pair_signature_format">서명: %1$s</string>
+    <string name="verify_pair_file_not_picked">이 서명의 파일을 선택하지 않았습니다.</string>
+    <string name="verify_pair_several_files">선택한 파일 중 둘 이상이 이 서명의 이름과 일치합니다.</string>
+    <string name="verify_pair_no_signature">검증되지 않음: 이 파일의 서명을 선택하지 않았습니다.</string>
+    <!-- 4.8.0 RC5 (#103) -->
+    <string name="process_text_encrypt_label">PGPony로 암호화</string>
+    <string name="process_text_sign_label">PGPony로 서명</string>
+    <string name="process_text_input_label">선택한 텍스트</string>
+    <string name="process_text_result_not_replaced">선택한 위치에서는 이 텍스트를 바꿀 수 없으므로, 복사하거나 공유할 수 있도록 결과를 여기에 표시합니다.</string>
+    <!-- 4.8.0 RC5 (#104) -->
+    <string name="settings_compress_large_title">큰 파일 압축</string>
+    <string name="settings_compress_large_subtitle">16 MB가 넘는 파일도 압축합니다. 속도가 느려지며, 효과는 파일에 따라 다릅니다.</string>
+    <!-- 4.8.0 RC5 (4m) -->
+    <string name="keyring_reorder_menu">키 순서 바꾸기</string>
+    <string name="keyring_reorder_title">키 순서 바꾸기</string>
+    <!-- 4.8.0 RC5 (#72, #67) -->
+    <string name="share_target_action_sign_file_subtitle">분리된 서명(.asc 또는 .sig)을 만듭니다. 파일 자체는 그대로 유지됩니다.</string>
+    <string name="share_target_sign_result_subtitle">파일이 내가 보낸 것이고 바뀌지 않았음을 다른 사람이 확인할 수 있도록 서명을 파일과 함께 보관하세요.</string>
+    <string name="share_target_action_restore_subtitle">키링 백업입니다. ‘복구’를 열고 복구 코드를 입력하세요.</string>
+
+    <!-- Public-key QR exchange controls and recovery feedback. -->
+    <string name="qr_density_normal">표준</string>
+    <string name="qr_density_roomy">큰 점</string>
+    <string name="qr_playback_slow">느리게 재생</string>
+    <string name="qr_enlarge">QR 코드 확대</string>
+    <string name="qr_render_small">이 코드는 너무 작아서 여기에 표시할 수 없습니다. 폰 설정에서 디스플레이 크기를 줄이세요.</string>
+    <string name="qr_unsupported_version">이 QR 코드에는 더 새로운 버전의 PGPony가 필요합니다. 앱을 업데이트하거나 발신자에게 다른 방법으로 키를 공유해 달라고 요청하세요.</string>
+    <string name="qr_integrity_error">이 코드의 부분들이 서로 맞지 않습니다. 키를 다시 스캔하세요.</string>
+    <string name="qr_enhanced_progress_format">필요한 %2$d\u00A0부 중 %1$d\u00A0부를 받았습니다. 계속 스캔하세요.</string>
+    <string name="qr_camera_error">카메라를 시작할 수 없습니다. 다른 카메라 앱을 닫고 다시 시도하세요.</string>
+    <string name="qr_retry">다시 시도</string>
+    <string name="qr_focus_hint">코드를 눌러 초점을 맞추세요.</string>
+    <!-- 4.8.0 RC7 (item 1, provider) -->
+    <string name="ssh_keypicker_sshkey_kind">SSH 키, ML-DSA-44 + Ed25519 (실험적)</string>
+    <string name="ssh_error_sshkey_unreadable">이 SSH 키를 이 기기에서 더 이상 읽을 수 없습니다. PGPony에서 삭제한 뒤 백업에서 복구하거나 다시 가져오세요.</string>
+    <!-- 4.8.0 RC7 (item 1, SSH keys screen) -->
+    <string name="ssh_keys_title">SSH 키</string>
+    <string name="ssh_keys_row_subtitle">이 폰에 보관된 실험적 포스트 양자 SSH 키</string>
+    <string name="ssh_keys_intro">OpenSSH 10.6에서 기본으로 켜진 ssh-mldsa44-ed25519 유형의 포스트 양자 SSH 로그인 키입니다. 서버와 ssh 클라이언트 모두 OpenSSH 10.6 이상이 필요합니다. PGPony의 다른 SSH 키처럼 Termux에서 OkcAgent를 통해 사용합니다.</string>
+    <string name="ssh_keys_experimental_label">실험적</string>
+    <string name="ssh_keys_experimental_body">형식이 아직 바뀔 수 있으며, 키를 다시 만들어야 할 수도 있습니다.</string>
+    <string name="ssh_keys_generate">키 생성</string>
+    <string name="ssh_keys_import">키 파일 가져오기</string>
+    <string name="ssh_keys_empty">아직 SSH 키가 없습니다. 키를 생성하거나 ssh-keygen -t mldsa44-ed25519로 만든 키 파일을 가져오세요.</string>
+    <string name="ssh_keys_load_failed">이 폰의 SSH 키를 읽을 수 없습니다.</string>
+    <string name="ssh_keys_created_format">%1$s에 생성됨</string>
+    <string name="ssh_keys_copy_public">공개 키 복사</string>
+    <string name="ssh_keys_share_public">공개 키 공유</string>
+    <string name="ssh_keys_export_private">개인 키 내보내기</string>
+    <string name="ssh_keys_rename">이름 바꾸기</string>
+    <string name="ssh_keys_generate_title">새 SSH 키</string>
+    <string name="ssh_keys_rename_title">SSH 키 이름 바꾸기</string>
+    <string name="ssh_keys_label_field">라벨</string>
+    <string name="ssh_keys_label_hint">공개 키 줄 끝에 붙는 주석</string>
+    <string name="ssh_keys_delete_title">이 SSH 키를 삭제할까요?</string>
+    <string name="ssh_keys_delete_body">%1$s 키가 이 폰에서 삭제되며, 이 키만 알고 있는 서버에는 더 이상 로그인할 수 없습니다. 다시 필요할 수 있다면 먼저 내보내세요.</string>
+    <string name="ssh_keys_export_body">키 파일은 이 비밀구절로 암호화되어 저장됩니다. 키를 사용할 때 ssh가 비밀구절을 묻습니다.</string>
+    <string name="ssh_keys_import_pass_title">이 키 파일에는 비밀구절이 있습니다</string>
+    <string name="ssh_keys_generated">SSH 키를 만들었습니다.</string>
+    <string name="ssh_keys_imported">SSH 키를 가져왔습니다.</string>
+    <string name="ssh_keys_already_held">이 키는 이미 이 폰에 있습니다.</string>
+    <string name="ssh_keys_error_wrong_type">이 파일에는 ssh-mldsa44-ed25519 키가 아니라 %1$s 키가 들어 있습니다.</string>
+    <string name="ssh_keys_error_encryption">이 키 파일은 PGPony가 읽을 수 없는 방식으로 암호화되어 있습니다 (%1$s).</string>
+    <string name="ssh_keys_error_malformed">OpenSSH 개인 키 파일이 아니거나 손상되었습니다.</string>
+    <string name="ssh_keys_error_not_found">이 SSH 키는 더 이상 이 폰에 없습니다.</string>
+    <string name="ssh_keys_error_unreadable">이 SSH 키를 이 폰에서 더 이상 읽을 수 없습니다. 삭제한 뒤 다시 가져오세요.</string>
+    <string name="ssh_keys_error_generate">SSH 키를 만들 수 없습니다.</string>
+    <string name="ssh_keys_error_change">SSH 키 변경 사항을 저장할 수 없습니다.</string>
+    <string name="restore_ssh_added">SSH 키가 추가되었습니다</string>
+    <plurals name="ssh_backup_skipped">
+        <item quantity="other">SSH 키 %1$d개를 읽을 수 없어 이 백업에 포함되지 않았습니다.</item>
+    </plurals>
+    <!-- 4.8.0 RC8 (#115) -->
+    <string name="key_detail_trust_certified_by">내 키 %1$s에 의해 검증됨</string>
+    <string name="key_detail_trust_certified_by_uids">내 키 %1$s에 의해 검증됨: %2$s</string>
+    <!-- 4.8.0 RC10 (#115) -->
+    <string name="key_detail_trust_certified_by_introducer">내 키 %2$s의 신뢰하는 소개자 %1$s에 의해 검증됨</string>
+    <string name="key_detail_trust_certified_by_introducer_uids">내 키 %2$s의 신뢰하는 소개자 %1$s에 의해 검증됨: %3$s</string>
+    <!-- 4.8.0 RC8 (item 4n, recipient groups) -->
+    <string name="groups_title">그룹</string>
+    <string name="groups_new">새 그룹</string>
+    <string name="groups_empty">아직 그룹이 없습니다. 그룹은 이름을 붙인 키 묶음으로, 암호화 탭에서 한 번에 받는 사람으로 추가할 수 있습니다.</string>
+    <string name="groups_load_failed">그룹을 읽을 수 없습니다.</string>
+    <string name="groups_error_save">그룹 변경 사항을 저장할 수 없습니다.</string>
+    <plurals name="groups_member_count">
+        <item quantity="other">키 %1$d개</item>
+    </plurals>
+    <plurals name="groups_member_deleted_count">
+        <item quantity="other">최근 삭제됨에 %1$d개</item>
+    </plurals>
+    <string name="groups_name_label">그룹 이름</string>
+    <string name="groups_name_blank">이름을 입력하세요.</string>
+    <string name="groups_name_too_long">%1$d 자 이하로 입력하세요.</string>
+    <string name="groups_name_taken">같은 이름의 그룹이 이미 있습니다.</string>
+    <string name="groups_rename">이름 바꾸기</string>
+    <string name="groups_rename_title">그룹 이름 바꾸기</string>
+    <string name="groups_edit_keys">키 편집</string>
+    <string name="groups_edit_keys_title">%1$s의 키</string>
+    <string name="groups_editor_no_keys">키링에 아직 키가 없습니다.</string>
+    <string name="groups_delete_title">이 그룹을 삭제할까요?</string>
+    <string name="groups_delete_body">%1$s 그룹이 삭제됩니다. 그룹에 있던 키는 키링에 그대로 남습니다.</string>
+    <string name="groups_keys_heading">키</string>
+    <string name="groups_save_as_group">그룹으로 저장</string>
+    <plurals name="groups_pick_added">
+        <item quantity="other">%2$s에서 키 %1$d개를 추가했습니다.</item>
+    </plurals>
+    <string name="groups_pick_none">%1$s에는 지금 사용할 수 있는 키가 없습니다.</string>
+    <string name="groups_pick_left_out">제외됨: %1$s</string>
+    <string name="groups_left_out_revoked">%1$s (철회됨)</string>
+    <string name="groups_left_out_expired">%1$s (만료됨)</string>
+    <string name="groups_left_out_no_certificate">%1$s (아직 공개 키 없음)</string>
+    <string name="groups_left_out_deleted">%1$s (최근 삭제됨에 있음)</string>
+    <string name="groups_left_out_missing">%1$s (키링에 없음)</string>
+    <string name="groups_status_revoked">철회됨</string>
+    <string name="groups_status_expired">만료됨</string>
+    <string name="groups_status_no_certificate">아직 공개 키 없음</string>
+    <string name="groups_status_deleted">최근 삭제됨에 있음</string>
+    <string name="groups_status_missing">키링에 없음</string>
+    <string name="key_detail_section_groups">그룹</string>
+    <string name="key_detail_groups_none">이 키는 어느 그룹에도 속해 있지 않습니다.</string>
+    <string name="key_detail_groups_add">그룹에 추가</string>
+    <string name="key_detail_groups_new">이 키로 새 그룹 만들기</string>
+    <string name="key_detail_groups_remove_cd">%1$s에서 제거</string>
+    <string name="restore_groups_added">그룹이 추가되었습니다</string>
+    <string name="restore_groups_merged">새 키가 추가된 그룹</string>
+    <!-- 4.8.0 RC8 (#100) -->
+    <plurals name="qr_scan_missing_parts">
+        <item quantity="other">아직 스캔하지 못한 부분: %1$s</item>
+    </plurals>
+    <plurals name="qr_too_large_parts">
+        <item quantity="other">이 키를 QR 코드로 만들려면 %1$d 부가 필요합니다. 한도는 %2$d 부입니다.</item>
+    </plurals>
+    <string name="qr_too_large_long_hint">설정에서 ‘긴 QR 코드’를 켜면 최대 %1$d 부로 표시할 수 있습니다. 이 코드는 PGPony Android 4.8.0 이상에서만 스캔할 수 있습니다.</string>
+    <!-- %1$s is the qr_too_large_parts sentence, followed by qr_too_large_long_hint when it applies. -->
+    <string name="qr_too_large_with_parts">이 키는 QR 코드에 담기 너무 큽니다. %1$s 대신 공유나 복사를 사용하세요.</string>
+    <string name="settings_qr_long_codes_title">긴 QR 코드</string>
+    <string name="settings_qr_long_codes_subtitle">QR 코드 %2$d 부에 담기지 않는 키를 최대 %1$d 부로 표시합니다. %2$d 부를 넘는 코드는 PGPony Android 4.8.0 이상에서만 스캔할 수 있습니다.</string>
+    <!-- 4.8.0 RC10 (#109) -->
+    <string name="key_detail_add_subkey_group_sign">서명</string>
+    <string name="key_detail_add_subkey_group_auth">인증</string>
+    <string name="key_detail_add_subkey_group_encrypt">암호화</string>
+    <string name="key_detail_add_subkey_type_ecdsa_sign">ECDSA %1$s (서명)</string>
+    <string name="key_detail_add_subkey_type_ecdsa_auth">ECDSA %1$s (인증)</string>
+    <string name="key_detail_add_subkey_type_ecdh_encrypt">ECDH %1$s (암호화)</string>
+    <string name="key_detail_add_subkey_ecdsa_ssh_note">SSH는 NIST 곡선의 ECDSA만 지원합니다. 이 곡선의 인증 보조 키는 보안 키용입니다.</string>
+    <!-- 4.8.0 RC11 (#109) -->
+    <string name="keyring_generate_auth_toggle">인증 보조 키</string>
+    <string name="keyring_generate_auth_caption">%1$s을(를) 추가합니다. ssh-agent 브리지를 통한 SSH 로그인이나 보안 키의 인증 슬롯을 통한 로그인에 사용합니다.</string>
+    <string name="keyring_generate_auth_caption_choice">인증 보조 키를 추가합니다. 보안 키용이면 %1$s 곡선, SSH용이면 Ed25519입니다. SSH에는 %1$s용 키 종류가 없습니다.</string>
+    <string name="keyring_generate_auth_same_curve">같은 곡선 (보안 키용)</string>
+    <string name="keyring_generate_auth_ed25519">Ed25519 (SSH용)</string>
+    <string name="keyring_generate_auth_failed">키가 생성되었지만 인증 보조 키를 추가하지 못했습니다: %1$s. 키 세부 정보에서 추가할 수 있습니다.</string>
+    <string name="keyring_generate_granular_primary_caption">기본 키: %1$s, OpenPGP v%2$d. 버전은 기본 키를 따릅니다. %3$s(이)면 v6 키, 그 밖의 종류이면 v4 키가 됩니다.</string>
+    <string name="keyring_generate_granular_unavailable">보조 키 구성은 기존 방식의 기본 키에서만 할 수 있습니다. 포스트 양자 보조 키를 쓰려면 %1$s을(를) 선택하거나, ML-KEM-768 보조 키를 추가하려면 %2$s을(를) 선택하세요.</string>
+    <string name="keyring_generate_granular_include_default_caption_format">이 키 종류에 기본으로 들어가는 암호화 보조 키인 %1$s을(를) 추가합니다.</string>
+    <string name="keyring_generate_auth_caption_choice_on">SSH에는 %1$s용 키 종류가 없습니다. 이 보조 키의 용도를 선택하세요:</string>
+    <string name="keyring_generate_granular_card_note">보안 키마다 지원하는 곡선이 다르므로, 키를 옮기기 전에 사용하는 보안 키가 %1$s 곡선을 지원하는지 확인하세요.</string>
+    <string name="keyring_generate_granular_certify_only">기본 키는 키 인증만 수행</string>
+    <!-- 4.8.0 RC11 (#109): the subkey picker's rows, and the picker group for RSA, ECDSA and the LibrePGP keys. -->
+    <string name="key_detail_add_subkey_use_label">용도</string>
+    <string name="key_detail_add_subkey_curve_heading">곡선</string>
+    <string name="key_detail_add_subkey_size_label">키 크기</string>
+    <string name="key_detail_add_subkey_level_label">보안 수준</string>
+    <string name="keyring_generate_algorithm_group_rsa_ecdsa">RSA, ECDSA 및 LibrePGP</string>
+    <string name="keyring_generate_granular_certify_only_caption">보안 키용: 기본 키는 키 인증만 하고 카드로 옮기지 않으며, 서명, 암호화, 인증은 보조 키가 맡습니다.</string>
+    <string name="keyring_generate_granular_fixed_v6">v6 기본 키는 키 인증만 하므로 이 키에는 항상 %1$s이(가) 들어갑니다.</string>
+    <string name="keyring_generate_granular_fixed_signing">기본 키는 키 인증만 하므로 서명용으로 %1$s을(를) 추가합니다.</string>
+    <string name="keyring_generate_granular_remove_cd">보조 키 제거</string>
+    <plurals name="keyring_generate_granular_dropped_named">
+        <item quantity="other">선택한 기본 키에 담을 수 없어 제거했습니다: %1$s.</item>
+    </plurals>
+    <!-- 4.8.2 (item 1): X25519 key agreement through the provider (StegPony). -->
+    <string name="provider_x25519_title">키 합의를 허용할까요?</string>
+    <string name="provider_x25519_body">%1$s 앱이 암호화 키를 X25519 키 합의에 쓰려고 합니다. 이 작업을 %1$s에서 방금 직접 시작한 경우에만 허용하세요.</string>
+    <string name="provider_x25519_key">키: %1$s\n%2$s</string>
+    <string name="provider_x25519_count">키 합의 횟수: %1$d</string>
+    <string name="provider_x25519_card_body">%1$s 앱이 하드웨어 키에 있는 암호화 키를 X25519 키 합의에 쓰려고 합니다. 이 작업을 %1$s에서 방금 직접 시작한 경우에만 허용하세요. 카드 PIN을 입력한 뒤 키를 폰 뒷면에 대세요.</string>
 </resources>

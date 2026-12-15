@@ -379,7 +379,7 @@ class DesktopState(private val scope: CoroutineScope) {
                         )
                     }
                 } catch (t: Throwable) {
-                    status = tr("keyring_generate_ssh_auth_failed", errorText(t))
+                    status = tr("d_keyring_generate_ssh_auth_failed", errorText(t))
                 }
             }
             refresh()

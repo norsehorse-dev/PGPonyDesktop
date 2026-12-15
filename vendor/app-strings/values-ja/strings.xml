@@ -170,6 +170,10 @@
 
     <!-- ── Appearance section (Phase A12) ───────────────────────────── -->
     <string name="settings_appearance_theme_label">テーマ</string>
+    <string name="settings_tabs_label">下部バーのタブ</string>
+    <string name="settings_tabs_help">使わないタブはオフにできます。鍵束と設定は常に表示されます。</string>
+    <string name="settings_tabs_shown">表示</string>
+    <string name="settings_tabs_hidden">非表示</string>
     <string name="settings_appearance_theme_system">システム</string>
     <string name="settings_appearance_theme_light">ライト</string>
     <string name="settings_appearance_theme_dark">ダーク</string>
@@ -225,7 +229,7 @@
     <string name="settings_about_openpgp_label">OpenPGP 標準</string>
     <string name="settings_about_openpgp_value">RFC 4880 + 9580</string>
     <string name="settings_about_crypto_label">暗号ライブラリ</string>
-    <string name="settings_about_crypto_value">Bouncy Castle 1.85</string>
+    <string name="settings_about_crypto_value">Bouncy Castle 1.87</string>
     <string name="settings_about_replay_onboarding_title">ウェルカムツアーを再表示</string>
     <string name="settings_about_replay_onboarding_subtitle">初回起動時の紹介を再生</string>
     <string name="settings_about_reset_tips_title">ヒントをリセット</string>
@@ -370,6 +374,7 @@ pgpony.app</string>
     <string name="verify_file_pick_signature_label">署名を選択（.sig/.asc）</string>
     <string name="verify_file_verify_button">検証</string>
     <string name="verify_file_error_pick_both">元のファイルと署名の両方を選んでください。</string>
+    <string name="verify_file_error_unreadable">PGPony は %1$s を読み取れませんでした（%2$s）。もう一度選ぶか、いったんスマートフォンに保存してから、そこから選んでください。</string>
 
     <!-- ── File picker (decrypt) ────────────────────────────────────── -->
     <string name="decrypt_file_choose">暗号化されたファイルを選択</string>
@@ -640,6 +645,7 @@ pgpony.app</string>
     <!-- ── Export biometric prompt ─────────────────────────────────── -->
     <string name="key_detail_export_biometric_title">本人確認</string>
     <string name="key_detail_export_biometric_subtitle">認証して秘密鍵をエクスポート</string>
+    <string name="key_detail_export_private_passphrase_body">エクスポートするには、この鍵のパスフレーズを入力してください。</string>
 
     <!-- ── Status / snackbar messages ──────────────────────────────── -->
     <string name="key_detail_status_pub_copied">公開鍵をクリップボードにコピーしました</string>
@@ -822,7 +828,7 @@ Android の設定 &gt; プライバシー &gt; データ使用量 でアプリ�
 
 PGPony は、古い OpenPGP 実装との相互運用性のために従来の RSA / DSA 鍵を読み込み・インポートすることもできますが、新しい ID には最新の曲線ベースの鍵のみを生成します。
 
-すべての暗号処理は Bouncy Castle 1.85 によって実行されます — 世界中の企業システムや政府システムで監査・使用されている業界標準のライブラリです。</string>
+すべての暗号処理は Bouncy Castle 1.87 によって実行されます — 世界中の企業システムや政府システムで監査・使用されている業界標準のライブラリです。</string>
 
     <!-- ════════════════════════════════════════════════════════════════
          MainActivity tabs — adds Contacts (was missing earlier)
@@ -842,7 +848,7 @@ PGPony は、古い OpenPGP 実装との相互運用性のために従来の RSA
     <string name="security_info_block_algorithms_body">新しい鍵は署名に Ed25519、暗号化に Curve25519 を使用します — Signal、SSH、TLS 1.3 と同じ楕円曲線です。対称暗号には AES-256 の AEAD OCB モード (RFC 9580) を使用します。</string>
 
     <string name="security_info_block_library_title">Bouncy Castle 上に構築</string>
-    <string name="security_info_block_library_body">すべての暗号処理は Bouncy Castle 1.85 を通じて行われます。これは Java 暗号の業界標準ライブラリで、世界中の企業システムと政府システムで使用されています。PGPony は独自の暗号を実装しません。</string>
+    <string name="security_info_block_library_body">すべての暗号処理は Bouncy Castle 1.87 を通じて行われます。これは Java 暗号の業界標準ライブラリで、世界中の企業システムと政府システムで使用されています。PGPony は独自の暗号を実装しません。</string>
 
     <string name="security_info_block_on_device_title">すべて端末内に留まります</string>
     <string name="security_info_block_on_device_body">鍵は明示的に共有しない限り、端末から出ることはありません。PGPony にはサーバー、アカウントシステム、分析機能がありません。コアの暗号化機能にインターネット権限は不要です。</string>
@@ -1363,15 +1369,15 @@ PGPony は、古い OpenPGP 実装との相互運用性のために従来の RSA
     <string name="card_mgmt_action_change_admin">管理者 PIN を変更</string>
     <string name="card_mgmt_action_factory_reset">カードを初期化</string>
     <string name="card_mgmt_action_unblock">ユーザー PIN のブロックを解除</string>
-    <string name="card_mgmt_admin_hint">管理者 PIN（PW3）は管理操作を承認します。初期値は 12345678 です。8 桁以上。</string>
+    <string name="card_mgmt_admin_hint">管理者 PIN（PW3）は管理操作を承認します。初期値は 12345678 です。8 文字以上。</string>
     <string name="card_mgmt_back">戻る</string>
     <string name="card_mgmt_done_admin">管理者 PIN を変更しました。</string>
     <string name="card_mgmt_done_button">完了</string>
     <string name="card_mgmt_done_reset">カードを初期化しました。初期 PIN を復元しました（ユーザー 123456、管理者 12345678）。</string>
     <string name="card_mgmt_done_unblock">ユーザー PIN のブロックを解除しました。</string>
-    <string name="card_mgmt_error_admin_short">管理者 PIN は 8 桁以上にしてください。</string>
+    <string name="card_mgmt_error_admin_short">管理者 PIN は 8 文字以上にしてください。</string>
     <string name="card_mgmt_error_mismatch">PIN が一致しません。</string>
-    <string name="card_mgmt_error_user_short">ユーザー PIN は 6 桁以上にしてください。</string>
+    <string name="card_mgmt_error_user_short">ユーザー PIN は 6 文字以上にしてください。</string>
     <string name="card_mgmt_failed_generic">カード操作に失敗しました。</string>
     <string name="card_mgmt_field_admin">管理者 PIN</string>
     <string name="card_mgmt_field_confirm">新しい PIN を確認</string>
@@ -1388,7 +1394,7 @@ PGPony は、古い OpenPGP 実装との相互運用性のために従来の RSA
     <string name="card_mgmt_subtitle">管理者 PIN の管理、ユーザー PIN のブロック解除、カードの初期化を行います。</string>
     <string name="card_mgmt_tap_prompt">カードをスマートフォンの背面にかざしてください。</string>
     <string name="card_mgmt_title">カード管理</string>
-    <string name="card_mgmt_unblock_hint">ユーザー PIN がブロックされている場合は、管理者 PIN で新しい PIN を設定します。6 桁以上。</string>
+    <string name="card_mgmt_unblock_hint">ユーザー PIN がブロックされている場合は、管理者 PIN で新しい PIN を設定します。6 文字以上。</string>
     <string name="card_pin_change_button">PIN を変更</string>
     <string name="card_pin_change_confirm_label">新しい PIN を確認</string>
     <string name="card_pin_change_current_label">現在の PIN</string>
@@ -1406,6 +1412,19 @@ PGPony は、古い OpenPGP 実装との相互運用性のために従来の RSA
     <string name="card_scan_found_title">カードを検出しました</string>
     <string name="card_scan_import_button">鍵束にインポート</string>
     <string name="card_scan_imported">ハードウェアキーをインポートしました</string>
+    <string name="card_lookup_title">このカードの公開鍵を探しますか？</string>
+    <string name="card_lookup_url_body">鍵束にこのカードの鍵を含む鍵がありません。カードには公開鍵の推奨取得元が指定されています：</string>
+    <string name="card_lookup_url_or_servers">PGPony はそこから取得するか、設定で指定した鍵サーバーで検索できます。</string>
+    <string name="card_lookup_servers_body">鍵束にこのカードの鍵を含む鍵がありません。設定で指定した鍵サーバーで公開鍵を検索しますか？鍵サーバーにはカードの鍵のフィンガープリントが送信されます。</string>
+    <string name="card_lookup_use_url">このURLを使用</string>
+    <string name="card_lookup_use_servers">鍵サーバーを使用</string>
+    <string name="card_lookup_look_up">検索</string>
+    <string name="card_lookup_skip">後で</string>
+    <string name="card_lookup_found">公開鍵が見つかり、カードにリンクしました</string>
+    <string name="card_lookup_not_found">公開鍵が見つかりませんでした。カードは公開鍵なしで追加されました。</string>
+    <string name="card_lookup_mismatch">見つかった鍵にはこのカードの鍵が含まれていません。カードは公開鍵なしで追加されました。</string>
+    <string name="card_lookup_failed">取得元に接続できませんでした。カードは公開鍵なしで追加されました。</string>
+    <string name="card_lookup_no_servers">設定で「検索」がオンになっている鍵サーバーがありません。カードは公開鍵なしで追加されました。</string>
     <string name="card_scan_importing">インポート中…</string>
     <string name="card_scan_label_admin_tries">管理者 PIN の残り試行回数</string>
     <string name="card_scan_label_aid">AID</string>
@@ -1470,6 +1489,7 @@ PGPony は、古い OpenPGP 実装との相互運用性のために従来の RSA
     <string name="import_paste_from_clipboard">クリップボードから貼り付け</string>
     <string name="import_preview_source_keyserver">鍵サーバーで見つかりました</string>
     <string name="import_result_already_in_keyring">この鍵はすでに鍵束にあります。</string>
+    <string name="import_result_restored_key_pair">この鍵は「最近削除した項目」にあったため、秘密鍵とともに鍵束に戻りました。公開鍵だけを残すには、この鍵を削除し、「最近削除した項目」でこの鍵に対して「完全に削除」を実行してから、公開鍵をもう一度インポートしてください。</string>
     <string name="import_result_own_key_updated">このコピーに含まれる新しい自己署名（設定、有効期限、バインディング）で鍵ペアを更新しました。</string>
     <string name="import_duplicate_own_key_note">これはあなたの鍵ペアです。インポートでは手元の自己署名より新しいものだけが追加されますが、このコピーには新しいものがありません。</string>
     <string name="import_result_merged">この鍵はすでに鍵束にありました。新しい鍵データで更新しました。</string>
@@ -1482,6 +1502,7 @@ PGPony は、古い OpenPGP 実装との相互運用性のために従来の RSA
     <string name="key_detail_action_refresh_key_server">鍵サーバーから更新</string>
     <string name="key_detail_detail_format">形式</string>
     <string name="key_detail_detail_format_v4">OpenPGP v4 · RFC 4880</string>
+    <string name="key_detail_detail_format_v4_v5_subkey">OpenPGP v4 · LibrePGP v5 サブキー</string>
     <string name="key_detail_detail_format_v6">OpenPGP v6 · RFC 9580</string>
     <string name="key_detail_expiry_apply">有効期限を更新</string>
     <string name="key_detail_expiry_card_hint">PIN を入力し、求められたらセキュリティキーをスマートフォンにかざしてください。</string>
@@ -1640,7 +1661,7 @@ PGPony は、古い OpenPGP 実装との相互運用性のために従来の RSA
     <plurals name="provider_passphrase_keep_hours">
         <item quantity="other">PGPony はこの端末上でのみ %1$d 時間記憶します。</item>
     </plurals>
-    <string name="provider_passphrase_keep_until_cleared">PGPony はこの端末上でのみ、設定で消去するまで記憶します。</string>
+    <string name="provider_passphrase_keep_until_cleared">PGPony はこの端末のメモリ上に、設定で消去するか端末が再起動するまで記憶します。</string>
     <string name="provider_passphrase_keep_until_locked">PGPony はこの端末上でのみ、端末がロックされるまで記憶します。</string>
     <string name="provider_passphrase_unlock">ロック解除</string>
     <string name="provider_passphrase_wrong">パスフレーズが違います。もう一度お試しください。</string>
@@ -1685,10 +1706,11 @@ PGPony は、古い OpenPGP 実装との相互運用性のために従来の RSA
     <string name="settings_armor_comment_toggle_subtitle">暗号化・署名済みメッセージに Comment ヘッダーを追加します</string>
     <string name="settings_armor_comment_toggle_title">PGP 出力にコメントを含める</string>
     <string name="settings_backup_subtitle">鍵束全体を暗号化ファイルに保存、または復元します</string>
+    <string name="settings_backup_biometric_subtitle">認証して鍵をバックアップ</string>
     <string name="settings_backup_title">バックアップと復元</string>
     <string name="settings_biometric_sign_subtitle">ソフトウェア鍵で署名する前に指紋で確認します。ハードウェアキーは従来どおり PIN + タップです。</string>
     <string name="settings_biometric_sign_title">署名に指紋を要求</string>
-    <string name="settings_card_pin_cache_held_until_cleared">PIN は消去するまで記憶されます。</string>
+    <string name="settings_card_pin_cache_held_until_cleared">PIN は消去するか端末が再起動するまで記憶されます。</string>
     <string name="settings_card_pin_cache_until_cleared">消去するまで</string>
     <string name="settings_session_until_locked">端末がロックされるまで</string>
     <string name="settings_clear_inputs_subtitle">暗号化結果を閉じたときにメッセージ、ファイル、パスワードを消去します</string>
@@ -1706,6 +1728,13 @@ PGPony は、古い OpenPGP 実装との相互運用性のために従来の RSA
     <string name="settings_pass_store_enable_subtitle">既存の pass ストアを開いて復号します。PGPony はその場で読み取るだけで、変更することはありません。</string>
     <string name="settings_pass_store_enable_title">Password Store</string>
     <string name="settings_pass_store_open_subtitle">インポートしたストアを閲覧します。</string>
+    <string name="passpony_notice_title">自動入力と編集には PassPony をお使いください</string>
+    <string name="passpony_notice_body">PGPony は pass ストアの読み取りのみに対応しており、Password Store 機能に今後新しい機能は追加されません。同じく NorseHorse が開発した PassPony は、アプリでの自動入力、エントリの編集、git による同期、ワンタイムコードの表示に対応しています。PGPony にある既存の鍵もそのまま使えます。</string>
+    <string name="passpony_notice_short">PGPony は pass ストアの読み取りのみに対応しています。PassPony なら自動入力、編集、同期が使え、PGPony の鍵も利用できます。</string>
+    <string name="passpony_notice_open">PassPony を開く</string>
+    <string name="passpony_notice_get">PassPony を入手</string>
+    <string name="passpony_notice_hide">非表示</string>
+    <string name="passpony_notice_keep">PGPony のリーダーを使い続ける</string>
     <string name="settings_pass_store_open_title">Password Store を開く</string>
     <string name="settings_provider_clients_subtitle">Thunderbird や K-9 Mail など、PGPony を OpenPGP 暗号化に使用できるアプリ</string>
     <string name="settings_provider_clients_title">接続済みアプリ</string>
@@ -1900,9 +1929,9 @@ PGPony は、古い OpenPGP 実装との相互運用性のために従来の RSA
     <string name="settings_more_relaypony_subtitle">電話から電話へ、暗号化ファイル転送</string>
     <string name="settings_more_vaultpony_subtitle">VeraCrypt互換の暗号化ボールトを、すべて端末内で</string>
     <string name="settings_passphrase_cache_countdown_format">パスフレーズを記憶中 – %1$s 後に消去</string>
-    <string name="settings_passphrase_cache_held_until_cleared">消去するまでパスフレーズを記憶します。</string>
+    <string name="settings_passphrase_cache_held_until_cleared">消去するか端末が再起動するまでパスフレーズを記憶します。</string>
     <string name="settings_passphrase_cache_none_held">PGPony 本体が記憶しているパスフレーズはありません。メールアプリなど連携アプリ用に入力したパスフレーズは別に保持されており、「今すぐ消去」でそれらも消去されます。</string>
-    <string name="settings_passphrase_cache_subtitle">連携アプリ向けに入力したパスフレーズを、選んだ時間だけメモリに保持します。ディスクには保存されず、誤ったパスフレーズやアプリ終了で消去されます。</string>
+    <string name="settings_passphrase_cache_subtitle">連携アプリ向けに入力したパスフレーズを、選んだ時間だけメモリに保持します。ディスクには保存されず、誤ったパスフレーズ、アプリ終了、端末の再起動で消去されます。</string>
     <string name="settings_passphrase_cache_title">鍵のパスフレーズを記憶</string>
     <string name="sign_file_save_button">ファイルに保存</string>
     <string name="sign_verify_error_file_unreadable">選択したファイルを読み取れませんでした。もう一度選択してください。</string>
@@ -1944,8 +1973,12 @@ PGPony は、古い OpenPGP 実装との相互運用性のために従来の RSA
     <string name="key_detail_detail_storage_card">ハードウェアセキュリティカード</string>
     <string name="export_private_gpg_compat_label">GnuPG互換フォーマット</string>
     <string name="export_private_gpg_compat_caption">GnuPG (GPG4WIN) が期待する形式で複合鍵を出力し、そちらでインポートできるようにします。他のアプリではオフのままにしてください。</string>
+    <string name="export_private_subkeys_only_label">サブキーのみ</string>
+    <string name="export_private_subkeys_only_caption">gpg --export-secret-subkeys と同様に、主鍵の秘密鍵を含めません。このコピーはサブキーを通じてのみ機能します。鍵の証明や鍵の変更はできず、署名サブキーがある場合にのみ署名できます。</string>
     <string name="keyring_more_cd">その他</string>
     <string name="settings_more_scrubpony_subtitle">画像から識別可能なメタデータを除去します。ピクセルは移動しません。</string>
+    <string name="settings_more_tappony_subtitle">NFC タグに端末をかざすだけで、タグの ID と内容を自分のサーバーに送信。アカウントもクラウドも不要です。</string>
+    <string name="settings_more_hashpony_subtitle">sha256sum のようにファイルのハッシュを計算・検証。チェックサムファイル、フォルダー検証、主要なアルゴリズムすべてに対応。</string>
     <string name="settings_key_default_choose">デフォルトの鍵を選択</string>
     <string name="kd_avatar_hint_encrypt">ヒント: アバターをタップすると、この鍵に暗号化できます</string>
     <string name="kd_avatar_hint_decrypt">ヒント: アバターをタップすると、この鍵で復号できます</string>
@@ -1957,6 +1990,8 @@ PGPony は、古い OpenPGP 実装との相互運用性のために従来の RSA
     <string name="settings_protect_destructive_subtitle">鍵の削除、サブキーの削除、すべてのデータの消去の前に、デバイス認証を必要とします。オフの場合でも確認ダイアログは表示されます。</string>
     <string name="settings_disable_destructive_title">破壊的な操作を非表示</string>
     <string name="settings_disable_destructive_subtitle">鍵の削除、サブキーの削除、ユーザーIDの削除、すべてのデータの消去を、それらを使わない人向けに非表示にします。失効は引き続き利用できます。既定はオフです。</string>
+    <string name="settings_block_screenshots_title">スクリーンショットをブロック</string>
+    <string name="settings_block_screenshots_subtitle">すべての PGPony ウィンドウでスクリーンショット、画面録画、画面共有をブロックします。バックアップのリカバリーコード画面は常にブロックされます。</string>
     <string name="settings_security_confirm_destructive_title">破壊的操作ロックの変更を確認</string>
     <string name="encrypt_pq_mixed_warning">耐量子の弱点: %1$s はこのメッセージを従来型の暗号化で受け取るため、メッセージ全体が耐量子的に安全ではありません。完全な保護には、すべての受信者に耐量子鍵が必要です。</string>
     <string name="encrypt_subkey_label">%1$s: 暗号化サブキー</string>
@@ -1973,10 +2008,11 @@ PGPony は、古い OpenPGP 実装との相互運用性のために従来の RSA
     <string name="key_card_default_badge">デフォルト</string>
     <string name="settings_offer_publish_title">新しい鍵の公開を提案</string>
     <string name="settings_offer_publish_subtitle">鍵の生成後、鍵サーバーへの公開を提案します。オフにすると、鍵の生成を完全にローカルに保ちます。</string>
+    <string name="settings_keyring_drag_title">ドラッグして鍵を並べ替え</string>
+    <string name="settings_keyring_drag_subtitle">鍵をカスタム順にドラッグして並べ替えるためのハンドルを表示します。オフにすると、誤って順番が変わるのを防げます。</string>
     <string name="keyring_generate_algorithm_group_classical">従来型</string>
     <string name="keyring_generate_algorithm_group_pqc">耐量子</string>
     <string name="keyring_generate_algorithm_group_interop">相互運用 / 互換性</string>
-    <string name="keyring_generate_algorithm_group_advanced">詳細 / 互換性</string>
     <string name="keyring_generate_algorithm_caption_pqc_v4">最も広く使える耐量子暗号化です。あらゆるOpenPGPツールがすでに扱える標準的なv4 Ed25519鍵に、従来型と並んで耐量子のML-KEM-768暗号化サブキーを持たせます。古いソフトウェアも引き続きあなたに暗号化でき、最新のツールはML-KEMを使います。実際の相手と使える耐量子暗号化として推奨される選択肢です。この形式の秘密鍵バックアップはまだ利用できません。</string>
     <string name="keyring_generate_algorithm_caption_pqc_sign">従来型のフォールバックを持たない完全な耐量子です。最新のv6鍵（RFC 9980）上のML-DSA署名アイデンティティとML-KEM暗号化サブキー。署名も暗号化も量子攻撃に耐え、鍵はより弱い従来型サブキーを持たないため、ダウングレードする先がありません。最新のOpenPGPソフトウェアのみが使用できます。</string>
     <string name="keyring_generate_granular_toggle">詳細: サブキーを構成</string>
@@ -2001,8 +2037,6 @@ PGPony は、古い OpenPGP 実装との相互運用性のために従来の RSA
     <string name="key_detail_subkey_last_enc_body">これはこの鍵で唯一の暗号化サブキーです。削除または失効すると、この鍵は暗号化されたメッセージを受け取れなくなります。それでも続けますか？</string>
     <string name="key_detail_subkey_last_enc_action">続行</string>
     <string name="key_detail_subkey_action_failed">サブキーの操作を完了できませんでした。もう一度お試しください。</string>
-    <string name="key_detail_add_subkey_group_classical">従来型</string>
-    <string name="key_detail_add_subkey_group_pq">耐量子</string>
     <string name="key_detail_add_subkey_type_mlkem768">ML-KEM-768（暗号化）</string>
     <string name="key_detail_add_subkey_type_mlkem1024">ML-KEM-1024（暗号化）</string>
     <string name="key_detail_add_subkey_type_mldsa65">ML-DSA-65（署名）</string>
@@ -2107,12 +2141,9 @@ PGPony は、古い OpenPGP 実装との相互運用性のために従来の RSA
     <string name="ssh_error_storage_recoverable">このデバイスの PGPony の安全な鍵ストレージがシステムによってリセットされました。PGPony を開き、この鍵をパスフレーズで一度ロック解除してから、もう一度お試しください。</string>
     <string name="ssh_error_storage_unreadable">このデバイスの PGPony の安全な鍵ストレージがシステムによってリセットされ、この鍵には復元用のパスフレーズがありません。PGPony で鍵を再インポートしてください。</string>
     <string name="ssh_keypicker_title">SSH に使う鍵を選択</string>
-    <string name="ssh_keypicker_empty">SSH 認証サブキーを持つ鍵がありません。PGPony で鍵ペアを開いて認証サブキーを追加してから、もう一度お試しください。</string>
+    <string name="ssh_keypicker_empty">SSH 認証サブキーを持つ鍵がなく、SSH 鍵もありません。PGPony で鍵ペアに認証サブキーを追加するか、「設定」の「SSH 鍵」で鍵を作成してから、もう一度お試しください。</string>
     <string name="key_detail_action_copy_ssh_key">SSH 公開鍵をコピー</string>
     <string name="key_detail_ssh_key_copied">SSH 公開鍵をコピーしました</string>
-    <string name="keyring_generate_ssh_auth_toggle">SSH 認証サブキーを追加</string>
-    <string name="keyring_generate_ssh_auth_caption">ssh-agent ブリッジ経由で SSH によりサーバーにログインするためのサブキーです。RSA 鍵には RSA、それ以外の鍵には Ed25519 を使います。</string>
-    <string name="keyring_generate_ssh_auth_failed">鍵は作成されましたが、SSH サブキーを追加できませんでした: %1$s。鍵の詳細から追加できます。</string>
     <!-- 4.6.0 (item 16): SSH from Termux via the OkcAgent fork -->
     <string name="ssh_help_title">Termux からの SSH</string>
     <string name="ssh_help_row_subtitle">PGPony の鍵を Termux の ssh と git で使う</string>
@@ -2791,6 +2822,11 @@ PGPony は、古い OpenPGP 実装との相互運用性のために従来の RSA
     <string name="provider_review_dont_use_hint">「使用しない」に設定された鍵は候補に表示されません。その鍵に暗号化するには、PGPony で信頼レベルを変更してください。</string>
     <string name="provider_review_no_keys">PGPony に選択できる鍵がありません。先に PGPony で受信者の公開鍵をインポートしてください。</string>
     <string name="provider_review_confirm">選択した鍵に暗号化</string>
+    <!-- 4.8.1: the public key picker, for an app that asks for keys without naming an address. -->
+    <string name="provider_pick_title">公開鍵を選択</string>
+    <string name="provider_pick_intro">%1$s が PGPony に公開鍵を求めています。渡す鍵を選ぶか、キャンセルしてください。</string>
+    <string name="provider_pick_no_keys">PGPony に選択できる公開鍵がありません。先に PGPony で公開鍵をインポートしてください。</string>
+    <string name="provider_pick_confirm">選択</string>
     <string name="err_provider_review_key_unusable">このメッセージ用に選んだ鍵は使用できません: %1$s。メッセージをもう一度送信し、PGPony で受信者を選んでください。</string>
     <string name="import_method_github">GitHub</string>
     <string name="import_github_label">GitHub ユーザー</string>
@@ -2869,6 +2905,9 @@ PGPony は、古い OpenPGP 実装との相互運用性のために従来の RSA
     <string name="key_detail_signing_subkey_option_format">サブキー %1$s、%2$s、作成日 %3$s</string>
     <string name="key_detail_signing_subkey_primary_format">主鍵 %1$s、%2$s</string>
     <string name="key_detail_signing_subkey_pin_unusable">選択したサブキーは署名に使えなくなったため、PGPony は自動選択で署名します。</string>
+    <string name="key_detail_ssh_subkey_title">SSH に使用</string>
+    <string name="key_detail_ssh_subkey_help">ここで選択しない限り、SSH は有効な認証サブキーのうち最も新しいものを使用します。選択したサブキーは有効な間使用されます。期限切れになるか失効すると、SSH は自動選択に戻ります。</string>
+    <string name="key_detail_ssh_subkey_pin_unusable">選択したサブキーは SSH に使えなくなったため、PGPony は自動選択を使用します。</string>
 
     <!-- 4.7.0 RC4 (item 47, #78): re-importing your own key pair with secret keys under a new passphrase. -->
     <string name="import_replace_secrets_title">このファイルの秘密鍵を使用</string>
@@ -2972,7 +3011,6 @@ PGPony は、古い OpenPGP 実装との相互運用性のために従来の RSA
     <string name="certifier_lookup_imported_body">インポートした鍵がこの鍵に付けた認証が再検証されます。</string>
     <string name="key_detail_refresh_sigs_menu">自己署名を更新</string>
     <string name="key_detail_refresh_sigs_title">自己署名を更新</string>
-    <string name="key_detail_refresh_sigs_body">この鍵のユーザー ID とサブキーのバインディングを SHA-256 で署名し直します。有効期限はすべてそのままです。バインディングに SHA-1 が使われていたために除外されたサブキーは、その秘密鍵がこのスマートフォンにあれば復活します。他の人が新しい署名を受け取れるよう、終わったら鍵を公開してください。</string>
     <string name="key_detail_refresh_sigs_action">更新</string>
     <string name="key_detail_refresh_sigs_done">自己署名を更新しました。</string>
     <plurals name="key_detail_refresh_sigs_done_restored">
@@ -3008,4 +3046,195 @@ PGPony は、古い OpenPGP 実装との相互運用性のために従来の RSA
     <string name="provider_review_included_format">%1$s によりすでに含まれています</string>
     <!-- 4.7.0 RC7, translated Oct 2026 -->
     <string name="exchange_qr_too_large_inline">この鍵は QR コードには大きすぎます。代わりに下の「鍵をコピー」または「アップロード」をお使いください。</string>
+    <!-- 4.8.0 RC4 (#86) -->
+    <string name="key_detail_refresh_sigs_body_hash_choice">この鍵のユーザー ID とサブキーのバインディングを、下で選んだハッシュで署名し直します。有効期限はすべてそのままです。バインディングに SHA-1 が使われていたために除外されたサブキーは、その秘密鍵がこのスマートフォンにあれば復活します。他の人が新しい署名を受け取れるよう、終わったら鍵を公開してください。</string>
+    <string name="self_sig_hash_label">新しい署名のハッシュ</string>
+    <string name="self_sig_hash_hint">どちらも安全です。SHA-512 は 3072 ビット以上の RSA 鍵や、署名ですでに SHA-512 を使っている鍵に向いています。</string>
+    <string name="settings_signature_hash_label">署名ハッシュ</string>
+    <string name="settings_signature_hash_help">この端末上の鍵がテキストやファイルに署名するときに使うハッシュです。どちらも安全です。ECDSA 鍵と Ed448 鍵は必要な場合には引き続きより長いハッシュを使い、セキュリティキー上の鍵は SHA-256 で署名します。</string>
+    <!-- 4.8.0 RC4 (4l) -->
+    <string name="keyring_generate_algorithm_caption_ecdsa">同じ曲線で ECDSA 署名と ECDH 暗号化を行う鍵（OpenPGP v4）。対応する曲線はセキュリティキーによって異なるため、鍵を移動する前に、お使いのセキュリティキーがこの曲線に対応しているか確認してください。</string>
+    <!-- 4.8.0 RC4 (#71) -->
+    <string name="err_card_primary_missing">主鍵がこのセキュリティキーの署名スロットにないため、このセキュリティキーではこの変更を行えません</string>
+    <string name="key_detail_add_subkey_card_note">新しいサブキーはこのスマートフォン上で作成されます。この鍵はセキュリティキーで署名と復号を行うため、鍵を共有する前に「セキュリティキーに移動」で新しいサブキーをセキュリティキーに移してください。それまでは、新しい暗号化サブキー宛てに暗号化されたメッセージを開けません。</string>
+    <string name="key_detail_add_subkey_card_new_passphrase_hint">新しいサブキーの秘密鍵はこのスマートフォンに残りますが、ここにあるこの鍵の秘密鍵にはまだどれもパスフレーズが設定されていません。保護するためのパスフレーズを選んでください。</string>
+    <!-- 4.8.0 RC5 (#106) -->
+    <string name="verify_file_multi_hint">署名とそのファイルをまとめて選ぶことも、それぞれ複数選ぶこともできます。各署名は名前でファイルと照合されます。</string>
+    <string name="verify_pair_signature_format">署名: %1$s</string>
+    <string name="verify_pair_file_not_picked">この署名に対応するファイルが選ばれていません。</string>
+    <string name="verify_pair_several_files">この署名の名前に一致するファイルが複数選ばれています。</string>
+    <string name="verify_pair_no_signature">未検証: このファイルの署名が選ばれていません。</string>
+    <!-- 4.8.0 RC5 (#103) -->
+    <string name="process_text_encrypt_label">PGPony で暗号化</string>
+    <string name="process_text_sign_label">PGPony で署名</string>
+    <string name="process_text_input_label">選択したテキスト</string>
+    <string name="process_text_result_not_replaced">選択した場所ではこのテキストを置き換えられないため、ここに結果を表示します。コピーまたは共有してください。</string>
+    <!-- 4.8.0 RC5 (#104) -->
+    <string name="settings_compress_large_title">大きなファイルを圧縮</string>
+    <string name="settings_compress_large_subtitle">16 MB を超えるファイルも圧縮します。時間がかかり、効果はファイルによって異なります。</string>
+    <!-- 4.8.0 RC5 (4m) -->
+    <string name="keyring_reorder_menu">鍵を並べ替え</string>
+    <string name="keyring_reorder_title">鍵を並べ替え</string>
+    <!-- 4.8.0 RC5 (#72, #67) -->
+    <string name="share_target_action_sign_file_subtitle">分離署名（.asc または .sig）を作成します。ファイル自体は変更されません。</string>
+    <string name="share_target_sign_result_subtitle">署名をファイルと一緒に保管すると、あなたからのもので変更されていないことを他の人が確認できます。</string>
+    <string name="share_target_action_restore_subtitle">鍵束のバックアップです。「復元」を開いて、リカバリーコードを入力してください。</string>
+
+    <!-- Public-key QR exchange controls and recovery feedback. -->
+    <string name="qr_density_normal">標準</string>
+    <string name="qr_density_roomy">大きいドット</string>
+    <string name="qr_playback_slow">ゆっくり再生</string>
+    <string name="qr_enlarge">QR コードを拡大</string>
+    <string name="qr_render_small">このコードは小さすぎてここに表示できません。スマートフォンの設定で「表示サイズ」を小さくしてください。</string>
+    <string name="qr_unsupported_version">この QR コードには新しいバージョンの PGPony が必要です。アプリを更新するか、送信者に別の方法で鍵を共有するよう依頼してください。</string>
+    <string name="qr_integrity_error">このコードのパートが一致しません。鍵をもう一度スキャンしてください。</string>
+    <string name="qr_enhanced_progress_format">必要な %2$d 個中 %1$d 個のパートを受信しました。スキャンを続けてください。</string>
+    <string name="qr_camera_error">カメラを起動できません。他のカメラアプリを閉じて再試行してください。</string>
+    <string name="qr_retry">再試行</string>
+    <string name="qr_focus_hint">コードをタップしてピントを合わせてください。</string>
+    <!-- 4.8.0 RC7 (item 1, provider) -->
+    <string name="ssh_keypicker_sshkey_kind">SSH 鍵、ML-DSA-44 + Ed25519 (試験的)</string>
+    <string name="ssh_error_sshkey_unreadable">この SSH 鍵はこのデバイスで読み取れなくなりました。PGPony で削除してから、バックアップから復元するか、もう一度インポートしてください。</string>
+    <!-- 4.8.0 RC7 (item 1, SSH keys screen) -->
+    <string name="ssh_keys_title">SSH 鍵</string>
+    <string name="ssh_keys_row_subtitle">このスマートフォンに保存された試験的な耐量子 SSH 鍵</string>
+    <string name="ssh_keys_intro">これは OpenSSH 10.6 でデフォルトで有効になった ssh-mldsa44-ed25519 タイプの、耐量子 SSH ログイン鍵です。サーバーと ssh クライアントの両方に OpenSSH 10.6 以降が必要です。PGPony のほかの SSH 鍵と同じく、Termux から OkcAgent 経由で使います。</string>
+    <string name="ssh_keys_experimental_label">試験的</string>
+    <string name="ssh_keys_experimental_body">形式はまだ変わる可能性があり、鍵を作り直す必要が出るかもしれません。</string>
+    <string name="ssh_keys_generate">鍵を作成</string>
+    <string name="ssh_keys_import">鍵ファイルをインポート</string>
+    <string name="ssh_keys_empty">SSH 鍵はまだありません。作成するか、ssh-keygen -t mldsa44-ed25519 で作った鍵ファイルをインポートしてください。</string>
+    <string name="ssh_keys_load_failed">このスマートフォンの SSH 鍵を読み取れませんでした。</string>
+    <string name="ssh_keys_created_format">作成 %1$s</string>
+    <string name="ssh_keys_copy_public">公開鍵をコピー</string>
+    <string name="ssh_keys_share_public">公開鍵を共有</string>
+    <string name="ssh_keys_export_private">秘密鍵をエクスポート</string>
+    <string name="ssh_keys_rename">名前を変更</string>
+    <string name="ssh_keys_generate_title">新しい SSH 鍵</string>
+    <string name="ssh_keys_rename_title">SSH 鍵の名前を変更</string>
+    <string name="ssh_keys_label_field">ラベル</string>
+    <string name="ssh_keys_label_hint">公開鍵の行末にあるコメント</string>
+    <string name="ssh_keys_delete_title">この SSH 鍵を削除しますか？</string>
+    <string name="ssh_keys_delete_body">%1$s はこのスマートフォンから削除され、この鍵しか知らないサーバーにはログインできなくなります。あとで必要になるかもしれない場合は、先にエクスポートしてください。</string>
+    <string name="ssh_keys_export_body">鍵ファイルはこのパスフレーズで暗号化して保存されます。鍵を使うときに ssh がパスフレーズを求めます。</string>
+    <string name="ssh_keys_import_pass_title">この鍵ファイルにはパスフレーズがあります</string>
+    <string name="ssh_keys_generated">SSH 鍵を作成しました。</string>
+    <string name="ssh_keys_imported">SSH 鍵をインポートしました。</string>
+    <string name="ssh_keys_already_held">この鍵はすでにこのスマートフォンにあります。</string>
+    <string name="ssh_keys_error_wrong_type">このファイルの鍵は %1$s で、ssh-mldsa44-ed25519 鍵ではありません。</string>
+    <string name="ssh_keys_error_encryption">この鍵ファイルは PGPony が読み取れない方式で暗号化されています (%1$s)。</string>
+    <string name="ssh_keys_error_malformed">OpenSSH の秘密鍵ファイルではないか、ファイルが壊れています。</string>
+    <string name="ssh_keys_error_not_found">この SSH 鍵はもうこのスマートフォンにありません。</string>
+    <string name="ssh_keys_error_unreadable">この SSH 鍵はこのスマートフォンで読み取れなくなりました。削除して、もう一度インポートしてください。</string>
+    <string name="ssh_keys_error_generate">SSH 鍵を作成できませんでした。</string>
+    <string name="ssh_keys_error_change">SSH 鍵への変更を保存できませんでした。</string>
+    <string name="restore_ssh_added">SSH 鍵を追加</string>
+    <plurals name="ssh_backup_skipped">
+        <item quantity="other">%1$d 個の SSH 鍵を読み取れなかったため、このバックアップには含まれていません。</item>
+    </plurals>
+    <!-- 4.8.0 RC8 (#115) -->
+    <string name="key_detail_trust_certified_by">自分の鍵 %1$s によって確認済み</string>
+    <string name="key_detail_trust_certified_by_uids">自分の鍵 %1$s によって %2$s を確認済み</string>
+    <!-- 4.8.0 RC10 (#115) -->
+    <string name="key_detail_trust_certified_by_introducer">自分の鍵 %2$s の信頼された紹介者 %1$s によって確認済み</string>
+    <string name="key_detail_trust_certified_by_introducer_uids">自分の鍵 %2$s の信頼された紹介者 %1$s によって %3$s を確認済み</string>
+    <!-- 4.8.0 RC8 (item 4n, recipient groups) -->
+    <string name="groups_title">グループ</string>
+    <string name="groups_new">新しいグループ</string>
+    <string name="groups_empty">グループはまだありません。グループは名前を付けた鍵のまとまりで、「暗号化」タブで一度に宛先として追加できます。</string>
+    <string name="groups_load_failed">グループを読み取れませんでした。</string>
+    <string name="groups_error_save">グループへの変更を保存できませんでした。</string>
+    <plurals name="groups_member_count">
+        <item quantity="other">%1$d 個の鍵</item>
+    </plurals>
+    <plurals name="groups_member_deleted_count">
+        <item quantity="other">「最近削除した項目」に %1$d 個</item>
+    </plurals>
+    <string name="groups_name_label">グループ名</string>
+    <string name="groups_name_blank">名前を入力してください。</string>
+    <string name="groups_name_too_long">%1$d 文字以内にしてください。</string>
+    <string name="groups_name_taken">この名前のグループはすでにあります。</string>
+    <string name="groups_rename">名前を変更</string>
+    <string name="groups_rename_title">グループの名前を変更</string>
+    <string name="groups_edit_keys">鍵を編集</string>
+    <string name="groups_edit_keys_title">%1$s の鍵</string>
+    <string name="groups_editor_no_keys">鍵束にはまだ鍵がありません。</string>
+    <string name="groups_delete_title">このグループを削除しますか？</string>
+    <string name="groups_delete_body">%1$s は削除されます。グループ内の鍵は鍵束に残ります。</string>
+    <string name="groups_keys_heading">鍵</string>
+    <string name="groups_save_as_group">グループとして保存</string>
+    <plurals name="groups_pick_added">
+        <item quantity="other">%2$s から %1$d 個の鍵を追加しました。</item>
+    </plurals>
+    <string name="groups_pick_none">%1$s には今使える鍵がありません。</string>
+    <string name="groups_pick_left_out">追加しなかった鍵: %1$s</string>
+    <string name="groups_left_out_revoked">%1$s（失効済み）</string>
+    <string name="groups_left_out_expired">%1$s（期限切れ）</string>
+    <string name="groups_left_out_no_certificate">%1$s（公開鍵がまだありません）</string>
+    <string name="groups_left_out_deleted">%1$s（「最近削除した項目」にあります）</string>
+    <string name="groups_left_out_missing">%1$s（鍵束にありません）</string>
+    <string name="groups_status_revoked">失効済み</string>
+    <string name="groups_status_expired">期限切れ</string>
+    <string name="groups_status_no_certificate">公開鍵がまだありません</string>
+    <string name="groups_status_deleted">「最近削除した項目」にあります</string>
+    <string name="groups_status_missing">鍵束にありません</string>
+    <string name="key_detail_section_groups">グループ</string>
+    <string name="key_detail_groups_none">この鍵はどのグループにも入っていません。</string>
+    <string name="key_detail_groups_add">グループに追加</string>
+    <string name="key_detail_groups_new">この鍵で新しいグループを作成</string>
+    <string name="key_detail_groups_remove_cd">%1$s から削除</string>
+    <string name="restore_groups_added">グループを追加</string>
+    <string name="restore_groups_merged">新しい鍵が加わったグループ</string>
+    <!-- 4.8.0 RC8 (#100) -->
+    <plurals name="qr_scan_missing_parts">
+        <item quantity="other">まだ読み取れていないパート: %1$s</item>
+    </plurals>
+    <plurals name="qr_too_large_parts">
+        <item quantity="other">この鍵を QR コードにするには %1$d パートが必要です。上限は %2$d パートです。</item>
+    </plurals>
+    <string name="qr_too_large_long_hint">設定で「長い QR コード」をオンにすると、最大 %1$d パートで表示できます。ただし、読み取れるのは PGPony Android 4.8.0 以降だけです。</string>
+    <!-- %1$s is the qr_too_large_parts sentence, followed by qr_too_large_long_hint when it applies. -->
+    <string name="qr_too_large_with_parts">この鍵は QR コードには大きすぎます。%1$s共有またはコピーをお使いください。</string>
+    <string name="settings_qr_long_codes_title">長い QR コード</string>
+    <string name="settings_qr_long_codes_subtitle">%2$d パートの QR コードに収まらない鍵を、最大 %1$d パートで表示します。%2$d パートを超えるコードは PGPony Android 4.8.0 以降でのみ読み取れます。</string>
+    <!-- 4.8.0 RC10 (#109) -->
+    <string name="key_detail_add_subkey_group_sign">署名</string>
+    <string name="key_detail_add_subkey_group_auth">認証</string>
+    <string name="key_detail_add_subkey_group_encrypt">暗号化</string>
+    <string name="key_detail_add_subkey_type_ecdsa_sign">ECDSA %1$s（署名）</string>
+    <string name="key_detail_add_subkey_type_ecdsa_auth">ECDSA %1$s（認証）</string>
+    <string name="key_detail_add_subkey_type_ecdh_encrypt">ECDH %1$s（暗号化）</string>
+    <string name="key_detail_add_subkey_ecdsa_ssh_note">SSH で使える ECDSA は NIST 曲線のみです。この曲線の認証サブキーはセキュリティキー用です。</string>
+    <!-- 4.8.0 RC11 (#109) -->
+    <string name="keyring_generate_auth_toggle">認証サブキー</string>
+    <string name="keyring_generate_auth_caption">%1$s を追加します。ssh-agent ブリッジ経由の SSH ログインや、セキュリティキーの認証スロットからのログインに使います。</string>
+    <string name="keyring_generate_auth_caption_choice">認証サブキーを追加します。セキュリティキー用なら %1$s 曲線、SSH 用なら Ed25519 です（SSH には %1$s 用の鍵の種類がありません）。</string>
+    <string name="keyring_generate_auth_same_curve">同じ曲線（セキュリティキー用）</string>
+    <string name="keyring_generate_auth_ed25519">Ed25519（SSH 用）</string>
+    <string name="keyring_generate_auth_failed">鍵は作成されましたが、認証サブキーを追加できませんでした: %1$s。鍵の詳細から追加できます。</string>
+    <string name="keyring_generate_granular_primary_caption">主鍵: %1$s、OpenPGP v%2$d。バージョンは主鍵で決まります。%3$s なら v6 鍵、それ以外の種類なら v4 鍵になります。</string>
+    <string name="keyring_generate_granular_unavailable">サブキーの構成には従来型の主鍵が必要です。耐量子サブキーを使うには %1$s を選ぶか、%2$s を選んで ML-KEM-768 サブキーを追加してください。</string>
+    <string name="keyring_generate_granular_include_default_caption_format">%1$s を追加します。この鍵の種類にデフォルトで付く暗号化サブキーです。</string>
+    <string name="keyring_generate_auth_caption_choice_on">SSH には %1$s 用の鍵の種類がありません。このサブキーの用途を選んでください:</string>
+    <string name="keyring_generate_granular_card_note">対応する曲線はセキュリティキーによって異なるため、鍵を移動する前に、お使いのセキュリティキーが %1$s 曲線に対応しているか確認してください。</string>
+    <string name="keyring_generate_granular_certify_only">主鍵は鍵の認証のみ</string>
+    <!-- 4.8.0 RC11 (#109): the subkey picker's rows, and the picker group for RSA, ECDSA and the LibrePGP keys. -->
+    <string name="key_detail_add_subkey_use_label">用途</string>
+    <string name="key_detail_add_subkey_curve_heading">曲線</string>
+    <string name="key_detail_add_subkey_size_label">鍵長</string>
+    <string name="key_detail_add_subkey_level_label">セキュリティレベル</string>
+    <string name="keyring_generate_algorithm_group_rsa_ecdsa">RSA、ECDSA、LibrePGP</string>
+    <string name="keyring_generate_granular_certify_only_caption">セキュリティキー向け: 主鍵は鍵の認証だけを行ってカードには移さず、署名、暗号化、認証はサブキーが担います。</string>
+    <string name="keyring_generate_granular_fixed_v6">v6 の主鍵は鍵の認証のみを行うため、この鍵には常に %1$s が付きます。</string>
+    <string name="keyring_generate_granular_fixed_signing">主鍵は鍵の認証のみを行うため、署名用に %1$s を追加します。</string>
+    <string name="keyring_generate_granular_remove_cd">サブキーを削除</string>
+    <plurals name="keyring_generate_granular_dropped_named">
+        <item quantity="other">選択した主鍵には含められないため削除しました: %1$s。</item>
+    </plurals>
+    <!-- 4.8.2 (item 1): X25519 key agreement through the provider (StegPony). -->
+    <string name="provider_x25519_title">鍵共有を許可しますか？</string>
+    <string name="provider_x25519_body">%1$s が、X25519 鍵共有のために暗号化鍵を使おうとしています。この操作を %1$s で開始したばかりの場合にのみ許可してください。</string>
+    <string name="provider_x25519_key">鍵: %1$s\n%2$s</string>
+    <string name="provider_x25519_count">鍵共有の回数: %1$d</string>
+    <string name="provider_x25519_card_body">%1$s が、X25519 鍵共有のためにハードウェアキー上の暗号化鍵を使おうとしています。この操作を %1$s で開始したばかりの場合にのみ許可してください。カードの PIN を入力し、キーをスマートフォンの背面にかざしてください。</string>
 </resources>

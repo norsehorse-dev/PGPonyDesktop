@@ -848,12 +848,12 @@ private fun AddSubkeyDialog(
                 Text(tr("key_detail_add_subkey_sheet_subtitle", owner), style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.height(Spacing.Small))
                 Text(tr("key_detail_add_subkey_type_label"), style = MaterialTheme.typography.labelLarge)
-                Text(tr("key_detail_add_subkey_group_classical"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(tr("d_key_detail_add_subkey_group_classical"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 classical.forEach { ChoiceRow(it) }
                 if (isCompositeSign) {
                     Text(tr("key_detail_add_subkey_v6_note"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary)
                 }
-                Text(tr("key_detail_add_subkey_group_pq"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(tr("d_key_detail_add_subkey_group_pq"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 postQuantum.forEach { ChoiceRow(it) }
 
                 Spacer(Modifier.height(Spacing.Small))
