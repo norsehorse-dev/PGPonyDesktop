@@ -954,6 +954,29 @@ the one it names (4.8.1 item 7). The subkey rows on Key Detail, both lists, show
 binding through `SubkeyAdmission.shownExpiry` (4.8.1 item 6). And the test that was missing for 4.8.5 item 1: a
 message sent only to a v4 key's ML-KEM subkey decrypts. `StoredSubkeysTest`.
 
+**Group A, stage 6 (Dec 15): your own secret key over a key pair already held, the adding half.** DECIDED (Dec 15):
+add now, replace as the next stage. Built: in the Bouncy Castle import path, when the import carries a secret for
+a key pair already held (not card backed), the subkeys it binds are added once the secret is proven to be this
+key's (`ownSecretProven`, the check that upgrades a contact; a protected secret with no passphrase given passes on
+its structure, as on Android), and their secrets are grafted, with a stub getting its secret
+(`graftNewSecretSubkeys` on `SubkeyAdmission.graftSecrets`; 4.7.0 items 40 and 22). A secret already held is never
+replaced. `OwnSecretKeyImportTest`. Next stage: item 47, "Use the secret keys from this file", which does replace,
+and needs its choice and passphrase field in the import dialog (strings are in `vendor/app-strings/`).
+
+**Group A, stage 7 (Dec 15): "Use the secret keys from this file" (4.7.0 item 47).** Stage 6 is in, with one
+thing learned from its test: a signing subkey added elsewhere under a changed passphrase is the one signing picks,
+so after the adding half alone the key has two passphrases. This stage is the cure and the two ship together.
+Built: `DesktopKeyRepository.importReplacingSecrets` (twin of Android's: `replaceTargetsFor` proves every secret in
+the file with the passphrase given before anything changes, throws `SecretsNotReplaced` otherwise;
+`replaceStoredSecrets` on `SubkeyAdmission.replaceSecrets`), `ImportPreviewItem.replaceableSecrets`, and in the
+import preview dialog, for one key that is a key pair held here with secrets the file protects differently, a
+checkbox with the file's passphrase field; a refusal shows under the field and the dialog stays open. All strings
+are Android's, in `vendor/app-strings/`, so there is nothing to translate. Not offered: a portable copy and a file
+with no passphrase (it would not be stored), card backed keys, ML-DSA keys and v4 keys with an ML-KEM subkey, as on
+Android. Desktop has no passphrase recovery wrap to refresh. Reached only from the preview dialog (paste, QR, link):
+import from a file goes straight in with no preview, as before, so a file gets the adding half only. OPEN: whether
+file import should go through the preview too. `OwnSecretKeyReplaceTest`.
+
 **Order.** Group A before any new screen: A is what a user with an ML-DSA key hits today. Within A, the expiry and
 the other key edits first (4.8.1 items 1 and 2, with the merge), then import (the merge, own subkeys, GnuPG 2.5
 secrets), then the readers (shown expiry, `SubkeyKeep`, the raw key decrypt). Then B, smallest first, then 8.1.2

@@ -66,6 +66,27 @@ enum class ImportResolution { INSERTED, UPGRADED_TO_KEY_PAIR, MERGED_NEW_MATERIA
  */
 data class PendingSecret(val fingerprint: String, val label: String, val block: String)
 
+/**
+ * 4.0.0 (Android 4.7.0 item 47, KeyRepoError.SecretsNotReplaced): "Use the secret keys from this
+ * file" was chosen, and the file's secret keys did not all unlock with the passphrase given, or
+ * did not prove to be this key's. Nothing was imported and the stored secret keys were kept.
+ */
+class SecretsNotReplaced(val fingerprint: String, val match: SecretKeyCheck.SecretMatch) :
+    Exception("the secret keys in the file were not used for ${fingerprint.takeLast(8).uppercase()}: $match") {
+    /** The text for the user (Android's two strings). */
+    fun userMessage(): String {
+        val short = fingerprint.takeLast(8).uppercase()
+        return when (match) {
+            SecretKeyCheck.SecretMatch.NEEDS_PASSPHRASE, SecretKeyCheck.SecretMatch.WRONG_PASSPHRASE ->
+                tr("err_replace_secrets_passphrase", short)
+            else -> tr("err_replace_secrets_unproven", short)
+        }
+    }
+}
+
+/** What [DesktopKeyRepository.importReplacingSecrets] did: the import's answer and how many stored secret keys the file's replaced. */
+data class SecretsReplaced(val resolution: ImportResolution, val replaced: Int)
+
 data class ImportReport(
     val inserted: Int,
     val upgraded: Int,
@@ -585,6 +606,7 @@ class DesktopKeyRepository(
         var refusedLabel: String? = null
         var pending: PendingSecret? = null
         var restoredFromBin = false
+        var secretsReplaced = 0
     }
 
     /**
@@ -613,13 +635,30 @@ class DesktopKeyRepository(
         return resolution
     }
 
+    /**
+     * 4.0.0 (Android 4.7.0 item 47, #78, KeyRepository.importReplacingSecrets): import the one key
+     * in [text] and, when it is your own key pair, replace the stored secret keys that the file
+     * protects differently with the file's, so the passphrase becomes the one the file was
+     * exported with. [secretPassphrase] must unlock every secret key in the file (null for a file
+     * without a passphrase); otherwise [SecretsNotReplaced] and nothing changes. A key that is
+     * not a key pair held here imports as it always does and replaces nothing.
+     */
+    suspend fun importReplacingSecrets(text: String, secretPassphrase: CharArray?): SecretsReplaced {
+        val block = splitArmoredBlocks(normalizeArmor(text)).flatMap { splitKeys(it) }.firstOrNull()
+            ?: return SecretsReplaced(ImportResolution.FAILED, 0)
+        val outcome = UpgradeOutcome()
+        val resolution = importDetailed(block, secretPassphrase, emptySet(), outcome, replaceSecrets = true)
+        return SecretsReplaced(resolution, outcome.secretsReplaced)
+    }
+
     private suspend fun importDetailed(
         offered: String,
         secretPassphrase: CharArray?,
         freshInCall: Set<String>,
-        outcome: UpgradeOutcome
+        outcome: UpgradeOutcome,
+        replaceSecrets: Boolean = false
     ): ImportResolution {
-        val resolution = importDetailedCore(offered, secretPassphrase, freshInCall, outcome)
+        val resolution = importDetailedCore(offered, secretPassphrase, freshInCall, outcome, replaceSecrets)
         // A key brought back from Recently Deleted reads as added, whatever the material did.
         return if (outcome.restoredFromBin && resolution == ImportResolution.ALREADY_IN_KEYRING) {
             ImportResolution.INSERTED
@@ -630,7 +669,8 @@ class DesktopKeyRepository(
         offered: String,
         secretPassphrase: CharArray?,
         freshInCall: Set<String>,
-        outcome: UpgradeOutcome
+        outcome: UpgradeOutcome,
+        replaceSecrets: Boolean = false
     ): ImportResolution {
         // Only ever one key per stored block (KEYSTORE-5): a block with several keys keeps the first.
         val block = splitKeys(offered).firstOrNull() ?: offered
@@ -723,16 +763,130 @@ class DesktopKeyRepository(
                 ImportResolution.UPGRADED_TO_KEY_PAIR
             }
             else -> {
+                // 4.0.0 (Android 4.7.0 item 47): prove the file's secrets before anything changes.
+                val replaceTargets: Set<String> = result.secretKeyRing?.takeIf {
+                    replaceSecrets && existing.isKeyPair && !existing.isCardBacked
+                }?.let { replaceTargetsFor(existing, block, it, secretPassphrase) } ?: emptySet()
                 val resolution = mergeIfNewMaterial(existing, result.publicKeyRing)
                 // 4.0.0 (Android 4.8.5 item 9): your own public key, imported by you, adds the
                 // subkeys it binds that the keyring lacks. A subkey made elsewhere or moved to a
                 // security key is usually shared as the public key alone.
-                val added = if (existing.isKeyPair && !result.hasPrivateKey) {
-                    addBoundSubkeysFromOwnPublic(existing.fingerprint, result.publicKeyRing)
+                val incomingSecret = result.secretKeyRing
+                var added = 0
+                var grafted = 0
+                if (existing.isKeyPair && incomingSecret == null) {
+                    added = addBoundSubkeysFromOwnPublic(existing.fingerprint, result.publicKeyRing)
+                } else if (existing.isKeyPair && !existing.isCardBacked && incomingSecret != null) {
+                    // 4.0.0 (Android 4.7.0 items 40 and 22, #82): your own secret key, imported over
+                    // the key pair you hold. Before, nothing was taken from it. Now a subkey added
+                    // elsewhere (in gpg, on another device) arrives, its public part once the
+                    // secret is proven to be this key's, and its secret by the graft; a subkey
+                    // held only as a stub gets its secret. A secret already held is never
+                    // replaced here.
+                    if (ownSecretProven(existing, block, secretPassphrase, freshInCall)) {
+                        added = addBoundSubkeysFromOwnPublic(existing.fingerprint, result.publicKeyRing)
+                    }
+                    grafted = graftNewSecretSubkeys(existing.fingerprint, incomingSecret)
+                    if (grafted > 0) PassphraseCache.clear(existing.fingerprint)
+                }
+                val replaced = if (replaceTargets.isNotEmpty() && incomingSecret != null) {
+                    replaceStoredSecrets(existing.fingerprint, incomingSecret, replaceTargets)
                 } else 0
-                if (added > 0) ImportResolution.MERGED_NEW_MATERIAL else resolution
+                outcome.secretsReplaced = replaced
+                if (added > 0 || grafted > 0 || replaced > 0) ImportResolution.MERGED_NEW_MATERIAL else resolution
             }
         }
+    }
+
+    /**
+     * 4.0.0 (Android 4.7.0 item 40, KeyRepository.secretProvenForReimport): [block] is proven to
+     * hold the secret of the stored key pair [existing], by the check that upgrades a contact to a
+     * key pair (SecretKeyCheck against the stored certificate). A protected secret with no
+     * passphrase given passes on its structure, as there. Unproven only means no subkeys are added.
+     */
+    private suspend fun ownSecretProven(
+        existing: PGPKeyEntity,
+        block: String,
+        passphrase: CharArray?,
+        freshInCall: Set<String>
+    ): Boolean {
+        if (existing.fingerprint.uppercase() in freshInCall) return true
+        val match = proveSecret(existing, block.toByteArray(Charsets.UTF_8), passphrase)
+        return match == SecretKeyCheck.SecretMatch.OK ||
+            (match == SecretKeyCheck.SecretMatch.NEEDS_PASSPHRASE && passphrase == null)
+    }
+
+    /**
+     * 4.0.0 (Android 4.7.0 item 22, KeyRepository.graftNewSecretSubkeys): graft the secret subkeys
+     * of [incoming] that the stored secret ring of [fingerprint] lacks or holds only as a stub.
+     * Only a subkey the stored certificate binds is taken, with that bound public part, and a
+     * secret already held is never replaced (SubkeyAdmission.graftSecrets). Returns how many were
+     * added; 0 when nothing could be read, or when a portable copy would have had to store a
+     * secret with no passphrase.
+     */
+    private suspend fun graftNewSecretSubkeys(fingerprint: String, incoming: PGPSecretKeyRing): Int = runCatching {
+        val storedBytes = rawSecretBytes(fingerprint) ?: return@runCatching 0
+        if (CompositeKeyFacade.isCompositePrimary(storedBytes) || CompositeKeyFacade.hasV4Algo35Subkey(storedBytes)) {
+            return@runCatching 0
+        }
+        val stored = loadSecretKeyRing(fingerprint) ?: return@runCatching 0
+        val certificate = loadPublicKeyRing(fingerprint) ?: return@runCatching 0
+        val (ring, count) = com.pgpony.android.crypto.SubkeyAdmission.graftSecrets(stored, incoming, certificate)
+        if (count > 0) storeCarriedSecret(fingerprint, ring.encoded)
+        count
+    }.getOrDefault(0)
+
+    /**
+     * 4.0.0 (Android 4.7.0 item 47): how many stored secret keys of [existing] the secret ring
+     * [incoming] (from [block]) protects differently, so that a re-import can replace them. 0 for
+     * a key that is not a key pair here, a card backed key, the two key kinds kept as raw octets,
+     * and a portable copy offered a secret with no passphrase (it would not be stored).
+     */
+    private suspend fun replaceableCount(existing: PGPKeyEntity?, block: String, incoming: PGPSecretKeyRing?): Int {
+        if (existing == null || incoming == null || !existing.isKeyPair || existing.isCardBacked) return 0
+        if (!mayStoreSecret(block)) return 0
+        val stored = rawSecretBytes(existing.fingerprint) ?: return 0
+        if (CompositeKeyFacade.isCompositePrimary(stored) || CompositeKeyFacade.hasV4Algo35Subkey(stored)) return 0
+        return runCatching {
+            com.pgpony.android.crypto.SubkeyAdmission.replaceableSecrets(stored, incoming.encoded).size
+        }.getOrDefault(0)
+    }
+
+    /**
+     * 4.0.0 (Android 4.7.0 item 47, KeyRepository.replaceTargetsFor): the keys of [existing] whose
+     * secret [incoming] protects differently, once [incoming] is proven to unlock with
+     * [passphrase] and to hold this key's material (SecretKeyCheck, every secret in the file).
+     * Throws [SecretsNotReplaced] when it is not; an empty set when there is nothing to replace.
+     */
+    private suspend fun replaceTargetsFor(
+        existing: PGPKeyEntity,
+        block: String,
+        incoming: PGPSecretKeyRing,
+        passphrase: CharArray?
+    ): Set<String> {
+        if (replaceableCount(existing, block, incoming) == 0) return emptySet()
+        val stored = rawSecretBytes(existing.fingerprint) ?: return emptySet()
+        val incomingBytes = incoming.encoded
+        val targets = com.pgpony.android.crypto.SubkeyAdmission.replaceableSecrets(stored, incomingBytes)
+        if (targets.isEmpty()) return emptySet()
+        val match = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { proveSecret(existing, incomingBytes, passphrase) }
+        if (match != SecretKeyCheck.SecretMatch.OK) throw SecretsNotReplaced(existing.fingerprint, match)
+        return targets
+    }
+
+    /**
+     * 4.0.0 (Android 4.7.0 item 47, KeyRepository.replaceStoredSecrets): put the file's secrets for
+     * [targets] in place of the stored ones, under the public parts of the stored (already merged)
+     * certificate. Returns how many were replaced.
+     */
+    private suspend fun replaceStoredSecrets(fingerprint: String, incoming: PGPSecretKeyRing, targets: Set<String>): Int {
+        val stored = loadSecretKeyRing(fingerprint) ?: return 0
+        val certificate = loadPublicKeyRing(fingerprint) ?: return 0
+        val (ring, replaced) = com.pgpony.android.crypto.SubkeyAdmission.replaceSecrets(stored, incoming, certificate, targets)
+        if (replaced == 0) return 0
+        storeCarriedSecret(fingerprint, ring.encoded)
+        PassphraseCache.clear(fingerprint)
+        return replaced
     }
 
     /**
@@ -775,7 +929,9 @@ class DesktopKeyRepository(
         val userIds: List<String>,
         val algorithmName: String,
         val hasPrivateKey: Boolean,
-        val inKeyring: Boolean
+        val inKeyring: Boolean,
+        /** 4.0.0: stored secret keys the file protects differently, that its import can replace (item 47). */
+        val replaceableSecrets: Int = 0
     )
 
     /**
@@ -840,8 +996,10 @@ class DesktopKeyRepository(
         val result = crypto.importArmoredKey(block)
         val uids = result.publicKeyRing?.publicKey?.userIDs?.asSequence()?.toList()?.takeIf { it.isNotEmpty() }
             ?: listOf(result.userID)
+        val held = byFingerprint(result.fingerprint)
         return ImportPreviewItem(
-            result.fingerprint, uids, result.algorithm.displayName, result.hasPrivateKey, byFingerprint(result.fingerprint) != null
+            result.fingerprint, uids, result.algorithm.displayName, result.hasPrivateKey, held != null,
+            replaceableCount(held, block, result.secretKeyRing)
         )
     }
 

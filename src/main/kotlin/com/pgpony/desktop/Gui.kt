@@ -292,6 +292,30 @@ class DesktopState(private val scope: CoroutineScope) {
         refresh()
     }
 
+    /**
+     * 4.0.0 (Android 4.7.0 item 47): the import preview's Import with "Use the secret keys from
+     * this file" chosen. Null when it went through; otherwise the reason nothing was imported,
+     * for the dialog to show beside the passphrase field.
+     */
+    suspend fun importReplacingSecretsNow(text: String, passphrase: CharArray?): String? {
+        val done = try {
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                repository.importReplacingSecrets(text, passphrase)
+            }
+        } catch (e: SecretsNotReplaced) {
+            return e.userMessage()
+        }
+        status = if (done.replaced > 0) {
+            trQuantity("import_result_secrets_replaced", done.replaced, done.replaced)
+        } else {
+            val merged = if (done.resolution == ImportResolution.MERGED_NEW_MATERIAL) 1 else 0
+            val failed = if (done.resolution == ImportResolution.FAILED) 1 else 0
+            tr("d_status_import", ImportReport(0, 0, already = 1 - merged - failed, failed = failed, merged = merged).summary())
+        }
+        refresh()
+        return null
+    }
+
     fun importBytes(data: ByteArray) = scope.launch {
         status = tr("d_status_import", repository.importBytes(data).summary())
         refresh()

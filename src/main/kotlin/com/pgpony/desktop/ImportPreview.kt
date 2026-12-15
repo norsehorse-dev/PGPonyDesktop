@@ -12,6 +12,12 @@
 // Tor stream isolation and offline mode all apply. Only public key material comes back, and it
 // goes to the preview with the final link shown; nothing is stored until Import.
 //
+// 4.0.0 (Android 4.7.0 item 47, #78): when the one key in the preview is a key pair already held
+// and the file protects its secret keys differently (a passphrase change in gpg), the dialog
+// offers "Use the secret keys from this file" with a field for the file's passphrase. Chosen, the
+// stored secret keys are replaced once every secret key in the file unlocks and proves to be this
+// key's; otherwise nothing is imported and the reason shows under the field.
+//
 // SecretUpgradeDialog (3.0.0): a protected secret key offered for a contact the keyring already
 // holds as a public key is added only once its passphrase unlocks it and it proves to be that
 // contact's secret. Any import (paste, file, link, backup, pairing) can raise it.
@@ -28,6 +34,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -39,6 +46,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
@@ -56,9 +64,27 @@ fun ImportPreviewDialog(state: DesktopState, armored: String, sourceLink: String
     }
     val list = items
     val single = list?.singleOrNull()
+    val replaceable = single?.replaceableSecrets ?: 0
+    var useFileSecrets by remember(armored) { mutableStateOf(false) }
+    var filePass by remember(armored) { mutableStateOf("") }
+    var replaceError by remember(armored) { mutableStateOf<String?>(null) }
 
     fun import(then: (() -> Unit)? = null) {
+        if (working) return
         working = true
+        if (useFileSecrets && replaceable > 0) {
+            replaceError = null
+            scope.launch {
+                val refused = try {
+                    state.importReplacingSecretsNow(armored, filePass.ifEmpty { null }?.toCharArray())
+                } catch (e: Exception) {
+                    e.message ?: e.javaClass.simpleName
+                }
+                working = false
+                if (refused == null) onDismiss() else replaceError = refused
+            }
+            return
+        }
         scope.launch {
             try {
                 state.importArmoredTextNow(armored)
@@ -88,6 +114,43 @@ fun ImportPreviewDialog(state: DesktopState, armored: String, sourceLink: String
                     list == null -> Text(tr("d_common_working"), style = MaterialTheme.typography.bodyMedium)
                     list.isEmpty() -> Text(tr("d_import_preview_none"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
                     else -> list.forEach { item -> PreviewCard(item) }
+                }
+                if (replaceable > 0) {
+                    Spacer(Modifier.height(8.dp))
+                    Row(verticalAlignment = Alignment.Top) {
+                        Checkbox(
+                            checked = useFileSecrets,
+                            enabled = !working,
+                            onCheckedChange = { useFileSecrets = it; replaceError = null }
+                        )
+                        Column(Modifier.padding(top = 12.dp)) {
+                            Text(tr("import_replace_secrets_title"), style = MaterialTheme.typography.titleSmall)
+                            Text(
+                                trQuantity("import_replace_secrets_body", replaceable, replaceable),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                    if (useFileSecrets) {
+                        Spacer(Modifier.height(8.dp))
+                        PassphraseField(
+                            value = filePass,
+                            onValueChange = { filePass = it; replaceError = null },
+                            label = tr("import_replace_secrets_passphrase_label"),
+                            enabled = !working,
+                            onEnter = { import() }
+                        )
+                        Text(
+                            tr("import_replace_secrets_passphrase_help"),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        replaceError?.let {
+                            Spacer(Modifier.height(8.dp))
+                            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                        }
+                    }
                 }
             }
         },
