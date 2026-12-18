@@ -837,6 +837,20 @@ class DesktopKeyRepository(
     }.getOrDefault(0)
 
     /**
+     * 4.0.0 (item 47): import from a file goes straight in, with no preview, so it could never
+     * offer "Use the secret keys from this file". When [input] (armored or binary) holds exactly
+     * one key, a key pair held here whose secrets the file protects differently, this returns it
+     * as armored text for the import preview to show with that choice. Null for everything else,
+     * which imports directly as before.
+     */
+    suspend fun replaceableSecretsText(input: ByteArray): String? = runCatching {
+        val data = normalizeArmorBytes(input)
+        val armored = data.take(64).toByteArray().toString(Charsets.ISO_8859_1).contains("-----BEGIN PGP")
+        val text = if (armored) data.toString(Charsets.UTF_8) else crypto.explodeToArmoredKeys(data).singleOrNull()
+        text?.takeIf { (previewArmoredText(it).singleOrNull()?.replaceableSecrets ?: 0) > 0 }
+    }.getOrNull()
+
+    /**
      * 4.0.0 (Android 4.7.0 item 47): how many stored secret keys of [existing] the secret ring
      * [incoming] (from [block]) protects differently, so that a re-import can replace them. 0 for
      * a key that is not a key pair here, a card backed key, the two key kinds kept as raw octets,

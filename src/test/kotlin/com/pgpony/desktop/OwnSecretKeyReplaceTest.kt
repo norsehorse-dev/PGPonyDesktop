@@ -89,6 +89,30 @@ class OwnSecretKeyReplaceTest {
     }
 
     @Test
+    fun aFileOpensThePreviewOnlyWhenItsSecretsCanBeUsed() = runBlocking {
+        val (otherDb, other, otherEdits) = temp()
+        val (db, repo, _) = temp()
+        val k = other.generateKey("File", "file@pgpony.app", KeyAlgorithm.ED25519_CV25519, pass)
+        val same = other.exportArmoredPrivateKey(k.fingerprint)!!
+        assertEquals(null, repo.replaceableSecretsText(same.toByteArray()), "a key not held imports directly")
+        assertEquals(ImportResolution.INSERTED, repo.importArmoredKeyDetailed(same))
+        assertEquals(null, repo.replaceableSecretsText(same.toByteArray()), "the same file imports directly")
+        assertEquals(null, repo.replaceableSecretsText(other.exportArmoredPublicKey(k.fingerprint)!!.toByteArray()))
+        assertEquals(null, repo.replaceableSecretsText("not a key".toByteArray()))
+
+        otherEdits.changePassphrase(k.fingerprint, pass, newPass)
+        val changed = other.exportArmoredPrivateKey(k.fingerprint)!!
+        val fromArmored = repo.replaceableSecretsText(changed.toByteArray())
+        assertTrue(fromArmored != null, "the changed export opens the preview")
+        // gpg --export-secret-keys without --armor writes the binary form.
+        val fromBinary = repo.replaceableSecretsText(com.pgpony.android.crypto.pqc.CompositeSigPacket.dearmor(changed))
+        assertTrue(fromBinary != null, "so does its binary form")
+        assertEquals(2, repo.importReplacingSecrets(fromBinary!!, newPass.toCharArray()).replaced)
+        assertTrue(signs(repo, k.fingerprint, newPass))
+        otherDb.close(); db.close()
+    }
+
+    @Test
     fun theFilesSecretsReplaceTheStoredOnes() = runBlocking {
         val (otherDb, other, otherEdits) = temp()
         val (db, repo, _) = temp()

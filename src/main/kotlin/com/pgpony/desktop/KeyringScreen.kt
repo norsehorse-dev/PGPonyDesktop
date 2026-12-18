@@ -299,7 +299,17 @@ fun KeyringScreen(state: DesktopState) {
     if (showFilePicker) {
         KeyFileDialog(keyFileDialogTitle) { file ->
             showFilePicker = false
-            file?.let { state.importBytes(it.readBytes()) }
+            file?.let { picked ->
+                val bytes = picked.readBytes()
+                // 4.0.0 (item 47): your own key pair, exported again under a new passphrase, opens
+                // the preview so its secret keys can be used; every other file imports directly.
+                scope.launch {
+                    val text = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                        state.repository.replaceableSecretsText(bytes)
+                    }
+                    if (text != null) preview = text to null else state.importBytes(bytes)
+                }
+            }
         }
     }
 
