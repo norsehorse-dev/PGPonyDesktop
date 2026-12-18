@@ -18,17 +18,21 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -161,6 +165,9 @@ private suspend fun loadManageData(state: DesktopState, key: PGPKeyEntity): Mana
     )
 }
 
+/** 4.0.0 (plan 8.11, stage 2): which tab's sections [KeyManageSections] draws. */
+internal enum class ManagePart { USER_IDS, SUBKEYS, SECURITY }
+
 private sealed class ManageDialog {
     object ChangePassphrase : ManageDialog()
     object AddUserId : ManageDialog()
@@ -185,7 +192,13 @@ private class RevokeArgs(val reason: RevocationReason, val comment: String?, val
  * read; the capability line then falls back to the algorithm's usual flags).
  */
 @Composable
-internal fun KeyManageSections(state: DesktopState, key: PGPKeyEntity, primaryInfo: DesktopKeyRepository.SubkeyInfo?) {
+internal fun KeyManageSections(
+    state: DesktopState,
+    key: PGPKeyEntity,
+    primaryInfo: DesktopKeyRepository.SubkeyInfo?,
+    // 4.0.0 (plan 8.11, stage 2): the tab of the Key Detail pane these sections are drawn in.
+    part: ManagePart
+) {
     val scope = rememberCoroutineScope()
     val soft = key.isKeyPair && !key.isCardBacked
     val editable = soft && !key.isRevoked
@@ -203,52 +216,70 @@ internal fun KeyManageSections(state: DesktopState, key: PGPKeyEntity, primaryIn
     fun closeAndReload() { dialog = null; reload++ }
     fun statusError(fallbackKey: String): (Throwable) -> Unit = { t -> state.status = editErrorMessage(t, tr(fallbackKey)) }
 
+    if (part == ManagePart.SECURITY) {
     // ── Passphrase (plan 3.3) ──────────────────────────────────────────
     if (soft) {
-        Spacer(Modifier.height(12.dp))
         ManageLabel(tr("d_keydetail_section_passphrase"))
+        Spacer(Modifier.height(4.dp))
         Text(
             if (d.passphraseProtected) tr("d_keydetail_passphrase_on") else tr("d_keydetail_passphrase_off"),
-            style = MaterialTheme.typography.bodySmall,
+            style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        TextButton(onClick = { dialog = ManageDialog.ChangePassphrase }) { Text(tr("key_detail_action_change_passphrase")) }
+        Spacer(Modifier.height(8.dp))
+        OutlinedButton(onClick = { dialog = ManageDialog.ChangePassphrase }) { Text(tr("key_detail_action_change_passphrase")) }
     }
 
+    }
+    if (part == ManagePart.USER_IDS) {
     // ── User IDs (plan 3.4) ────────────────────────────────────────────
-    Spacer(Modifier.height(12.dp))
-    ManageLabel(tr("key_detail_userids_title"))
+    // 4.0.0 (plan 8.11, stage 3b): one row per User ID with a hairline under it. What can be
+    // done to a row is in the menu at its end; these were up to three text buttons under each.
     d.userIds.forEach { u ->
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
-            Text(u.raw, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f, fill = false))
-            if (u.isPrimary) { Spacer(Modifier.width(6.dp)); ManagePill(tr("key_detail_userids_primary")) }
-            if (u.isRevoked) { Spacer(Modifier.width(6.dp)); ManagePill(tr("key_detail_revoked_badge"), error = true) }
-        }
-        if (editable) {
-            WrapRow {
-                // Make primary and revoke re-sign through BouncyCastle, which a composite ML-DSA
-                // primary is not; Android offers add and remove only on those keys too.
-                if (!composite && !u.isPrimary && !u.isRevoked) {
-                    TextButton(onClick = { dialog = ManageDialog.MakePrimary(u.raw) }) { Text(tr("key_detail_userids_make_primary")) }
-                }
-                if (!composite && !u.isRevoked) {
-                    TextButton(onClick = { dialog = ManageDialog.RevokeUserId(u.raw) }) { Text(tr("key_detail_userids_revoke")) }
-                }
-                if (!hideDestructive && d.userIds.size > 1) {
-                    TextButton(onClick = { dialog = ManageDialog.RemoveUserId(u.raw) }) {
-                        Text(tr("key_detail_userids_remove"), color = MaterialTheme.colorScheme.error)
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+            Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
+                Text(u.raw, style = MaterialTheme.typography.bodyLarge)
+                if (u.isPrimary || u.isRevoked) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (u.isPrimary) {
+                            Text(
+                                tr("key_detail_userids_primary"), style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        if (u.isPrimary && u.isRevoked) Spacer(Modifier.width(12.dp))
+                        if (u.isRevoked) ManageStatus(tr("key_detail_revoked_label"))
                     }
                 }
             }
+            if (editable) {
+                // Make primary and revoke re-sign through BouncyCastle, which a composite ML-DSA
+                // primary is not; Android offers add and remove only on those keys too.
+                RowMenu(
+                    listOfNotNull(
+                        if (!composite && !u.isPrimary && !u.isRevoked) {
+                            RowAction(tr("key_detail_userids_make_primary")) { dialog = ManageDialog.MakePrimary(u.raw) }
+                        } else null,
+                        if (!composite && !u.isRevoked) {
+                            RowAction(tr("key_detail_userids_revoke")) { dialog = ManageDialog.RevokeUserId(u.raw) }
+                        } else null,
+                        if (!hideDestructive && d.userIds.size > 1) {
+                            RowAction(tr("key_detail_userids_remove"), destructive = true) { dialog = ManageDialog.RemoveUserId(u.raw) }
+                        } else null
+                    )
+                )
+            }
         }
+        ManageHairline()
     }
     if (editable) {
-        TextButton(onClick = { dialog = ManageDialog.AddUserId }) { Text(tr("key_detail_userids_add_action")) }
+        Spacer(Modifier.height(12.dp))
+        OutlinedButton(onClick = { dialog = ManageDialog.AddUserId }) { Text(tr("key_detail_userids_add_action")) }
     }
 
+    }
+    if (part == ManagePart.SUBKEYS) {
     // ── Keys: primary, then subkeys (plan 3.5) ─────────────────────────
-    Spacer(Modifier.height(12.dp))
-    ManageLabel(tr("d_keydetail_section_keys", d.subkeys.size + 1))
     KeyRowCard(
         title = tr("key_detail_userids_primary"),
         // 3.0.4: the primary key's own algorithm. key.algorithm names the whole key's profile
@@ -274,33 +305,36 @@ internal fun KeyManageSections(state: DesktopState, key: PGPKeyEntity, primaryIn
             revoked = sk.isRevoked
         ) {
             if (editable && !sk.isRevoked) {
-                WrapRow {
-                    TextButton(onClick = { dialog = ManageDialog.RevokeSubkey(sk) }) { Text(tr("key_detail_subkey_revoke_action")) }
-                    if (!hideDestructive) {
-                        TextButton(onClick = { dialog = ManageDialog.RemoveSubkey(sk) }) {
-                            Text(tr("key_detail_subkey_remove_action"), color = MaterialTheme.colorScheme.error)
-                        }
-                    }
-                }
+                RowMenu(
+                    listOfNotNull(
+                        RowAction(tr("key_detail_subkey_revoke_action")) { dialog = ManageDialog.RevokeSubkey(sk) },
+                        if (!hideDestructive) {
+                            RowAction(tr("key_detail_subkey_remove_action"), destructive = true) { dialog = ManageDialog.RemoveSubkey(sk) }
+                        } else null
+                    )
+                )
             }
         }
     }
     if (editable) {
-        TextButton(onClick = { dialog = ManageDialog.AddSubkey }) { Text(tr("key_detail_subkeys_add_action")) }
+        Spacer(Modifier.height(12.dp))
+        OutlinedButton(onClick = { dialog = ManageDialog.AddSubkey }) { Text(tr("key_detail_subkeys_add_action")) }
     }
 
     // ── SSH (plan section 5, Android 4.6.0 item 16) ────────────────────
     val ssh = d.ssh
     if (ssh != null) {
-        Spacer(Modifier.height(6.dp))
+        ManageGroupDivider()
         OutlinedButton(onClick = {
             DesktopClipboard.copy(ssh.line, secret = false)
             state.status = tr("key_detail_ssh_key_copied")
         }) { Text(tr("key_detail_action_copy_ssh_key")) }
-        Text(ssh.fingerprint, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace,
+        Spacer(Modifier.height(4.dp))
+        Text(ssh.fingerprint, style = MaterialTheme.typography.bodyMedium, fontFamily = FontFamily.Monospace,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
     } else if (d.sshDualUseOnly) {
-        Text(tr("ssh_error_dual_use_auth"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        ManageGroupDivider()
+        Text(tr("ssh_error_dual_use_auth"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     // 4.0.0 (Android 4.8.4 item 5, #124): Use for SSH, when there are two or more usable
     // authentication subkeys, or a choice that no longer applies.
@@ -311,22 +345,31 @@ internal fun KeyManageSections(state: DesktopState, key: PGPKeyEntity, primaryIn
         }
     }
 
+    }
+    if (part == ManagePart.USER_IDS) {
     // ── Notations (plan 3.6) ───────────────────────────────────────────
-    Spacer(Modifier.height(12.dp))
-    ManageLabel(tr("key_detail_notations_title"))
+    ManageGroupDivider()
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(1f)) { ManageLabel(tr("key_detail_notations_title")) }
+        if (editable && !composite) {
+            TextButton(onClick = { dialog = ManageDialog.Notations }) { Text(tr("key_detail_notations_edit_action")) }
+        }
+    }
     if (d.notations.isEmpty()) {
-        Text(tr("key_detail_notations_empty"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(tr("key_detail_notations_empty"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     d.notations.forEach { n ->
-        Text(tr("d_keydetail_notation_row", n.name, n.value), style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
-    }
-    if (editable && !composite) {
-        TextButton(onClick = { dialog = ManageDialog.Notations }) { Text(tr("key_detail_notations_edit_action")) }
+        Text(
+            tr("d_keydetail_notation_row", n.name, n.value), style = MaterialTheme.typography.bodyMedium,
+            fontFamily = FontFamily.Monospace, modifier = Modifier.padding(vertical = 4.dp)
+        )
     }
 
+    }
+    if (part == ManagePart.SECURITY) {
     // ── Decryption fallbacks (plan 3.7) ────────────────────────────────
     if (key.isKeyPair) {
-        Spacer(Modifier.height(12.dp))
+        if (soft) ManageGroupDivider()
         ManageLabel(tr("key_detail_section_fallbacks"))
         Text(tr("key_detail_fallbacks_explainer"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (d.fallbacks.isEmpty()) {
@@ -342,7 +385,7 @@ internal fun KeyManageSections(state: DesktopState, key: PGPKeyEntity, primaryIn
                     Checkbox(checked = row.enabled, onCheckedChange = { persist(toggleFallback(d.fallbacks, row.key.fingerprint)) })
                     Text(
                         row.key.userID.ifBlank { row.key.shortFingerprint },
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodyLarge,
                         modifier = Modifier.weight(1f)
                     )
                     if (row.enabled) {
@@ -374,7 +417,7 @@ internal fun KeyManageSections(state: DesktopState, key: PGPKeyEntity, primaryIn
 
     // ── Signing defaults (plan 3.8) ────────────────────────────────────
     if (key.isKeyPair && !key.isRevoked) {
-        Spacer(Modifier.height(12.dp))
+        ManageGroupDivider()
         ManageLabel(tr("key_detail_section_signing_defaults"))
         Text(tr("key_detail_signing_defaults_explainer"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         val pool = d.fallbacks.map { it.key }
@@ -391,6 +434,8 @@ internal fun KeyManageSections(state: DesktopState, key: PGPKeyEntity, primaryIn
         DefaultSignerPicker(tr("key_detail_signing_default_pqc"), d.defaults.pqcSignerFingerprint, pool) { save(0, it) }
         DefaultSignerPicker(tr("key_detail_signing_default_classical"), d.defaults.classicalSignerFingerprint, pool) { save(1, it) }
         DefaultSignerPicker(tr("key_detail_signing_default_sign_only"), d.defaults.signOnlySignerFingerprint, pool) { save(2, it) }
+    }
+
     }
 
     // ── Dialogs ────────────────────────────────────────────────────────
@@ -536,20 +581,62 @@ private fun manageDate(epochMs: Long): String =
     MANAGE_DATE.format(Instant.ofEpochMilli(epochMs).atZone(ZoneId.systemDefault()))
 
 @Composable
-private fun ManageLabel(text: String) = Text(text, style = MaterialTheme.typography.titleSmall)
+private fun ManageLabel(text: String) =
+    Text(text, style = MaterialTheme.typography.titleMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
 
+/** 4.0.0 (plan 8.11, stage 3b): a state that needs attention, as an icon and a word in the error colour. */
 @Composable
-private fun ManagePill(text: String, error: Boolean = false) {
-    Surface(
-        shape = MaterialTheme.shapes.small,
-        color = if (error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.surfaceVariant
-    ) {
-        Text(
-            text,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-            style = MaterialTheme.typography.labelSmall,
-            color = if (error) MaterialTheme.colorScheme.onError else MaterialTheme.colorScheme.onSurfaceVariant
+private fun ManageStatus(text: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(
+            Icons.Filled.ErrorOutline, contentDescription = null,
+            tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(16.dp)
         )
+        Spacer(Modifier.width(4.dp))
+        Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+    }
+}
+
+/** The hairline under a row. */
+@Composable
+private fun ManageHairline() = HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+/** The gap and hairline between two groups on a tab. */
+@Composable
+private fun ManageGroupDivider() {
+    Spacer(Modifier.height(16.dp))
+    ManageHairline()
+    Spacer(Modifier.height(16.dp))
+}
+
+/** One entry of a row's menu. */
+private class RowAction(val label: String, val destructive: Boolean = false, val run: () -> Unit)
+
+/**
+ * 4.0.0 (plan 8.11, stage 3b): what can be done to one row, behind a menu button at its end.
+ * Nothing is drawn when the row has no action.
+ */
+@Composable
+private fun RowMenu(actions: List<RowAction>) {
+    if (actions.isEmpty()) return
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { open = true }) {
+            Icon(Icons.Filled.MoreVert, contentDescription = tr("keyring_more_cd"))
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            actions.forEach { action ->
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            action.label,
+                            color = if (action.destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
+                        )
+                    },
+                    onClick = { open = false; action.run() }
+                )
+            }
+        }
     }
 }
 
@@ -564,29 +651,30 @@ private fun KeyRowCard(
     revoked: Boolean,
     actions: @Composable () -> Unit = {}
 ) {
-    Card(modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
-        Column(Modifier.padding(10.dp)) {
+    // 4.0.0 (plan 8.11, stage 3b): a row with a hairline under it. It was a card with the
+    // algorithm in a capsule; its actions are in the menu at the end of the row.
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+        Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(title, style = MaterialTheme.typography.labelLarge)
-                Spacer(Modifier.width(8.dp))
-                ManagePill(algorithm)
-                if (revoked) { Spacer(Modifier.width(6.dp)); ManagePill(tr("key_detail_revoked_badge"), error = true) }
+                Text("$title \u00B7 $algorithm", style = MaterialTheme.typography.bodyLarge)
+                if (revoked) { Spacer(Modifier.width(12.dp)); ManageStatus(tr("key_detail_revoked_label")) }
             }
             Text(
                 keyId.uppercase().chunked(4).joinToString(" "),
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodyMedium,
                 fontFamily = FontFamily.Monospace,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
                 if (expiresAt == null) tr("d_keydetail_subkey_meta", capabilities, manageDate(createdAt))
                 else tr("d_keydetail_subkey_meta_expires", capabilities, manageDate(createdAt), manageDate(expiresAt)),
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            actions()
         }
+        actions()
     }
+    ManageHairline()
 }
 
 @Composable

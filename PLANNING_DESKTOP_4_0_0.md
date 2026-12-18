@@ -1121,6 +1121,29 @@ per-row menu. Sentence case, no uppercase(), monospace for fingerprints and key 
 Stages, one at a time:
 1. Container (Dec 17, built): `KeyDetailPane` replaces `KeyDetailDialog`; the list narrows to 340 dp while a key is
    open, the open key's row is outlined, clicking it again or the close button closes the pane. Content unchanged.
-2. Tabs: the four groups above, content moved, nothing restyled yet.
-3. Rows and actions: badges to status text, button weights, per-row menus, dividers.
+2. Tabs (Dec 17, built): five tabs, not four, each named by a string every translation already has, so there is
+   nothing to translate: Details (fingerprint, Key ID and dates, trust, notes, default signing key), User IDs (with
+   notations), Subkeys (with the SSH key and Use for SSH), Sharing (copy, export, QR, Subkeys only, key servers),
+   Security (passphrase, decryption fallbacks, signing defaults, revoke, revocation certificate; left out for a
+   contact with nothing to show there). Above the tabs: the badges, the unpublished changes notice, and Encrypt to /
+   Decrypt with. Trust level is a menu, not four radio rows. `KeyManageSections` takes a `ManagePart`. The list row
+   is compact while the pane is open: Key ID in place of the fingerprint and dates, and no copy button (it is on
+   Sharing). Not restyled yet: badges, headings, button weights.
+3. Rows and actions, in two parts.
+   3a (Dec 17, built): the pane header and the Details and Sharing tabs. The capsules in capitals are gone: one
+   line of plain words (algorithm, Key pair or Public Key, Hardware key, Default Key), with Revoked and Expired as
+   an icon and a word in the error colour. Details is a list of rows with a fixed label column and hairlines
+   (`DetailRow`): fingerprint with a copy icon, Key ID, created, expires with Edit, last backed up, trust level as
+   a menu, default key, notes. Sharing is three groups split by a hairline: the public key (Copy public is the one
+   filled button), the secret exports, key servers. Headings are titleMedium semibold. Every word used is a string
+   all languages already have. Android's own headings keep their capitals ("Trust Level"): they are vendored.
+   3b (Dec 17, built): the User IDs, Subkeys and Security tabs. User IDs and keys are rows with a hairline under
+   each (the keys were cards); what can be done to a row (make primary, revoke, remove) is in a menu at its end
+   (`RowMenu`), where there were up to three text buttons under every row. Add user ID, Add subkey and Change
+   passphrase are outlined buttons. The tab name is the heading, so the "User IDs" and "Keys (n)" headings are
+   gone. Groups on a tab are split by a hairline. The keyring list rows say what a key is in plain words on one
+   line, like the pane's header. Left as a badge: "THIS COMPUTER" for a chip key, which has no sentence-case
+   string yet, and the same-address count, which is a button. Tab row: only the open tab carries the accent, and
+   its hairline spans the pane. `ScrollableTabRow` is deprecated in this Material 3 version; it works, and the
+   replacement is to be chosen where it can be compiled.
 4. Review by an agent that did not do the work, against the rulebook's checklist, then the look by hand.

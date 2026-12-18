@@ -260,6 +260,7 @@ fun KeyringScreen(state: DesktopState) {
                         sameIdentity = sameIdentityCounts[key.userEmail.trim().lowercase()] ?: 1,
                         onSameIdentity = { sameIdentityEmail = key.userEmail },
                         selected = openKey?.id == key.id,
+                        compact = openKey != null,
                         onOpen = { detailKey = if (openKey?.id == key.id) null else key },
                         onCopyPublic = {
                             scope.launch {
@@ -499,6 +500,9 @@ private fun KeyCard(
     onSameIdentity: () -> Unit,
     // 4.0.0 (plan 8.11): this key's details are open in the pane beside the list.
     selected: Boolean = false,
+    // 4.0.0 (plan 8.11, stage 2): the list is a narrow column beside the pane, so the row
+    // shows the Key ID alone; the fingerprint and dates are in the pane.
+    compact: Boolean = false,
     onOpen: () -> Unit,
     onCopyPublic: () -> Unit,
     onDelete: () -> Unit
@@ -520,19 +524,35 @@ private fun KeyCard(
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
-                    BrandBadge(key.algorithm.displayName)
-                    if (key.isKeyPair) BrandBadge(tr("d_keydetail_badge_secret"), BadgeTone.Brand)
-                    // 1.1.0 — field report: card-backed rows were only identifiable by opening
-                    // the detail dialog. Same key the dialog renders, already in all six locales.
-                    if (key.isCardBacked) BrandBadge(tr("d_keydetail_badge_card"), BadgeTone.Brand)
+                    // 4.0.0 (plan 8.11, stage 3b): the chip badge stays a badge until there is a
+                    // sentence-case string for it; the rest are plain words on the line below.
                     if (inChip) BrandBadge(tr("d_platform_badge"), BadgeTone.Brand)
-                    if (key.isDefault) BrandBadge(tr("key_detail_badge_default"))
-                    if (key.isRevoked) BrandBadge(tr("key_card_revoked_badge"), BadgeTone.Error)
-                    if (key.isExpired) BrandBadge(tr("d_keydetail_badge_expired"), BadgeTone.Error)
                     if (sameIdentity > 1) {
                         Box(Modifier.clickable(onClick = onSameIdentity)) {
                             BrandBadge(trQuantity("key_card_same_identity_count", sameIdentity))
                         }
+                    }
+                }
+                // What the key is, in plain words (the pane's header line says the same). These
+                // were capsules in capitals. Only Revoked and Expired carry a colour.
+                Spacer(Modifier.height(Spacing.Tight))
+                WrapRow(horizontalSpacing = Spacing.Small, verticalSpacing = Spacing.Tight) {
+                    Text(
+                        listOfNotNull(
+                            key.algorithm.displayName,
+                            if (key.isKeyPair) tr("key_card_key_pair_cd") else null,
+                            // 1.1.0 field report: card-backed rows must be identifiable from the list.
+                            if (key.isCardBacked) tr("decrypt_card_key_indicator") else null,
+                            if (key.isDefault) tr("settings_key_default_label") else null
+                        ).joinToString(" \u00B7 "),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    if (key.isRevoked) {
+                        Text(tr("key_detail_revoked_label"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                    }
+                    if (key.isExpired) {
+                        Text(tr("key_card_expired_badge"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                     }
                 }
                 // 3.0.0 (Android 4.6.0 item 1): the key's note as a label on its row.
@@ -545,6 +565,14 @@ private fun KeyCard(
                     )
                 }
                 Spacer(Modifier.height(Spacing.Small))
+                if (compact) {
+                    Text(
+                        key.longKeyId,
+                        style = MaterialTheme.typography.bodySmall,
+                        fontFamily = FontFamily.Monospace,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                } else {
                 Text(
                     key.formattedFingerprint,
                     style = MaterialTheme.typography.bodySmall,
@@ -564,9 +592,11 @@ private fun KeyCard(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                }
             }
             Row {
-                IconButton(onClick = onCopyPublic) {
+                // Copy public key is on the pane's Sharing tab while the pane is open.
+                if (!compact) IconButton(onClick = onCopyPublic) {
                     Icon(Icons.Filled.ContentCopy, contentDescription = tr("d_keyring_cd_copy_public"))
                 }
                 // 3.0.0 (plan 3.2): Hide destructive actions removes delete from the app.
