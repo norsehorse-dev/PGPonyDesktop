@@ -1593,13 +1593,43 @@ class DesktopKeyRepository(
      */
     suspend fun sshPublicKey(entity: PGPKeyEntity): SshPublicKey? = runCatching {
         val cert = rawPublicBytes(entity.fingerprint) ?: return@runCatching null
-        val sub = com.pgpony.android.crypto.ssh.SshAuth.authSubkey(cert) ?: return@runCatching null
+        val sub = com.pgpony.android.crypto.ssh.SshAuth.authSubkey(cert, pinnedFingerprint = sshSubkeyPin(entity.fingerprint))
+            ?: return@runCatching null
         val m = com.pgpony.android.crypto.ssh.SshAuth.material(sub.publicBody) ?: return@runCatching null
         SshPublicKey(
             com.pgpony.android.crypto.ssh.SshAuth.authorizedKeysLine(m, entity.userEmail.ifBlank { entity.userName }),
             com.pgpony.android.crypto.ssh.SshAuth.sshFingerprint(m)
         )
     }.getOrNull()
+
+    /** One subkey Use for SSH can offer: a usable, dedicated authentication subkey. */
+    data class SshSubkeyChoice(val fingerprint: String, val keyIdHex: String, val algorithmLabel: String, val createdAt: Long)
+
+    /**
+     * 4.0.0 (Android 4.8.4 item 5, #124, KeyDetailViewModel.refreshSshSubkeys): the authentication
+     * subkeys SSH could use for [entity], newest first, so the first is the automatic choice.
+     * Empty for a key that is not a software key pair.
+     */
+    suspend fun sshSubkeyChoices(entity: PGPKeyEntity): List<SshSubkeyChoice> = runCatching {
+        if (!entity.isKeyPair || entity.isCardBacked) return@runCatching emptyList()
+        val cert = rawPublicBytes(entity.fingerprint) ?: return@runCatching emptyList()
+        com.pgpony.android.crypto.ssh.SshAuth.authSubkeyChoices(cert).mapNotNull { sub ->
+            val m = com.pgpony.android.crypto.ssh.SshAuth.material(sub.publicBody) ?: return@mapNotNull null
+            SshSubkeyChoice(
+                sub.fingerprintHex.uppercase(), String.format("%016X", sub.keyId),
+                com.pgpony.android.crypto.ssh.SshAuth.algorithmLabel(m), sub.createdAtMs
+            )
+        }
+    }.getOrDefault(emptyList())
+
+    /** The authentication subkey chosen for SSH (vendored AuthSubkeyPins), or null for automatic. */
+    fun sshSubkeyPin(fingerprint: String): String? =
+        runCatching { com.pgpony.android.crypto.ssh.AuthSubkeyPins.pinnedFor(fingerprint) }.getOrNull()
+
+    /** Choose [subkeyFingerprint] for SSH, or go back to the automatic choice with null. */
+    fun setSshSubkey(fingerprint: String, subkeyFingerprint: String?) {
+        runCatching { com.pgpony.android.crypto.ssh.AuthSubkeyPins.set(fingerprint, subkeyFingerprint) }
+    }
 
     /** True when the key has Authenticate subkeys but every one can also sign or certify. */
     suspend fun sshOnlyDualUse(entity: PGPKeyEntity): Boolean = runCatching {

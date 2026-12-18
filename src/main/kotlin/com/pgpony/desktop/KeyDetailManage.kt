@@ -131,7 +131,10 @@ private data class ManageData(
     val strict: Boolean,
     val defaults: SigningDefaultsEntity,
     val ssh: DesktopKeyRepository.SshPublicKey?,
-    val sshDualUseOnly: Boolean
+    val sshDualUseOnly: Boolean,
+    /** 4.0.0 (Use for SSH): the authentication subkeys to choose from, newest first, and the choice. */
+    val sshChoices: List<DesktopKeyRepository.SshSubkeyChoice> = emptyList(),
+    val sshPin: String? = null
 )
 
 private suspend fun loadManageData(state: DesktopState, key: PGPKeyEntity): ManageData {
@@ -152,7 +155,9 @@ private suspend fun loadManageData(state: DesktopState, key: PGPKeyEntity): Mana
         strict = FallbackPrefs.isStrict(key.fingerprint),
         defaults = edits.signingDefaultsFor(key.fingerprint) ?: SigningDefaultsEntity(key.fingerprint),
         ssh = state.repository.sshPublicKey(key),
-        sshDualUseOnly = state.repository.sshOnlyDualUse(key)
+        sshDualUseOnly = state.repository.sshOnlyDualUse(key),
+        sshChoices = state.repository.sshSubkeyChoices(key),
+        sshPin = if (soft) state.repository.sshSubkeyPin(key.fingerprint) else null
     )
 }
 
@@ -296,6 +301,14 @@ internal fun KeyManageSections(state: DesktopState, key: PGPKeyEntity, primaryIn
             color = MaterialTheme.colorScheme.onSurfaceVariant)
     } else if (d.sshDualUseOnly) {
         Text(tr("ssh_error_dual_use_auth"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    // 4.0.0 (Android 4.8.4 item 5, #124): Use for SSH, when there are two or more usable
+    // authentication subkeys, or a choice that no longer applies.
+    if (key.isKeyPair && !key.isCardBacked && (d.sshChoices.size >= 2 || d.sshPin != null)) {
+        SshSubkeyChooser(d.sshChoices, d.sshPin) { picked ->
+            state.repository.setSshSubkey(key.fingerprint, picked)
+            reload++
+        }
     }
 
     // ── Notations (plan 3.6) ───────────────────────────────────────────
@@ -1016,4 +1029,42 @@ private fun NotationsDialog(
         },
         dismissButton = { TextButton(onClick = onDismiss, enabled = !working) { Text(tr("common_button_cancel")) } }
     )
+}
+
+/**
+ * 4.0.0 (Android 4.8.4 item 5, #124, SshSubkeySection): Use for SSH. SSH uses the newest usable
+ * authentication subkey unless one is chosen here; the choice holds while that subkey is usable,
+ * then SSH goes back to the automatic one. The agent and Copy SSH public key both follow it.
+ */
+@Composable
+private fun SshSubkeyChooser(
+    choices: List<DesktopKeyRepository.SshSubkeyChoice>,
+    pinnedFingerprint: String?,
+    onPick: (String?) -> Unit
+) {
+    fun label(c: DesktopKeyRepository.SshSubkeyChoice): String = tr(
+        "key_detail_signing_subkey_option_format", c.keyIdHex, c.algorithmLabel,
+        java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM, I18n.localeOf(I18n.effective))
+            .format(java.util.Date(c.createdAt))
+    )
+    Spacer(Modifier.height(12.dp))
+    ManageLabel(tr("key_detail_ssh_subkey_title"))
+    Text(tr("key_detail_ssh_subkey_help"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    val pinned = pinnedFingerprint?.let { fp -> choices.firstOrNull { it.fingerprint.equals(fp, ignoreCase = true) } }
+    if (pinnedFingerprint != null && pinned == null) {
+        Text(tr("key_detail_ssh_subkey_pin_unusable"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+    }
+    val automaticLabel = choices.firstOrNull()?.let { tr("key_detail_signing_subkey_automatic_format", label(it)) }
+        ?: tr("key_detail_signing_subkey_automatic")
+    var menuOpen by remember { mutableStateOf(false) }
+    Spacer(Modifier.height(4.dp))
+    Box {
+        OutlinedButton(onClick = { menuOpen = true }) { Text(pinned?.let { label(it) } ?: automaticLabel) }
+        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+            DropdownMenuItem(text = { Text(automaticLabel) }, onClick = { menuOpen = false; onPick(null) })
+            choices.forEach { option ->
+                DropdownMenuItem(text = { Text(label(option)) }, onClick = { menuOpen = false; onPick(option.fingerprint) })
+            }
+        }
+    }
 }

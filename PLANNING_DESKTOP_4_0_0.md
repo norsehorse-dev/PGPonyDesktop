@@ -989,6 +989,15 @@ all sign through `SigningService` with its default, so they follow it with no ch
 each desktop translation already uses for "this computer". These eleven lines go into the second read of the
 translation pass. Found on the way: the git shim told git every signature was EdDSA with SHA-256, whatever the key; it now reads both from the signature made (`ShimSigner.algorithmsOf`). `SignatureHashSettingTest`.
 
+**Group B, stage 2 (Dec 17): Use for SSH (4.8.4 item 5).** The table above said `SshAuth.authSubkey` already reads the
+pin. It does not: it takes the pinned fingerprint as an argument, and the desktop's two callers passed none. Built:
+the agent (`SshAgentKeys.identityFor`) and Copy SSH public key (`sshPublicKey`) pass `AuthSubkeyPins.pinnedFor`;
+Key Detail shows the chooser under the SSH key when there are two or more usable authentication subkeys or a choice
+that no longer applies (`SshSubkeyChooser`, Android's strings); a purge forgets the key's choice and Clear All Data
+removes the file. Software key pairs only, as on Android. `SshSubkeyChoiceDesktopTest`. Not built: Use for signing
+(4.7.0 item 46), which the desktop has never had a chooser for; the engine honours a pin from a restored file, and
+Clear All Data removes it, but a purge does not clear that one. Listed for the Key Detail stages.
+
 **Order.** Group A before any new screen: A is what a user with an ML-DSA key hits today. Within A, the expiry and
 the other key edits first (4.8.1 items 1 and 2, with the merge), then import (the merge, own subkeys, GnuPG 2.5
 secrets), then the readers (shown expiry, `SubkeyKeep`, the raw key decrypt). Then B, smallest first, then 8.1.2

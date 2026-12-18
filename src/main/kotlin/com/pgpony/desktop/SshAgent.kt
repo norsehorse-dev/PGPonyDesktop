@@ -133,10 +133,13 @@ object SshAgentKeys {
         emptyList()
     }
 
-    /** The one identity [entity] serves: its newest dedicated authentication subkey (SshAuth). */
+    /**
+     * The one identity [entity] serves: its newest dedicated authentication subkey (SshAuth), or
+     * the one chosen on Key Detail (4.0.0, Use for SSH) while that one is usable.
+     */
     internal fun identityFor(repo: DesktopKeyRepository, entity: PGPKeyEntity): AgentKey? {
         val cert = runBlocking { repo.rawPublicBytes(entity.fingerprint) } ?: return null
-        val sub = SshAuth.authSubkey(cert) ?: return null
+        val sub = SshAuth.authSubkey(cert, pinnedFingerprint = repo.sshSubkeyPin(entity.fingerprint)) ?: return null
         val m = SshAuth.material(sub.publicBody) ?: return null
         return AgentKey(SshIdentity(SshAuth.publicBlob(m), commentFor(entity)), entity.fingerprint, sub.keyId, m)
     }

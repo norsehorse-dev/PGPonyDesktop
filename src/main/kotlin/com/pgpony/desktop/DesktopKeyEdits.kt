@@ -142,6 +142,8 @@ class DesktopKeyEdits(private val repo: DesktopKeyRepository) {
             repo.materials.delete(entity.fingerprint)
             fallbackDao.deleteAllReferencing(entity.fingerprint)
             signingDefaultsDao.deleteFor(entity.fingerprint)
+            // 4.0.0 (Android 4.8.4 item 5): the subkey chosen for SSH goes with the key.
+            runCatching { com.pgpony.android.crypto.ssh.AuthSubkeyPins.clear(entity.fingerprint) }
             // 4.0.0 (plan section 1): a key held by this computer's chip is deleted from the chip
             // too. Recently Deleted keeps it, so a restore still works; only a purge ends it.
             runCatching { repo.platformKeys?.delete(entity.fingerprint) }
