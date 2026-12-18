@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -47,6 +48,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -218,6 +220,11 @@ fun KeyringScreen(state: DesktopState) {
 
         Spacer(Modifier.height(Spacing.Large))
 
+        // 4.0.0 (plan 8.11, stage 1): the selected key's details open in a pane beside the list
+        // (they were a dialog over it). The list narrows to a column while the pane is open.
+        val openKey = detailKey?.let { picked -> state.keys.firstOrNull { it.id == picked.id } }
+        Row(Modifier.fillMaxSize()) {
+        Box(if (openKey != null) Modifier.width(340.dp).fillMaxHeight() else Modifier.fillMaxSize()) {
         when {
             // fillMaxSize here, not inside EmptyState: this column has a bounded height, so the
             // state can be centred in whatever the list would have occupied. The scrolling
@@ -252,7 +259,8 @@ fun KeyringScreen(state: DesktopState) {
                         // 3.0.0 (Android 4.6.0 item 20): how many keys share this address.
                         sameIdentity = sameIdentityCounts[key.userEmail.trim().lowercase()] ?: 1,
                         onSameIdentity = { sameIdentityEmail = key.userEmail },
-                        onOpen = { detailKey = key },
+                        selected = openKey?.id == key.id,
+                        onOpen = { detailKey = if (openKey?.id == key.id) null else key },
                         onCopyPublic = {
                             scope.launch {
                                 val armor = state.publicArmorFor(key)
@@ -292,6 +300,17 @@ fun KeyringScreen(state: DesktopState) {
                     }
                 }
             }
+        }
+        }
+        if (openKey != null) {
+            Spacer(Modifier.width(Spacing.Large))
+            VerticalDivider()
+            Spacer(Modifier.width(Spacing.Large))
+            KeyDetailPane(
+                state = state, key = openKey, onDismiss = { detailKey = null },
+                modifier = Modifier.weight(1f).fillMaxHeight()
+            )
+        }
         }
     }
 
@@ -391,12 +410,6 @@ fun KeyringScreen(state: DesktopState) {
         PublishKeyDialog(state, key) { publishNewKey = null }
     }
 
-    detailKey?.let { key ->
-        // Re-resolve from state so the dialog reflects the freshest row.
-        val fresh = state.keys.firstOrNull { it.id == key.id } ?: key
-        KeyDetailDialog(state = state, key = fresh, onDismiss = { detailKey = null })
-    }
-
     if (showRecentlyDeleted) RecentlyDeletedDialog(state) { showRecentlyDeleted = false }
 
     sameIdentityEmail?.let { email ->
@@ -484,12 +497,15 @@ private fun KeyCard(
     inChip: Boolean,
     sameIdentity: Int,
     onSameIdentity: () -> Unit,
+    // 4.0.0 (plan 8.11): this key's details are open in the pane beside the list.
+    selected: Boolean = false,
     onOpen: () -> Unit,
     onCopyPublic: () -> Unit,
     onDelete: () -> Unit
 ) {
     Card(
         shape = RoundedCornerShape(Radius.Medium),
+        border = if (selected) androidx.compose.foundation.BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
         modifier = Modifier.fillMaxWidth().clickable(onClick = onOpen)
     ) {

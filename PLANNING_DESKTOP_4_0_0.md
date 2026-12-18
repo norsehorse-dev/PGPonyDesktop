@@ -1006,6 +1006,11 @@ way, applying to both Export secret and Export for GnuPG, with `-subkeys` in the
 v5 keys, card backed keys, or a key whose primary secret is not held here, as on Android.
 `SubkeysOnlyExportDesktopTest`.
 
+**Group B is paused after stage 3 (Dec 17)** for section 8.11, the Key Detail redesign. Left in B: the Algorithm row
+naming the primary, the LibrePGP key without X25519 switch, the offline-primary security key and
+`CardCertificateLookup`, the alphanumeric card PIN check, certify with section 4. The ones that add rows to Key
+Detail are built into the new layout.
+
 **Order.** Group A before any new screen: A is what a user with an ML-DSA key hits today. Within A, the expiry and
 the other key edits first (4.8.1 items 1 and 2, with the merge), then import (the merge, own subkeys, GnuPG 2.5
 secrets), then the readers (shown expiry, `SubkeyKeep`, the raw key decrypt). Then B, smallest first, then 8.1.2
@@ -1096,3 +1101,26 @@ Nov 2: section 5 added: 3.1.0 3d, parked until the Android 4.8.0 tag (neither 3.
 Rev 0 (Nov 2): split from 3.1.0. Section 1 is 3.1.0 section 3c with its number, the Q6 answer and one
 cross-reference updated; sections 2 and 3
 are 3.1.0 Q2 and Q4 written out; section 4 is the UI half of 3.1.0 section 3.
+
+### 8.11 Key Detail redesign (added Dec 17)
+
+Why: Key Detail was a dialog capped at 540 dp, one scrolling column of about fourteen sections, with 14 outlined
+buttons, about 40 text buttons of the same weight, and capsule badges for status. Each 4.0.0 stage added a row.
+
+DECIDED (Dec 17):
+- Container: a pane beside the keyring list (list on the left, the selected key on the right), not a dialog.
+- Grouping: tabs. Overview (identity, fingerprint, expiry, trust, notes, default); Identities and subkeys;
+  Share and export (copy, export, QR, key servers); Advanced (passphrase, SSH, notations, fallbacks, signing
+  defaults, revoke and the revocation certificate).
+- Order: before the rest of Group B.
+
+Rules: the human-grade UI rulebook. Lists are rows with hairline dividers, not boxes. Status is an icon and a word,
+no capsule. One filled action at most per tab, the rest outlined or text. Row actions that do not fit go into a
+per-row menu. Sentence case, no uppercase(), monospace for fingerprints and key lines only.
+
+Stages, one at a time:
+1. Container (Dec 17, built): `KeyDetailPane` replaces `KeyDetailDialog`; the list narrows to 340 dp while a key is
+   open, the open key's row is outlined, clicking it again or the close button closes the pane. Content unchanged.
+2. Tabs: the four groups above, content moved, nothing restyled yet.
+3. Rows and actions: badges to status text, button weights, per-row menus, dividers.
+4. Review by an agent that did not do the work, against the rulebook's checklist, then the look by hand.

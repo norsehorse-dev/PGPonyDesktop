@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SkipNext
@@ -73,7 +74,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 @Composable
-fun KeyDetailDialog(state: DesktopState, key: PGPKeyEntity, onDismiss: () -> Unit) {
+fun KeyDetailPane(state: DesktopState, key: PGPKeyEntity, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
     val clipboard = LocalClipboardManager.current
     val scope = rememberCoroutineScope()
     var subkeys by remember { mutableStateOf<List<DesktopKeyRepository.SubkeyInfo>>(emptyList()) }
@@ -98,14 +99,26 @@ fun KeyDetailDialog(state: DesktopState, key: PGPKeyEntity, onDismiss: () -> Uni
         subkeys = state.repository.subkeyInfos(key.fingerprint)
     }
 
-    BrandDialog(
-        onDismissRequest = onDismiss,
-        title = key.userID.ifBlank { tr("d_keydetail_no_user_id") },
-        content = {
+    // 4.0.0 (plan 8.11, stage 1): Key Detail is a pane beside the keyring list, not a dialog.
+    // The 540 dp dialog had become one long column of every section; the pane takes the height
+    // of the window. Stage 1 moves the content as it was; the tabs come next.
+    Column(modifier = modifier) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                key.userID.ifBlank { tr("d_keydetail_no_user_id") },
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.weight(1f)
+            )
+            IconButton(onClick = onDismiss) {
+                Icon(Icons.Filled.Close, contentDescription = tr("common_button_close"))
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        run {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(max = 540.dp)
+                    .weight(1f)
                     .verticalScroll(rememberScrollState())
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -331,9 +344,8 @@ fun KeyDetailDialog(state: DesktopState, key: PGPKeyEntity, onDismiss: () -> Uni
                     }
                 }
             }
-        },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(tr("common_button_close")) } }
-    )
+        }
+    }
 
     if (showNotes) {
         NotesDialog(
