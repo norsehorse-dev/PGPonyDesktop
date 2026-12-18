@@ -1091,4 +1091,6 @@
     <string name="d_keyring_generate_ssh_auth_caption">Підключ для входу на сервери через SSH за допомогою мосту ssh-agent: RSA для ключа RSA, Ed25519 для будь-якого іншого ключа.</string>
     <string name="d_keyring_generate_ssh_auth_failed">Ключ створено, але не вдалося додати підключ SSH: %1$s. Його можна додати в розділі «Відомості про ключ».</string>
     <string name="d_keyring_generate_ssh_auth_toggle">Додати підключ автентифікації SSH</string>
+    <!-- 4.0.0 (Android 4.8.4 item 7): Settings, Signature hash. Android's settings_signature_hash_help with "this computer". -->
+    <string name="d_settings_signature_hash_help">Хеш, який використовується, коли ключ на цьому комп’ютері підписує текст або файли. Обидва варіанти безпечні. Ключі ECDSA та Ed448 і далі використовують довший хеш, коли він їм потрібен, а ключі на апаратному ключі безпеки підписують за допомогою SHA-256.</string>
 </resources>

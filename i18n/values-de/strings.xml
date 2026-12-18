@@ -1033,4 +1033,6 @@
     <string name="d_keyring_generate_ssh_auth_caption">Ein Unterschlüssel, um dich über eine ssh-agent-Brücke per SSH an Servern anzumelden: RSA bei einem RSA-Schlüssel, sonst Ed25519.</string>
     <string name="d_keyring_generate_ssh_auth_failed">Schlüssel erstellt, aber der SSH-Unterschlüssel konnte nicht hinzugefügt werden: %1$s. Du kannst ihn in den Schlüsseldetails hinzufügen.</string>
     <string name="d_keyring_generate_ssh_auth_toggle">SSH-Authentifizierungs-Unterschlüssel hinzufügen</string>
+    <!-- 4.0.0 (Android 4.8.4 item 7): Settings, Signature hash. Android's settings_signature_hash_help with "this computer". -->
+    <string name="d_settings_signature_hash_help">Der Hash, der verwendet wird, wenn ein Schlüssel auf diesem Computer Text oder Dateien signiert. Beide sind sicher. ECDSA- und Ed448-Schlüssel verwenden weiterhin einen längeren Hash, wenn sie einen brauchen, und Schlüssel auf einem Sicherheitsschlüssel signieren mit SHA-256.</string>
 </resources>

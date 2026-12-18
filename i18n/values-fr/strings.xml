@@ -1033,4 +1033,6 @@
     <string name="d_keyring_generate_ssh_auth_caption">Une sous-clé pour se connecter à des serveurs en SSH via un pont ssh-agent : RSA sur une clé RSA, Ed25519 sur toute autre clé.</string>
     <string name="d_keyring_generate_ssh_auth_failed">Clé créée, mais la sous-clé SSH n\'a pas pu être ajoutée : %1$s. Tu peux l\'ajouter depuis le détail de la clé.</string>
     <string name="d_keyring_generate_ssh_auth_toggle">Ajouter une sous-clé d\'authentification SSH</string>
+    <!-- 4.0.0 (Android 4.8.4 item 7): Settings, Signature hash. Android's settings_signature_hash_help with "this computer". -->
+    <string name="d_settings_signature_hash_help">Le hachage utilisé quand une clé de cet ordinateur signe du texte ou des fichiers. Les deux sont sûrs. Les clés ECDSA et Ed448 utilisent toujours un hachage plus long quand elles en ont besoin, et les clés sur une clé de sécurité signent avec SHA-256.</string>
 </resources>

@@ -1004,4 +1004,6 @@
     <string name="d_keyring_generate_ssh_auth_caption">ssh-agent ブリッジ経由で SSH によりサーバーにログインするためのサブキーです。RSA 鍵には RSA、それ以外の鍵には Ed25519 を使います。</string>
     <string name="d_keyring_generate_ssh_auth_failed">鍵は作成されましたが、SSH サブキーを追加できませんでした: %1$s。鍵の詳細から追加できます。</string>
     <string name="d_keyring_generate_ssh_auth_toggle">SSH 認証サブキーを追加</string>
+    <!-- 4.0.0 (Android 4.8.4 item 7): Settings, Signature hash. Android's settings_signature_hash_help with "this computer". -->
+    <string name="d_settings_signature_hash_help">このコンピューター上の鍵がテキストやファイルに署名するときに使うハッシュです。どちらも安全です。ECDSA 鍵と Ed448 鍵は必要な場合には引き続きより長いハッシュを使い、セキュリティキー上の鍵は SHA-256 で署名します。</string>
 </resources>

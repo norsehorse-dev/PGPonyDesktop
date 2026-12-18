@@ -399,6 +399,15 @@ object ShimSigner {
         class Failed(val message: String) : Result
     }
 
+    /** The public key and hash algorithm ids of the first signature in [armored]; EdDSA and SHA-256 if unreadable. */
+    internal fun algorithmsOf(armored: ByteArray): Pair<Int, Int> = runCatching {
+        val factory = org.bouncycastle.openpgp.bc.BcPGPObjectFactory(
+            org.bouncycastle.openpgp.PGPUtil.getDecoderStream(armored.inputStream())
+        )
+        val signature = (factory.nextObject() as org.bouncycastle.openpgp.PGPSignatureList)[0]
+        signature.keyAlgorithm to signature.hashAlgorithm
+    }.getOrDefault(22 to 8)
+
     /**
      * A detached armored signature by [key] over [payload]. Composite ML-DSA keys sign through
      * the composite signer. [Result.Locked] means the key needs a passphrase and none was given.
@@ -420,7 +429,12 @@ object ShimSigner {
         }
         val ring = repo.loadSecretKeyRing(fp) ?: return Result.Failed("key $fp could not be loaded")
         return try {
-            Result.Signed(SigningService.shared.signDetached(payload, ring, passphrase, armor = true), 22, 8)
+            val armored = SigningService.shared.signDetached(payload, ring, passphrase, armor = true)
+            // 4.0.0: the algorithms git is told about are read from the signature that was made.
+            // They were fixed at EdDSA and SHA-256, which the signature hash setting (and any
+            // key that is not Ed25519) makes wrong.
+            val (pkAlgo, hashAlgo) = algorithmsOf(armored)
+            Result.Signed(armored, pkAlgo, hashAlgo)
         } catch (_: SigningError.PassphraseRequired) {
             Result.Locked
         } catch (_: SigningError.InvalidPassphrase) {

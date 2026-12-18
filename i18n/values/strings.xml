@@ -1166,4 +1166,6 @@
     <string name="d_keyring_generate_ssh_auth_caption">A subkey for signing in to servers over SSH through an ssh-agent bridge: RSA on an RSA key, Ed25519 on any other key.</string>
     <string name="d_keyring_generate_ssh_auth_failed">Key created, but the SSH subkey could not be added: %1$s. You can add it from Key Detail.</string>
     <string name="d_keyring_generate_ssh_auth_toggle">Add SSH authentication subkey</string>
+    <!-- 4.0.0 (Android 4.8.4 item 7): Settings, Signature hash. Android's settings_signature_hash_help with "this computer". -->
+    <string name="d_settings_signature_hash_help">The hash used when a key on this computer signs text or files. Both are safe. ECDSA and Ed448 keys still use a longer hash when they need one, and keys on a security key sign with SHA-256.</string>
 </resources>

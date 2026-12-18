@@ -1033,4 +1033,6 @@
     <string name="d_keyring_generate_ssh_auth_caption">Una subclave para iniciar sesión en servidores por SSH a través de un puente ssh-agent: RSA en una clave RSA, Ed25519 en cualquier otra.</string>
     <string name="d_keyring_generate_ssh_auth_failed">Clave creada, pero no se pudo añadir la subclave SSH: %1$s. Puedes añadirla desde el detalle de la clave.</string>
     <string name="d_keyring_generate_ssh_auth_toggle">Añadir subclave de autenticación SSH</string>
+    <!-- 4.0.0 (Android 4.8.4 item 7): Settings, Signature hash. Android's settings_signature_hash_help with "this computer". -->
+    <string name="d_settings_signature_hash_help">El hash que se usa cuando una clave de este ordenador firma texto o archivos. Ambos son seguros. Las claves ECDSA y Ed448 siguen usando un hash más largo cuando lo necesitan, y las claves de una llave de seguridad firman con SHA-256.</string>
 </resources>

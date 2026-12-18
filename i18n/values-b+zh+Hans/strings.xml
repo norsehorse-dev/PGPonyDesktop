@@ -1004,4 +1004,6 @@
     <string name="d_keyring_generate_ssh_auth_caption">用于通过 ssh-agent 桥接经 SSH 登录服务器的子钥：RSA 密钥上使用 RSA，其他密钥上使用 Ed25519。</string>
     <string name="d_keyring_generate_ssh_auth_failed">密钥已创建，但无法添加 SSH 子钥：%1$s。你可以在「密钥详情」中添加。</string>
     <string name="d_keyring_generate_ssh_auth_toggle">添加 SSH 身份验证子钥</string>
+    <!-- 4.0.0 (Android 4.8.4 item 7): Settings, Signature hash. Android's settings_signature_hash_help with "this computer". -->
+    <string name="d_settings_signature_hash_help">此电脑上的密钥签署文本或文件时使用的哈希。两者都安全。ECDSA 和 Ed448 密钥在需要时仍会使用更长的哈希，而安全密钥中的密钥使用 SHA-256 签名。</string>
 </resources>

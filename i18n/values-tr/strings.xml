@@ -1033,4 +1033,6 @@
     <string name="d_keyring_generate_ssh_auth_caption">Bir ssh-agent köprüsü aracılığıyla SSH üzerinden sunuculara giriş yapmak için bir alt anahtar: RSA anahtarında RSA, diğer tüm anahtarlarda Ed25519.</string>
     <string name="d_keyring_generate_ssh_auth_failed">Anahtar oluşturuldu ancak SSH alt anahtarı eklenemedi: %1$s. Alt anahtarı Anahtar Ayrıntıları\'ndan ekleyebilirsiniz.</string>
     <string name="d_keyring_generate_ssh_auth_toggle">SSH kimlik doğrulama alt anahtarı ekle</string>
+    <!-- 4.0.0 (Android 4.8.4 item 7): Settings, Signature hash. Android's settings_signature_hash_help with "this computer". -->
+    <string name="d_settings_signature_hash_help">Bu bilgisayardaki bir anahtar metin veya dosya imzalarken kullanılan hash. İkisi de güvenlidir. ECDSA ve Ed448 anahtarları gerektiğinde yine daha uzun bir hash kullanır; güvenlik anahtarındaki anahtarlar ise SHA-256 ile imzalar.</string>
 </resources>

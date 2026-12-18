@@ -178,6 +178,29 @@ fun SettingsScreen(state: DesktopState) {
         }
         Spacer(Modifier.height(Spacing.Large))
 
+        // ── Signature hash (4.0.0, Android 4.8.4 item 7) ─────────────────
+        // The vendored SignatureHashPref, kept as a file in the data folder and read on every
+        // signature, so the window, the CLI and the git signing shim all follow it.
+        SectionCard(tr("settings_signature_hash_label"), tr("d_settings_signature_hash_help")) {
+            var signatureHash by remember { mutableStateOf(com.pgpony.android.crypto.SignatureHashPref.current()) }
+            com.pgpony.android.crypto.SignatureHashPref.CHOICES.forEach { hash ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    RadioButton(
+                        selected = signatureHash == hash,
+                        onClick = {
+                            com.pgpony.android.crypto.SignatureHashPref.set(hash)
+                            signatureHash = com.pgpony.android.crypto.SignatureHashPref.current()
+                        }
+                    )
+                    Text(
+                        if (hash == org.bouncycastle.bcpg.HashAlgorithmTags.SHA512) "SHA-512" else "SHA-256",
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                }
+            }
+        }
+        Spacer(Modifier.height(Spacing.Large))
+
         // ── Password store (D8) ─────────────────────────────────────────
         SectionCard(tr("settings_section_pass_store"), tr("d_settings_pass_note")) {
             PassStoreSection(state)

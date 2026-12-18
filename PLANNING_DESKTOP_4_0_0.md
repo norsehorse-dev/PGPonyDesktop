@@ -974,8 +974,20 @@ checkbox with the file's passphrase field; a refusal shows under the field and t
 are Android's, in `vendor/app-strings/`, so there is nothing to translate. Not offered: a portable copy and a file
 with no passphrase (it would not be stored), card backed keys, ML-DSA keys and v4 keys with an ML-KEM subkey, as on
 Android. Desktop has no passphrase recovery wrap to refresh. Reached only from the preview dialog (paste, QR, link):
-import from a file goes straight in with no preview, as before, so a file gets the adding half only. OPEN: whether
-file import should go through the preview too. `OwnSecretKeyReplaceTest`.
+import from a file went straight in with no preview. DECIDED (Dec 15): a file opens the preview only when it
+matters, that is when it holds one key pair held here with secrets it protects differently
+(`replaceableSecretsText`, armored or binary); every other file imports directly as before. A file dropped on the
+window still imports directly. `OwnSecretKeyReplaceTest`.
+
+**Group A is done (Dec 15).** The file import check passed by hand.
+
+**Group B, stage 1 (Dec 15): signature hash (4.8.4 item 7).** The engine half came with the sync: `SignatureHashPref`
+reads `signature_hash` in the data folder on every signature, and the window, the CLI `sign` verb and the git shim
+all sign through `SigningService` with its default, so they follow it with no change. Built: the Settings section
+(SHA-256 or SHA-512), and Clear All Data removes the file. One new desktop string in the eleven languages,
+`d_settings_signature_hash_help`: Android's `settings_signature_hash_help` with "this phone" replaced by the wording
+each desktop translation already uses for "this computer". These eleven lines go into the second read of the
+translation pass. Found on the way: the git shim told git every signature was EdDSA with SHA-256, whatever the key; it now reads both from the signature made (`ShimSigner.algorithmsOf`). `SignatureHashSettingTest`.
 
 **Order.** Group A before any new screen: A is what a user with an ML-DSA key hits today. Within A, the expiry and
 the other key edits first (4.8.1 items 1 and 2, with the merge), then import (the merge, own subkeys, GnuPG 2.5
