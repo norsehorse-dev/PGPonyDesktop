@@ -349,13 +349,24 @@ object Cli {
         val o = Options(args)
         val secret = o.flag("--secret")
         val gpgCompat = o.flag("--gpg-compat")
+        // 4.0.0 (Android 4.8.5 item 3): the primary's secret left out, as gpg --export-secret-subkeys.
+        val subkeysOnly = o.flag("--subkeys-only")
+        if (subkeysOnly && !secret) throw CliError(ExitCode.USAGE, "export: --subkeys-only goes with --secret")
         val selector = o.positional() ?: throw CliError(ExitCode.USAGE, "export: <key selector>")
         val outPath = o.value("--output", "-o")
         val e = resolveOne(repo, selector, requireSecret = secret)
         val armor = if (secret) {
             // 3.0.0 (4d): the passphrase comes the way every other verb takes one (env, fd or a
             // prompt), never as a flag: a flag is visible to every process on the machine.
-            if (gpgCompat) repo.exportArmoredPrivateKeyGpgCompat(e.fingerprint, passphraseOrNull(o))
+            if (subkeysOnly) {
+                if (!repo.canExportSubkeysOnly(e.fingerprint)) {
+                    throw CliError(
+                        ExitCode.FAILED,
+                        "${e.shortFingerprint} cannot be exported with subkeys only: it needs a primary key and a subkey whose secrets are both held here"
+                    )
+                }
+                repo.exportArmoredSubkeysOnly(e.fingerprint, if (gpgCompat) passphraseOrNull(o) else null, gpgCompat)
+            } else if (gpgCompat) repo.exportArmoredPrivateKeyGpgCompat(e.fingerprint, passphraseOrNull(o))
             else repo.exportArmoredPrivateKey(e.fingerprint)
         } else repo.exportArmoredPublicKeyForSharing(e.fingerprint)
         armor ?: throw CliError(ExitCode.NOT_FOUND, "no ${if (secret) "secret" else "public"} material for ${e.shortFingerprint}")
@@ -871,7 +882,7 @@ object Cli {
               verify    [-s <sigfile>] [--require-verified] [file|-]
               import    [file|-]
               import-gnupg [--homedir DIR] [--secret] [--no-trust | --trust] [--dry-run]
-              export    [--secret] [-a] [-o out] <key>
+              export    [--secret [--subkeys-only]] [-a] [-o out] <key>
               list-keys [--secret]
               gen-key   --name <n> [--email <e>] [--algo ed25519] [--expires <days>] [--ssh-auth]
                         [--subkey <kind> ...] [--no-default-encryption]

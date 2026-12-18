@@ -2158,6 +2158,36 @@ class DesktopKeyRepository(
 
     fun exportArmoredPrivateKey(fingerprint: String): String? = storedSecret(fingerprint)
 
+    /**
+     * 4.0.0 (Android 4.8.5 item 3, KeyRepository.canExportSubkeysOnly): can this key pair be
+     * exported with only its subkeys' secrets? See the vendored SubkeysOnlyExport for which keys
+     * can: a v4 or v6 primary that is not ML-DSA and holds its secret here, with at least one
+     * subkey that holds its secret here too.
+     */
+    fun canExportSubkeysOnly(fingerprint: String): Boolean = runCatching {
+        val binary = rawSecretBytes(fingerprint) ?: return@runCatching false
+        com.pgpony.android.crypto.SubkeysOnlyExport.canExport(binary)
+    }.getOrDefault(false)
+
+    /**
+     * 4.0.0 (Android 4.8.5 item 3, KeyRepository.exportArmoredSubkeysOnly): the secret key export
+     * with the primary key's secret left out, as `gpg --export-secret-subkeys` writes it. The
+     * export is made as usual first (as stored, or for GnuPG with [gpgCompat]), then the
+     * primary's secret is replaced by a GNU stub; each subkey keeps the protection it has. Null
+     * when the key cannot be exported this way.
+     */
+    fun exportArmoredSubkeysOnly(fingerprint: String, exportPassphrase: String?, gpgCompat: Boolean): String? {
+        val armored = (
+            if (gpgCompat) exportArmoredPrivateKeyGpgCompat(fingerprint, exportPassphrase)
+            else exportArmoredPrivateKey(fingerprint)
+        ) ?: return null
+        val binary = runCatching { CompositeSigPacket.dearmor(armored) }.getOrNull() ?: return null
+        val stubbed = com.pgpony.android.crypto.SubkeysOnlyExport.stubPrimary(binary) ?: return null
+        return CompositeSigPacket.armor(
+            "-----BEGIN PGP PRIVATE KEY BLOCK-----", "-----END PGP PRIVATE KEY BLOCK-----", stubbed
+        )
+    }
+
     /** issue #2 symptom D: export a composite secret in GnuPG's native format
      *  so gpg 2.5.x / GPG4WIN can import it. [exportPassphrase] both unlocks a
      *  protected source and, when non-blank, AES-128-OCB protects the export. */

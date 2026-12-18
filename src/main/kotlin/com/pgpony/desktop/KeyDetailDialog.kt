@@ -78,6 +78,16 @@ fun KeyDetailDialog(state: DesktopState, key: PGPKeyEntity, onDismiss: () -> Uni
     val scope = rememberCoroutineScope()
     var subkeys by remember { mutableStateOf<List<DesktopKeyRepository.SubkeyInfo>>(emptyList()) }
     var saveTarget by remember { mutableStateOf<SaveTarget?>(null) }
+    // 4.0.0 (Android 4.8.5 item 3): Subkeys only, for the two secret key exports.
+    var subkeysOnly by remember(key.fingerprint) { mutableStateOf(false) }
+    var subkeysOnlyAvailable by remember(key.fingerprint) { mutableStateOf(false) }
+    LaunchedEffect(key.fingerprint, key.armoredPublicKey, key.lastLocalEditAt) {
+        subkeysOnlyAvailable = key.isKeyPair && !key.isCardBacked &&
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                state.repository.canExportSubkeysOnly(key.fingerprint)
+            }
+        if (!subkeysOnlyAvailable) subkeysOnly = false
+    }
     var showNotes by remember { mutableStateOf(false) }
     var showExpiration by remember { mutableStateOf(false) }
     var showRevoke by remember { mutableStateOf(false) }
@@ -254,6 +264,20 @@ fun KeyDetailDialog(state: DesktopState, key: PGPKeyEntity, onDismiss: () -> Uni
                         }
                     }
                 }
+                if (subkeysOnlyAvailable) {
+                    // Android's switch on its export sheet: it applies to both secret exports.
+                    Row(verticalAlignment = Alignment.Top) {
+                        Checkbox(checked = subkeysOnly, onCheckedChange = { subkeysOnly = it })
+                        Column(Modifier.padding(top = 12.dp)) {
+                            Text(tr("export_private_subkeys_only_label"), style = MaterialTheme.typography.bodyMedium)
+                            Text(
+                                tr("export_private_subkeys_only_caption"),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
                 if (key.isKeyPair) {
                     Spacer(Modifier.height(6.dp))
                     Text(
@@ -353,10 +377,11 @@ fun KeyDetailDialog(state: DesktopState, key: PGPKeyEntity, onDismiss: () -> Uni
     }
 
     saveTarget?.let { target ->
+        val stub = subkeysOnly && subkeysOnlyAvailable
         val suggested = when (target) {
             SaveTarget.PUBLIC -> "${key.shortFingerprint.lowercase()}-public.asc"
-            SaveTarget.SECRET -> "${key.shortFingerprint.lowercase()}-SECRET.asc"
-            SaveTarget.SECRET_GPG -> "${key.shortFingerprint.lowercase()}-SECRET-gnupg.asc"
+            SaveTarget.SECRET -> "${key.shortFingerprint.lowercase()}-SECRET${if (stub) "-subkeys" else ""}.asc"
+            SaveTarget.SECRET_GPG -> "${key.shortFingerprint.lowercase()}-SECRET${if (stub) "-subkeys" else ""}-gnupg.asc"
             SaveTarget.REVOCATION_CERT -> "${key.shortFingerprint.lowercase()}-revocation.asc"
         }
         SaveFileDialog(suggested) { file ->
@@ -364,8 +389,12 @@ fun KeyDetailDialog(state: DesktopState, key: PGPKeyEntity, onDismiss: () -> Uni
             if (file != null) scope.launch {
                 val armor = when (target) {
                     SaveTarget.PUBLIC -> state.repository.exportArmoredPublicKeyForSharing(key.fingerprint)
-                    SaveTarget.SECRET -> state.repository.exportArmoredPrivateKey(key.fingerprint)
-                    SaveTarget.SECRET_GPG -> state.repository.exportArmoredPrivateKeyGpgCompat(key.fingerprint, null)
+                    SaveTarget.SECRET ->
+                        if (stub) state.repository.exportArmoredSubkeysOnly(key.fingerprint, null, gpgCompat = false)
+                        else state.repository.exportArmoredPrivateKey(key.fingerprint)
+                    SaveTarget.SECRET_GPG ->
+                        if (stub) state.repository.exportArmoredSubkeysOnly(key.fingerprint, null, gpgCompat = true)
+                        else state.repository.exportArmoredPrivateKeyGpgCompat(key.fingerprint, null)
                     SaveTarget.REVOCATION_CERT -> state.repository.exportRevocationCertificate(key.fingerprint)
                 }
                 if (armor != null) {

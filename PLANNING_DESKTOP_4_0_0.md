@@ -998,6 +998,14 @@ removes the file. Software key pairs only, as on Android. `SshSubkeyChoiceDeskto
 (4.7.0 item 46), which the desktop has never had a chooser for; the engine honours a pin from a restored file, and
 Clear All Data removes it, but a purge does not clear that one. Listed for the Key Detail stages.
 
+**Group B, stage 3 (Dec 17): Export secret key, Subkeys only (4.8.5 item 3).** The engine half is the vendored
+`SubkeysOnlyExport`. Built: `canExportSubkeysOnly` and `exportArmoredSubkeysOnly` on the repository (twins of
+Android's); on Key Detail a "Subkeys only" checkbox with Android's caption, shown when the key can be exported this
+way, applying to both Export secret and Export for GnuPG, with `-subkeys` in the suggested file name; and
+`export --secret --subkeys-only` in the CLI. Android's strings, nothing to translate. Not offered for ML-DSA keys,
+v5 keys, card backed keys, or a key whose primary secret is not held here, as on Android.
+`SubkeysOnlyExportDesktopTest`.
+
 **Order.** Group A before any new screen: A is what a user with an ML-DSA key hits today. Within A, the expiry and
 the other key edits first (4.8.1 items 1 and 2, with the merge), then import (the merge, own subkeys, GnuPG 2.5
 secrets), then the readers (shown expiry, `SubkeyKeep`, the raw key decrypt). Then B, smallest first, then 8.1.2
