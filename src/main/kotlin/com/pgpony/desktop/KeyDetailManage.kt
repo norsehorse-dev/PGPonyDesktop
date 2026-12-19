@@ -25,21 +25,19 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.ErrorOutline
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -126,7 +124,16 @@ internal fun editErrorMessage(t: Throwable, fallback: String): String = when (t)
 
 // ── State ──────────────────────────────────────────────────────────────
 
-private data class ManageData(
+/**
+ * 4.0.0 (plan 8.11, stage 4): what the manage sections last loaded for one key, held by the pane
+ * above its tabs. Each tab draws its own [KeyManageSections]; without this each one started
+ * empty and the tab was blank until its load came back.
+ */
+internal class ManageHolder {
+    internal val state = mutableStateOf<ManageData?>(null)
+}
+
+internal data class ManageData(
     val passphraseProtected: Boolean,
     val userIds: List<DesktopKeyEdits.UserIdRow>,
     val subkeys: List<DesktopKeyEdits.SubkeyRow>,
@@ -197,14 +204,15 @@ internal fun KeyManageSections(
     key: PGPKeyEntity,
     primaryInfo: DesktopKeyRepository.SubkeyInfo?,
     // 4.0.0 (plan 8.11, stage 2): the tab of the Key Detail pane these sections are drawn in.
-    part: ManagePart
+    part: ManagePart,
+    holder: ManageHolder
 ) {
     val scope = rememberCoroutineScope()
     val soft = key.isKeyPair && !key.isCardBacked
     val editable = soft && !key.isRevoked
     val composite = key.algorithm.isCompositeSign
     val hideDestructive = remember { DestructiveGuard.hidden() }
-    var data by remember(key.fingerprint) { mutableStateOf<ManageData?>(null) }
+    var data by holder.state
     var dialog by remember { mutableStateOf<ManageDialog?>(null) }
     var reload by remember { mutableStateOf(0) }
 
@@ -219,7 +227,7 @@ internal fun KeyManageSections(
     if (part == ManagePart.SECURITY) {
     // ── Passphrase (plan 3.3) ──────────────────────────────────────────
     if (soft) {
-        ManageLabel(tr("d_keydetail_section_passphrase"))
+        KeySectionLabel(tr("d_keydetail_section_passphrase"))
         Spacer(Modifier.height(4.dp))
         Text(
             if (d.passphraseProtected) tr("d_keydetail_passphrase_on") else tr("d_keydetail_passphrase_off"),
@@ -248,7 +256,7 @@ internal fun KeyManageSections(
                             )
                         }
                         if (u.isPrimary && u.isRevoked) Spacer(Modifier.width(12.dp))
-                        if (u.isRevoked) ManageStatus(tr("key_detail_revoked_label"))
+                        if (u.isRevoked) KeyStatusWord(tr("key_detail_revoked_label"))
                     }
                 }
             }
@@ -270,7 +278,7 @@ internal fun KeyManageSections(
                 )
             }
         }
-        ManageHairline()
+        KeyHairline()
     }
     if (editable) {
         Spacer(Modifier.height(12.dp))
@@ -280,7 +288,7 @@ internal fun KeyManageSections(
     }
     if (part == ManagePart.SUBKEYS) {
     // ── Keys: primary, then subkeys (plan 3.5) ─────────────────────────
-    KeyRowCard(
+    KeyRow(
         title = tr("key_detail_userids_primary"),
         // 3.0.4: the primary key's own algorithm. key.algorithm names the whole key's profile
         // ("ML-KEM-1024+X448 (v6)" for an Ed25519 primary with an ML-KEM subkey), which is right
@@ -295,7 +303,7 @@ internal fun KeyManageSections(
         revoked = key.isRevoked
     )
     d.subkeys.forEach { sk ->
-        KeyRowCard(
+        KeyRow(
             title = tr("d_keydetail_subkey"),
             algorithm = sk.algorithmLabel,
             keyId = sk.keyId,
@@ -324,7 +332,7 @@ internal fun KeyManageSections(
     // ── SSH (plan section 5, Android 4.6.0 item 16) ────────────────────
     val ssh = d.ssh
     if (ssh != null) {
-        ManageGroupDivider()
+        KeyGroupDivider()
         OutlinedButton(onClick = {
             DesktopClipboard.copy(ssh.line, secret = false)
             state.status = tr("key_detail_ssh_key_copied")
@@ -333,7 +341,7 @@ internal fun KeyManageSections(
         Text(ssh.fingerprint, style = MaterialTheme.typography.bodyMedium, fontFamily = FontFamily.Monospace,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
     } else if (d.sshDualUseOnly) {
-        ManageGroupDivider()
+        KeyGroupDivider()
         Text(tr("ssh_error_dual_use_auth"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     // 4.0.0 (Android 4.8.4 item 5, #124): Use for SSH, when there are two or more usable
@@ -348,9 +356,9 @@ internal fun KeyManageSections(
     }
     if (part == ManagePart.USER_IDS) {
     // ── Notations (plan 3.6) ───────────────────────────────────────────
-    ManageGroupDivider()
+    KeyGroupDivider()
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.weight(1f)) { ManageLabel(tr("key_detail_notations_title")) }
+        Box(Modifier.weight(1f)) { KeySectionLabel(tr("key_detail_notations_title")) }
         if (editable && !composite) {
             TextButton(onClick = { dialog = ManageDialog.Notations }) { Text(tr("key_detail_notations_edit_action")) }
         }
@@ -369,11 +377,11 @@ internal fun KeyManageSections(
     if (part == ManagePart.SECURITY) {
     // ── Decryption fallbacks (plan 3.7) ────────────────────────────────
     if (key.isKeyPair) {
-        if (soft) ManageGroupDivider()
-        ManageLabel(tr("key_detail_section_fallbacks"))
-        Text(tr("key_detail_fallbacks_explainer"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (soft) KeyGroupDivider()
+        KeySectionLabel(tr("key_detail_section_fallbacks"))
+        Text(tr("key_detail_fallbacks_explainer"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (d.fallbacks.isEmpty()) {
-            Text(tr("key_detail_fallbacks_none"), style = MaterialTheme.typography.bodySmall)
+            Text(tr("key_detail_fallbacks_none"), style = MaterialTheme.typography.bodyMedium)
         } else {
             fun persist(rows: List<FallbackChoice>) {
                 data = d.copy(fallbacks = rows)
@@ -407,7 +415,7 @@ internal fun KeyManageSections(
                     Text(tr("key_detail_fallbacks_strict_title"), style = MaterialTheme.typography.bodyMedium)
                     Text(
                         tr("key_detail_fallbacks_strict_subtitle"),
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -417,9 +425,9 @@ internal fun KeyManageSections(
 
     // ── Signing defaults (plan 3.8) ────────────────────────────────────
     if (key.isKeyPair && !key.isRevoked) {
-        ManageGroupDivider()
-        ManageLabel(tr("key_detail_section_signing_defaults"))
-        Text(tr("key_detail_signing_defaults_explainer"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        KeyGroupDivider()
+        KeySectionLabel(tr("key_detail_section_signing_defaults"))
+        Text(tr("key_detail_signing_defaults_explainer"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         val pool = d.fallbacks.map { it.key }
         fun save(slot: Int, fp: String?) {
             val cleaned = fp?.takeIf { it != key.fingerprint }
@@ -580,35 +588,6 @@ private val MANAGE_DATE = DateTimeFormatter.ofPattern("yyyy-MM-dd")
 private fun manageDate(epochMs: Long): String =
     MANAGE_DATE.format(Instant.ofEpochMilli(epochMs).atZone(ZoneId.systemDefault()))
 
-@Composable
-private fun ManageLabel(text: String) =
-    Text(text, style = MaterialTheme.typography.titleMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
-
-/** 4.0.0 (plan 8.11, stage 3b): a state that needs attention, as an icon and a word in the error colour. */
-@Composable
-private fun ManageStatus(text: String) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Icon(
-            Icons.Filled.ErrorOutline, contentDescription = null,
-            tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(16.dp)
-        )
-        Spacer(Modifier.width(4.dp))
-        Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
-    }
-}
-
-/** The hairline under a row. */
-@Composable
-private fun ManageHairline() = HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-
-/** The gap and hairline between two groups on a tab. */
-@Composable
-private fun ManageGroupDivider() {
-    Spacer(Modifier.height(16.dp))
-    ManageHairline()
-    Spacer(Modifier.height(16.dp))
-}
-
 /** One entry of a row's menu. */
 private class RowAction(val label: String, val destructive: Boolean = false, val run: () -> Unit)
 
@@ -641,7 +620,7 @@ private fun RowMenu(actions: List<RowAction>) {
 }
 
 @Composable
-private fun KeyRowCard(
+private fun KeyRow(
     title: String,
     algorithm: String,
     keyId: String,
@@ -656,8 +635,13 @@ private fun KeyRowCard(
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
         Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("$title \u00B7 $algorithm", style = MaterialTheme.typography.bodyLarge)
-                if (revoked) { Spacer(Modifier.width(12.dp)); ManageStatus(tr("key_detail_revoked_label")) }
+                // The status keeps its place when the title is long.
+                Text("$title \u00B7 $algorithm", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f, fill = false))
+                if (revoked) { Spacer(Modifier.width(12.dp)); KeyStatusWord(tr("key_detail_revoked_label")) }
+                // An expired key says so, as the keyring list and the pane header do.
+                if (!revoked && expiresAt != null && expiresAt < System.currentTimeMillis()) {
+                    Spacer(Modifier.width(12.dp)); KeyStatusWord(tr("key_card_expired_badge"))
+                }
             }
             Text(
                 keyId.uppercase().chunked(4).joinToString(" "),
@@ -674,7 +658,7 @@ private fun KeyRowCard(
         }
         actions()
     }
-    ManageHairline()
+    KeyHairline()
 }
 
 @Composable
@@ -682,10 +666,14 @@ private fun DefaultSignerPicker(label: String, current: String?, pool: List<PGPK
     var open by remember { mutableStateOf(false) }
     val self = tr("key_detail_signing_default_self")
     val currentLabel = current?.let { fp -> pool.firstOrNull { it.fingerprint == fp }?.let { it.userID.ifBlank { it.shortFingerprint } } } ?: self
-    Column(Modifier.padding(top = 6.dp)) {
-        Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Column(Modifier.padding(top = 8.dp)) {
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.height(4.dp))
         Box {
-            OutlinedButton(onClick = { open = true }, enabled = pool.isNotEmpty()) { Text(currentLabel) }
+            OutlinedButton(onClick = { open = true }, enabled = pool.isNotEmpty()) {
+                Text(currentLabel)
+                Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
+            }
             DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
                 DropdownMenuItem(text = { Text(self) }, onClick = { open = false; onPick(null) })
                 pool.forEach { k ->
@@ -1132,22 +1120,24 @@ private fun SshSubkeyChooser(
 ) {
     fun label(c: DesktopKeyRepository.SshSubkeyChoice): String = tr(
         "key_detail_signing_subkey_option_format", c.keyIdHex, c.algorithmLabel,
-        java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM, I18n.localeOf(I18n.effective))
-            .format(java.util.Date(c.createdAt))
+        manageDate(c.createdAt)
     )
     Spacer(Modifier.height(12.dp))
-    ManageLabel(tr("key_detail_ssh_subkey_title"))
-    Text(tr("key_detail_ssh_subkey_help"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    KeySectionLabel(tr("key_detail_ssh_subkey_title"))
+    Text(tr("key_detail_ssh_subkey_help"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     val pinned = pinnedFingerprint?.let { fp -> choices.firstOrNull { it.fingerprint.equals(fp, ignoreCase = true) } }
     if (pinnedFingerprint != null && pinned == null) {
-        Text(tr("key_detail_ssh_subkey_pin_unusable"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+        Text(tr("key_detail_ssh_subkey_pin_unusable"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
     }
     val automaticLabel = choices.firstOrNull()?.let { tr("key_detail_signing_subkey_automatic_format", label(it)) }
         ?: tr("key_detail_signing_subkey_automatic")
     var menuOpen by remember { mutableStateOf(false) }
     Spacer(Modifier.height(4.dp))
     Box {
-        OutlinedButton(onClick = { menuOpen = true }) { Text(pinned?.let { label(it) } ?: automaticLabel) }
+        OutlinedButton(onClick = { menuOpen = true }) {
+            Text(pinned?.let { label(it) } ?: automaticLabel)
+            Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
+        }
         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
             DropdownMenuItem(text = { Text(automaticLabel) }, onClick = { menuOpen = false; onPick(null) })
             choices.forEach { option ->

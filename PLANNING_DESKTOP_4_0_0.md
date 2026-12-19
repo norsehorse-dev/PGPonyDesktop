@@ -984,7 +984,7 @@ window still imports directly. `OwnSecretKeyReplaceTest`.
 **Group B, stage 1 (Dec 15): signature hash (4.8.4 item 7).** The engine half came with the sync: `SignatureHashPref`
 reads `signature_hash` in the data folder on every signature, and the window, the CLI `sign` verb and the git shim
 all sign through `SigningService` with its default, so they follow it with no change. Built: the Settings section
-(SHA-256 or SHA-512), and Clear All Data removes the file. One new desktop string in the eleven languages,
+(SHA-256 or SHA-512), and Clear All Data removes the file. One new desktop string in English and the ten translations,
 `d_settings_signature_hash_help`: Android's `settings_signature_hash_help` with "this phone" replaced by the wording
 each desktop translation already uses for "this computer". These eleven lines go into the second read of the
 translation pass. Found on the way: the git shim told git every signature was EdDSA with SHA-256, whatever the key; it now reads both from the signature made (`ShimSigner.algorithmsOf`). `SignatureHashSettingTest`.
@@ -1146,4 +1146,30 @@ Stages, one at a time:
    string yet, and the same-address count, which is a button. Tab row: only the open tab carries the accent, and
    its hairline spans the pane. `ScrollableTabRow` is deprecated in this Material 3 version; it works, and the
    replacement is to be chosen where it can be compiled.
-4. Review by an agent that did not do the work, against the rulebook's checklist, then the look by hand.
+4. Review (Dec 17, done) by an agent that had seen none of the work: the code read as a compiler would, and the
+   screen against the rulebook. It found no compile error. Fixed from it:
+   - a tab was blank while its sections reloaded, on every tab switch (each tab loaded from nothing): the pane
+     now holds the last load above the tabs (`ManageHolder`);
+   - picking another key showed the old key's primary row for a moment (`subkeys` was not keyed by the key);
+   - Security could show a "Danger zone" heading over nothing, or open with a divider over nothing;
+   - Revoked and Expired were drawn three ways: now one `KeyStatusWord` (icon and word) in the list, the pane
+     header and the key rows, and an expired subkey says so;
+   - `Label`, `StatusWord`, `GroupDivider` and the hairline existed twice: one copy each, in `KeyDetailParts.kt`;
+   - the last card in the pane (unpublished changes) is a line with its button; the key server dates are rows
+     like Details, which retires `InfoLine` and its colon glued on in code; no bodySmall is left in the pane
+     (three sizes per tab); off-grid gaps (6, 10 dp) are on the grid; the Key ID is in groups of four as on
+     Subkeys; all three menus that open from a button show the arrow; Use for SSH dates match the rest;
+   - a key on a security key reads "Key pair" in the header and the list, however its row is stored.
+   Not fixed, each with its reason:
+   - needs new strings, so it goes to the translation pass: a short User IDs tab label for Russian and
+     Ukrainian (theirs is 27 characters; the tab row scrolls, it does not cut), sentence-case "This computer"
+     for the chip badge, "No subkeys" and "None" empty lines, a line for a failed read of the User IDs or
+     subkeys, translated capability words (Certify, Sign), and desktop copies of Android's Title Case headings
+     ("Trust Level", "Key Servers", "Add Subkey…", "Make Primary", "Decryption Fallbacks", "Signing Defaults");
+   - app-wide, not Key Detail: the keyring rows are still filled cards with a gradient avatar, and the filled
+     button is the brand gradient. They belong to an app-wide pass, with the same-address count that is a
+     button drawn as a badge;
+   - behaviour, not look, and older than the redesign: edit errors can show an exception's own message and
+     every PGPException reads as a wrong passphrase (`editErrorMessage`); Decrypt with this key is not offered
+     for a card key stored as public only; the pane has no minimum width beside the 340 dp list.
+   The look by hand and the full test run close the stage.

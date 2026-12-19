@@ -533,14 +533,15 @@ private fun KeyCard(
                         }
                     }
                 }
-                // What the key is, in plain words (the pane's header line says the same). These
+                // What the key is, in plain words, as on the pane's header line (a public key is
+                // not named here: its section of the list already says so). These
                 // were capsules in capitals. Only Revoked and Expired carry a colour.
                 Spacer(Modifier.height(Spacing.Tight))
                 WrapRow(horizontalSpacing = Spacing.Small, verticalSpacing = Spacing.Tight) {
                     Text(
                         listOfNotNull(
                             key.algorithm.displayName,
-                            if (key.isKeyPair) tr("key_card_key_pair_cd") else null,
+                            if (key.isKeyPair || key.isCardBacked) tr("key_card_key_pair_cd") else null,
                             // 1.1.0 field report: card-backed rows must be identifiable from the list.
                             if (key.isCardBacked) tr("decrypt_card_key_indicator") else null,
                             if (key.isDefault) tr("settings_key_default_label") else null
@@ -548,12 +549,8 @@ private fun KeyCard(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    if (key.isRevoked) {
-                        Text(tr("key_detail_revoked_label"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
-                    }
-                    if (key.isExpired) {
-                        Text(tr("key_card_expired_badge"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
-                    }
+                    if (key.isRevoked) KeyStatusWord(tr("key_detail_revoked_label"), small = true)
+                    if (key.isExpired) KeyStatusWord(tr("key_card_expired_badge"), small = true)
                 }
                 // 3.0.0 (Android 4.6.0 item 1): the key's note as a label on its row.
                 key.notes?.takeIf { it.isNotBlank() }?.let { note ->
