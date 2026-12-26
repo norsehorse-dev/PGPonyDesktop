@@ -17,6 +17,7 @@
 package com.pgpony.desktop
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -30,20 +31,26 @@ import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Surface
+import androidx.compose.material3.ScrollableTabRow
+import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -77,8 +84,13 @@ import java.time.format.DateTimeFormatter
 fun KeyDetailPane(state: DesktopState, key: PGPKeyEntity, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
     val clipboard = LocalClipboardManager.current
     val scope = rememberCoroutineScope()
-    var subkeys by remember { mutableStateOf<List<DesktopKeyRepository.SubkeyInfo>>(emptyList()) }
+    // Keyed by the key: the row of the key shown before must not stand in for this one's.
+    var subkeys by remember(key.fingerprint) { mutableStateOf<List<DesktopKeyRepository.SubkeyInfo>>(emptyList()) }
+    // What the manage sections last loaded, kept across tabs so a tab is not blank while it reloads.
+    val manageHolder = remember(key.fingerprint) { ManageHolder() }
     var saveTarget by remember { mutableStateOf<SaveTarget?>(null) }
+    // Kept while another key is picked, so comparing the same tab of two keys is one click.
+    var selectedTab by remember { mutableStateOf(DetailTab.DETAILS) }
     // 4.0.0 (Android 4.8.5 item 3): Subkeys only, for the two secret key exports.
     var subkeysOnly by remember(key.fingerprint) { mutableStateOf(false) }
     var subkeysOnlyAvailable by remember(key.fingerprint) { mutableStateOf(false) }
@@ -99,9 +111,9 @@ fun KeyDetailPane(state: DesktopState, key: PGPKeyEntity, onDismiss: () -> Unit,
         subkeys = state.repository.subkeyInfos(key.fingerprint)
     }
 
-    // 4.0.0 (plan 8.11, stage 1): Key Detail is a pane beside the keyring list, not a dialog.
-    // The 540 dp dialog had become one long column of every section; the pane takes the height
-    // of the window. Stage 1 moves the content as it was; the tabs come next.
+    // 4.0.0 (plan 8.11): Key Detail is a pane beside the keyring list, not a dialog. The 540 dp
+    // dialog had become one long column of every section; the pane takes the height of the
+    // window and puts the sections in tabs.
     Column(modifier = modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -114,81 +126,38 @@ fun KeyDetailPane(state: DesktopState, key: PGPKeyEntity, onDismiss: () -> Unit,
             }
         }
         Spacer(Modifier.height(8.dp))
-        run {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    DetailPill(key.algorithm.displayName)
-                    if (key.isKeyPair) {
-                        Spacer(Modifier.width(6.dp))
-                        DetailPill(tr("d_keydetail_badge_secret"), emphasized = true)
-                    }
-                    if (key.isDefault) {
-                        Spacer(Modifier.width(6.dp))
-                        DetailPill(tr("key_detail_badge_default"))
-                    }
-                    if (key.isCardBacked) {
-                        Spacer(Modifier.width(6.dp))
-                        DetailPill(tr("d_keydetail_badge_card"))
-                    }
-                    if (key.isRevoked) {
-                        Spacer(Modifier.width(6.dp))
-                        DetailPill(tr("key_detail_revoked_badge"), error = true)
-                    }
-                    if (key.isExpired) {
-                        Spacer(Modifier.width(6.dp))
-                        DetailPill(tr("d_keydetail_badge_expired"), error = true)
-                    }
+        // Above the tabs: what the key is, and the two things most often done with it.
+                // 4.0.0 (plan 8.11, stage 3): what the key is, in plain words. These were filled
+                // capsules in capitals; only a state that needs attention gets a colour and an icon.
+                WrapRow {
+                    Text(
+                        listOfNotNull(
+                            key.algorithm.displayName,
+                            // A key on a security key is a key pair, however its row is stored.
+                            if (key.isKeyPair || key.isCardBacked) tr("key_card_key_pair_cd") else tr("key_detail_type_public_key"),
+                            if (key.isCardBacked) tr("decrypt_card_key_indicator") else null,
+                            if (key.isDefault) tr("settings_key_default_label") else null
+                        ).joinToString(" \u00B7 "),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    if (key.isRevoked) KeyStatusWord(tr("key_detail_revoked_label"))
+                    if (key.isExpired) KeyStatusWord(tr("key_card_expired_badge"))
                 }
 
                 // 3.0.0 (Android 4.6.0 item 11): edited since it was published.
                 if (key.isKeyPair && key.hasUnpublishedChanges && !OfflineMode.enabled) {
-                    Spacer(Modifier.height(10.dp))
-                    Card(modifier = Modifier.fillMaxWidth()) {
-                        Column(Modifier.padding(10.dp)) {
-                            Text(tr("key_detail_unpublished_changes_body"), style = MaterialTheme.typography.bodySmall)
-                            TextButton(onClick = { showPublish = true }) { Text(tr("key_detail_unpublished_changes_action")) }
-                        }
+                    Spacer(Modifier.height(8.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            tr("key_detail_unpublished_changes_body"), style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.weight(1f)
+                        )
+                        TextButton(onClick = { showPublish = true }) { Text(tr("key_detail_unpublished_changes_action")) }
                     }
                 }
 
-                Spacer(Modifier.height(12.dp))
-                Label(tr("key_detail_section_fingerprint"))
-                Text(
-                    key.formattedFingerprint,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontFamily = FontFamily.Monospace,
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)
-                )
-                TextButton(onClick = {
-                    clipboard.setText(AnnotatedString(key.fingerprint.uppercase()))
-                    state.status = tr("d_keydetail_status_fingerprint_copied")
-                }) { Text(tr("d_keydetail_copy_fingerprint")) }
-
-                InfoLine(tr("d_keydetail_key_id"), key.longKeyId)
-                InfoLine(tr("key_detail_detail_created"), dateOf(key.createdAt))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    InfoLine(
-                        tr("key_detail_detail_expires"),
-                        key.expiresAt?.let { dateOf(it) } ?: tr("key_detail_detail_expires_never")
-                    )
-                    if (key.isKeyPair && !key.isCardBacked && !key.isRevoked) {
-                        TextButton(onClick = { showExpiration = true }) { Text(tr("d_common_edit_ellipsis")) }
-                    }
-                }
-
-                if (key.isKeyPair) {
-                    InfoLine(
-                        tr("d_keydetail_last_backed_up"),
-                        key.lastBackedUpAt?.let { dateOf(it) } ?: tr("key_detail_timestamp_never")
-                    )
-                }
-                // 3.0.0 (plan 3.10): the desktop form of Android's avatar shortcut.
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
                 WrapRow {
                     if (!key.isRevoked) {
                         OutlinedButton(onClick = {
@@ -204,58 +173,136 @@ fun KeyDetailPane(state: DesktopState, key: PGPKeyEntity, onDismiss: () -> Unit,
                     }
                 }
 
-                // ── Trust (D2c) ─────────────────────────────────────────
-                Spacer(Modifier.height(10.dp))
-                Label(tr("key_detail_trust_level_label"))
-                // 3.1.0: Android 4.7.0 adds Don't use (item 10), which asks before encrypting to the
-                // key or signing with it. The desktop does not ask yet, so the choice is offered only
-                // to a key that already carries it (from a phone backup or pairing).
-                TrustLevel.entries.filter { it != TrustLevel.DONT_USE || key.trustLevel == it }.forEach { trust ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(
-                            selected = key.trustLevel == trust,
-                            onClick = { state.setTrust(key, trust) }
-                        )
-                        Text(trustName(trust), style = MaterialTheme.typography.bodyMedium)
-                    }
-                }
 
-                // ── Notes (D2c) ─────────────────────────────────────────
-                Spacer(Modifier.height(10.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Label(tr("key_detail_section_notes"))
-                    TextButton(onClick = { showNotes = true }) {
-                        Text(
-                            if (key.notes.isNullOrBlank()) tr("d_common_add_ellipsis")
-                            else tr("d_common_edit_ellipsis")
-                        )
-                    }
-                }
-                key.notes?.takeIf { it.isNotBlank() }?.let {
-                    Text(it, style = MaterialTheme.typography.bodyMedium)
-                }
-
-                // ── Default signing key (D2c) ───────────────────────────
-                if (key.isKeyPair && !key.isRevoked) {
-                    Spacer(Modifier.height(6.dp))
-                    if (!key.isDefault) {
-                        TextButton(onClick = { state.makeDefault(key) }) {
-                            Text(tr("d_keydetail_make_default_signing"))
+        // 4.0.0 (plan 8.11, stage 2): the sections in tabs. The labels are strings every
+        // translation already has. Security is left out for a key with nothing to show there.
+        val tabs = buildList {
+            add(DetailTab.DETAILS)
+            add(DetailTab.USER_IDS)
+            add(DetailTab.SUBKEYS)
+            add(DetailTab.SHARING)
+            if (key.isKeyPair || key.revocationCertificate != null) add(DetailTab.SECURITY)
+        }
+        val tab = selectedTab.takeIf { it in tabs } ?: DetailTab.DETAILS
+        Spacer(Modifier.height(8.dp))
+        ScrollableTabRow(
+            selectedTabIndex = tabs.indexOf(tab),
+            edgePadding = 0.dp,
+            containerColor = androidx.compose.ui.graphics.Color.Transparent,
+            // The row's own hairline stops where the tabs do; the one below spans the pane.
+            divider = {}
+        ) {
+            tabs.forEach { t ->
+                Tab(
+                    selected = t == tab,
+                    onClick = { selectedTab = t },
+                    // Only the open tab carries the accent.
+                    selectedContentColor = MaterialTheme.colorScheme.primary,
+                    unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    text = { Text(tr(t.labelKey), maxLines = 1) }
+                )
+            }
+        }
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        // Keyed by tab, so each tab starts at its top.
+        androidx.compose.runtime.key(tab) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(top = 12.dp)
+            ) {
+                when (tab) {
+                    DetailTab.DETAILS -> {
+                        DetailRow(
+                            tr("key_detail_section_fingerprint"),
+                            stacked = true,
+                            trailing = {
+                                IconButton(onClick = {
+                                    clipboard.setText(AnnotatedString(key.fingerprint.uppercase()))
+                                    state.status = tr("d_keydetail_status_fingerprint_copied")
+                                }) { Icon(Icons.Filled.ContentCopy, contentDescription = tr("d_keydetail_copy_fingerprint")) }
+                            }
+                        ) {
+                            Text(key.formattedFingerprint, style = MaterialTheme.typography.bodyLarge, fontFamily = FontFamily.Monospace)
+                        }
+                        DetailRow(tr("d_keydetail_key_id")) {
+                            // In groups of four, as the Subkeys tab shows the same ID.
+                            Text(
+                                key.longKeyId.uppercase().chunked(4).joinToString(" "),
+                                style = MaterialTheme.typography.bodyLarge, fontFamily = FontFamily.Monospace
+                            )
+                        }
+                        DetailRow(tr("key_detail_detail_created")) {
+                            Text(dateOf(key.createdAt), style = MaterialTheme.typography.bodyLarge)
+                        }
+                        DetailRow(
+                            tr("key_detail_detail_expires"),
+                            trailing = if (key.isKeyPair && !key.isCardBacked && !key.isRevoked) {
+                                { TextButton(onClick = { showExpiration = true }) { Text(tr("d_common_edit_ellipsis")) } }
+                            } else null
+                        ) {
+                            Text(
+                                key.expiresAt?.let { dateOf(it) } ?: tr("key_detail_detail_expires_never"),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = if (key.isExpired) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+                        if (key.isKeyPair) {
+                            DetailRow(tr("d_keydetail_last_backed_up")) {
+                                Text(
+                                    key.lastBackedUpAt?.let { dateOf(it) } ?: tr("key_detail_timestamp_never"),
+                                    style = MaterialTheme.typography.bodyLarge
+                                )
+                            }
+                        }
+                        // 3.1.0: Android 4.7.0 adds Don't use (item 10), which asks before encrypting
+                        // to the key or signing with it. The desktop does not ask yet, so the choice is
+                        // offered only to a key that already carries it (from a phone backup or pairing).
+                        DetailRow(tr("key_detail_trust_level_label")) {
+                            var trustMenuOpen by remember { mutableStateOf(false) }
+                            Box {
+                                OutlinedButton(onClick = { trustMenuOpen = true }) {
+                                    Text(trustName(key.trustLevel))
+                                    Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
+                                }
+                                DropdownMenu(expanded = trustMenuOpen, onDismissRequest = { trustMenuOpen = false }) {
+                                    TrustLevel.entries.filter { it != TrustLevel.DONT_USE || key.trustLevel == it }.forEach { trust ->
+                                        DropdownMenuItem(
+                                            text = { Text(trustName(trust)) },
+                                            onClick = { trustMenuOpen = false; state.setTrust(key, trust) }
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        if (key.isKeyPair && !key.isRevoked && !key.isDefault) {
+                            DetailRow(tr("settings_key_default_label")) {
+                                TextButton(onClick = { state.makeDefault(key) }) { Text(tr("d_keydetail_make_default_signing")) }
+                            }
+                        }
+                        DetailRow(
+                            tr("key_detail_section_notes"),
+                            last = true,
+                            trailing = {
+                                TextButton(onClick = { showNotes = true }) {
+                                    Text(if (key.notes.isNullOrBlank()) tr("d_common_add_ellipsis") else tr("d_common_edit_ellipsis"))
+                                }
+                            }
+                        ) {
+                            Text(key.notes?.takeIf { it.isNotBlank() } ?: "", style = MaterialTheme.typography.bodyLarge)
                         }
                     }
-                }
-
-                // 3.0.0 stage 2: passphrase, User IDs, keys and subkeys, notations, fallbacks and
-                // signing defaults (KeyDetailManage.kt).
-                KeyManageSections(state, key, subkeys.firstOrNull { it.isPrimary })
-
-                Spacer(Modifier.height(14.dp))
+                    DetailTab.USER_IDS -> KeyManageSections(state, key, subkeys.firstOrNull { it.isPrimary }, ManagePart.USER_IDS, manageHolder)
+                    DetailTab.SUBKEYS -> KeyManageSections(state, key, subkeys.firstOrNull { it.isPrimary }, ManagePart.SUBKEYS, manageHolder)
+                    DetailTab.SHARING -> {
                 // D12 — this is the row the German build clipped: four buttons whose English
                 // labels just fit, so "QR anzeigen…" was squeezed into a sliver and wrapped one
                 // letter per line. WrapRow measures each button at its natural width and moves
                 // the overflow onto a second line, which also retires the fixed 8.dp Spacers.
                 WrapRow {
-                    OutlinedButton(onClick = {
+                    BrandButton(onClick = {
                         scope.launch {
                             val armor = state.repository.exportArmoredPublicKeyForSharing(key.fingerprint)
                             if (armor != null) {
@@ -268,7 +315,10 @@ fun KeyDetailPane(state: DesktopState, key: PGPKeyEntity, onDismiss: () -> Unit,
                         Text(tr("d_keydetail_export_public"))
                     }
                     OutlinedButton(onClick = { showQr = true }) { Text(tr("d_keydetail_show_qr")) }
-                    if (key.isKeyPair) {
+                }
+                if (key.isKeyPair) {
+                    KeyGroupDivider()
+                    WrapRow {
                         OutlinedButton(onClick = { saveTarget = SaveTarget.SECRET }) {
                             Text(tr("d_keydetail_export_secret"))
                         }
@@ -282,36 +332,40 @@ fun KeyDetailPane(state: DesktopState, key: PGPKeyEntity, onDismiss: () -> Unit,
                     Row(verticalAlignment = Alignment.Top) {
                         Checkbox(checked = subkeysOnly, onCheckedChange = { subkeysOnly = it })
                         Column(Modifier.padding(top = 12.dp)) {
-                            Text(tr("export_private_subkeys_only_label"), style = MaterialTheme.typography.bodyMedium)
+                            Text(tr("export_private_subkeys_only_label"), style = MaterialTheme.typography.bodyLarge)
                             Text(
                                 tr("export_private_subkeys_only_caption"),
-                                style = MaterialTheme.typography.bodySmall,
+                                style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
                 }
                 if (key.isKeyPair) {
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(Modifier.height(8.dp))
                     Text(
                         tr("d_keydetail_secret_export_note"),
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
 
                 // ── Key servers (D4) ────────────────────────────────────
-                Spacer(Modifier.height(14.dp))
-                Label(tr("settings_section_keyservers"))
-                InfoLine(
-                    tr("key_detail_last_uploaded_label"),
-                    key.lastUploadedAt?.let { dateOf(it) } ?: tr("key_detail_timestamp_never")
-                )
-                InfoLine(
-                    tr("key_detail_last_checked_label"),
-                    key.lastCheckedAt?.let { dateOf(it) } ?: tr("key_detail_timestamp_never")
-                )
-                Spacer(Modifier.height(4.dp))
+                KeyGroupDivider()
+                KeySectionLabel(tr("settings_section_keyservers"))
+                DetailRow(tr("key_detail_last_uploaded_label")) {
+                    Text(
+                        key.lastUploadedAt?.let { dateOf(it) } ?: tr("key_detail_timestamp_never"),
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                }
+                DetailRow(tr("key_detail_last_checked_label")) {
+                    Text(
+                        key.lastCheckedAt?.let { dateOf(it) } ?: tr("key_detail_timestamp_never"),
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                }
+                Spacer(Modifier.height(12.dp))
                 // 3.0.0 (Android 4.6.0 item 10): no key-server actions while offline.
                 if (!OfflineMode.enabled) WrapRow {
                     OutlinedButton(
@@ -327,9 +381,16 @@ fun KeyDetailPane(state: DesktopState, key: PGPKeyEntity, onDismiss: () -> Unit,
                     }
                 }
 
+                    }
+                    DetailTab.SECURITY -> {
+                KeyManageSections(state, key, subkeys.firstOrNull { it.isPrimary }, ManagePart.SECURITY, manageHolder)
                 // ── Danger zone (D2c) ───────────────────────────────────
-                Spacer(Modifier.height(14.dp))
-                Label(tr("d_keydetail_danger_zone"))
+                // Drawn only when it has something in it, and with a divider above only when the
+                // sections above drew something (they draw nothing for a key that is not a key pair).
+                val canRevoke = key.isKeyPair && !key.isRevoked
+                if (canRevoke || key.revocationCertificate != null) {
+                if (key.isKeyPair) KeyGroupDivider()
+                KeySectionLabel(tr("d_keydetail_danger_zone"))
                 Spacer(Modifier.height(4.dp))
                 WrapRow {
                     if (key.isKeyPair && !key.isRevoked) {
@@ -341,6 +402,9 @@ fun KeyDetailPane(state: DesktopState, key: PGPKeyEntity, onDismiss: () -> Unit,
                         OutlinedButton(onClick = { saveTarget = SaveTarget.REVOCATION_CERT }) {
                             Text(tr("key_detail_action_export_revocation_cert"))
                         }
+                    }
+                }
+                }
                     }
                 }
             }
@@ -422,6 +486,15 @@ fun KeyDetailPane(state: DesktopState, key: PGPKeyEntity, onDismiss: () -> Unit,
 }
 
 private enum class SaveTarget { PUBLIC, SECRET, SECRET_GPG, REVOCATION_CERT }
+
+/** 4.0.0 (plan 8.11, stage 2): the tabs of the Key Detail pane, each named by a string all languages have. */
+private enum class DetailTab(val labelKey: String) {
+    DETAILS("key_detail_section_details"),
+    USER_IDS("key_detail_userids_title"),
+    SUBKEYS("key_detail_subkeys_title"),
+    SHARING("settings_section_sharing"),
+    SECURITY("settings_section_security")
+}
 
 /**
  * D9: the public key as a QR for scan-to-import on another device, with a Save PNG option.
@@ -701,38 +774,39 @@ private fun RevokeDialog(
 
 // ── Shared bits ────────────────────────────────────────────────────────
 
+/**
+ * 4.0.0 (plan 8.11, stage 3): one row of the Details list. The label sits in a fixed column so
+ * the values line up; [stacked] puts the value under the label for one too wide to sit beside
+ * it (the fingerprint). A hairline separates the rows; [last] leaves it off.
+ */
 @Composable
-private fun Label(text: String) =
-    Text(text, style = MaterialTheme.typography.titleSmall)
-
-@Composable
-private fun InfoLine(label: String, value: String) {
-    Row {
-        Text("$label:", style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Spacer(Modifier.width(6.dp))
-        Text(value, style = MaterialTheme.typography.bodySmall)
-    }
-}
-
-@Composable
-private fun DetailPill(text: String, emphasized: Boolean = false, error: Boolean = false) {
-    Surface(
-        shape = MaterialTheme.shapes.small,
-        color = when {
-            error -> MaterialTheme.colorScheme.error
-            emphasized -> MaterialTheme.colorScheme.primary
-            else -> MaterialTheme.colorScheme.surfaceVariant
-        }
+private fun DetailRow(
+    label: String,
+    stacked: Boolean = false,
+    last: Boolean = false,
+    trailing: (@Composable () -> Unit)? = null,
+    value: @Composable () -> Unit
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(vertical = 4.dp)
     ) {
-        Text(
-            text,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-            style = MaterialTheme.typography.labelSmall,
-            color = if (error || emphasized) MaterialTheme.colorScheme.onPrimary
-            else MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        if (stacked) {
+            Column(Modifier.weight(1f)) {
+                Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.height(4.dp))
+                value()
+            }
+        } else {
+            Text(
+                label, style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(144.dp)
+            )
+            Box(Modifier.weight(1f)) { value() }
+        }
+        trailing?.invoke()
     }
+    if (!last) KeyHairline()
 }
 
 /** Native save dialog (AWT FileDialog, SAVE mode) — same AwtWindow pattern as the picker. */

@@ -1173,3 +1173,22 @@ Stages, one at a time:
      every PGPException reads as a wrong passphrase (`editErrorMessage`); Decrypt with this key is not offered
      for a card key stored as public only; the pane has no minimum width beside the 340 dp list.
    The look by hand and the full test run close the stage.
+
+### 8.12 Passphrase-protected ML-DSA keys open only in PGPony (Dec 25, from Android 4.8.6 RC3)
+
+4.0.0 NEEDS THIS before it is released. The vendored `CompositeSecretProtection.protect` binds the secret of an ML-DSA
+primary (algorithms 30 and 31) to the Secret-Subkey packet type, 0xC7, in the HKDF info and in the associated data.
+RFC 9580 section 5.5.3 wants 0xC5 for a primary, so other readers, PGPony iOS among them, report a wrong passphrase.
+`vendor/` at v4.8.5 has it, and so does 3.1.1 (checked at its tag).
+
+- The fix is upstream in Android 4.8.6 RC3 (PLANNING_4.8.6.md, item 6): `CompositeSecretProtection.kt`,
+  `CompositeKeyFacade.kt`, `CompositePrimaryKeyGen.kt`, with `CompositePrimaryPacketTypeTest` and its two `pqc/`
+  fixtures. The desktop's own code needs no change: it protects these keys through `CompositeKeyFacade.reprotect`
+  (`DesktopKeyRepository`, `DesktopKeyEdits`), whose signature is the same.
+- Keys already on a computer keep opening. Changing the passphrase repairs one for export.
+- Release notes: ML-DSA keys exported with a passphrase before 4.0.0 can't be unlocked in other apps; change the
+  passphrase and export again, or generate a new key.
+- Test: generate an ML-DSA key with a passphrase on the desktop, export it, import it into PGPony iOS.
+
+NOT DECIDED: whether 4.0.0 syncs to the v4.8.6 tag, or takes these files ahead of it as a recorded exception in
+`vendor/README.md` (section 0). NOT DECIDED: whether 3.1.x gets the fix before 4.0.0.
