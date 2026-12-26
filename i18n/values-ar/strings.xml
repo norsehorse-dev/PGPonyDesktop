@@ -1,0 +1,1193 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PGPony Desktop: the desktop-owned string layer, Arabic.
+  Keys and order follow ../values/strings.xml; see its header for how the layers work.
+  A key missing here falls back to the English base.
+-->
+<resources>
+
+    <!-- ── Navigation rail ─────────────────────────────────────────────── -->
+    <!-- Android splits encrypt and decrypt into two tabs; the desktop window is wide enough
+         to host both on one surface, so the label has to name both. -->
+    <string name="d_nav_crypto">تشفير</string>
+    <!-- Android says "Security Key" for the same hardware; the desktop supports several form
+         factors over PC/SC, so the plural reads better on the rail. -->
+    <string name="d_nav_cards">مفاتيح الأمان</string>
+    <!-- ── Settings · Network ──────────────────────────────────────────── -->
+    <!-- Desktop groups proxy + key servers + refresh under one heading; Android has three
+         separate preference sections. -->
+    <string name="d_settings_section_network">الشبكة</string>
+    <string name="d_settings_proxy_title">الوكيل</string>
+    <string name="d_settings_proxy_off">اتصال مباشر</string>
+    <!-- %1$s host, %2$d port — the local Tor SOCKS listener. Android names Orbot here; there is
+         no Orbot on the desktop, so the mode is named after what it actually is. -->
+    <string name="d_settings_proxy_tor">Tor (خدمة محلية، %1$s:%2$d)</string>
+    <string name="d_settings_proxy_custom">وكيل SOCKS مخصص</string>
+    <!-- %1$s host, %2$d port -->
+    <string name="d_settings_proxy_tor_note">يتطلب خدمة Tor على هذا الكمبيوتر. يستمع كل من Tor Browser (أثناء تشغيله) وخدمة tor على %1$s:%2$d.</string>
+    <!-- %1$s host:port -->
+    <string name="d_status_proxy_set">تم تعيين الوكيل: %1$s</string>
+    <string name="d_settings_keyservers_title">خوادم المفاتيح (ترتيب البحث)</string>
+    <!-- Deliberately shorter than Android's "Use for lookup" / "Use for publishing": these are
+         column labels beside a checkbox in a single dense row, not full-width list rows. -->
+    <string name="d_keyservers_lookup">بحث</string>
+    <string name="d_keyservers_publish">نشر</string>
+    <string name="d_keyservers_first_party"> · الطرف الأول</string>
+    <string name="d_keyservers_remove">إزالة الخادم</string>
+    <string name="d_keyservers_add">إضافة خادم…</string>
+    <string name="d_keyservers_note">يستعلم البحث من الخوادم المفعّلة بالترتيب (بعد WKD)، ويعرض النشر كل خادم مفعّل للنشر. يتحقق keys.openpgp.org من عناوين البريد الإلكتروني لكنه قد يرفض مفاتيح v6/PQC، أما keys.pgpony.app فيقبل كل أنواع المفاتيح التي ينشئها PGPony.</string>
+    <string name="d_keyservers_add_title">إضافة خادم مفاتيح</string>
+    <string name="d_keyservers_add_url_label">عنوان URL الأساسي (المخطط والمضيف، بدون شرطة مائلة في النهاية)</string>
+    <string name="d_keyservers_add_note">يجب أن يدعم الخادم واجهة VKS التي يستخدمها keys.openpgp.org. عند غياب VKS يستخدم PGPony بروتوكول HKP (/pks/add) للنشر.</string>
+    <!-- %1$s server name -->
+    <string name="d_status_keyserver_added">تمت إضافة خادم المفاتيح %1$s</string>
+    <!-- Desktop refreshes on a session timer rather than a scheduled OS job, so the cadence is
+         stated plainly instead of Android's battery/network wording. -->
+    <string name="d_settings_autorefresh">تحديث المفاتيح من خوادم المفاتيح تلقائيًا (كل 12 ساعة أثناء التشغيل)</string>
+    <!-- ── Settings · Backup ───────────────────────────────────────────── -->
+    <string name="d_settings_backup_export">نسخ سلسلة المفاتيح احتياطيًا…</string>
+    <string name="d_settings_backup_restore">استعادة نسخة احتياطية…</string>
+    <string name="d_settings_backup_note">نسخ تنسيق .pgpony تُستعاد أيضًا في PGPony على iOS وAndroid وبالعكس، ويمكن استعادة نسخ OpenKeychain الاحتياطية كذلك.</string>
+    <string name="d_settings_subtitle">كل ما يخص PGPony على هذا الكمبيوتر.</string>
+    <string name="d_settings_network_note">الوكيل وخوادم المفاتيح والتحديث التلقائي للمفاتيح.</string>
+    <string name="d_settings_appearance_note">السمة واللغة. يسري التغيير فورًا.</string>
+    <!-- ── Settings · Password store ───────────────────────────────────── -->
+    <!-- "tab" is the desktop rail item; Android's equivalent copy talks about a screen. -->
+    <string name="d_settings_pass_show_tab">إظهار علامة التبويب \"متجر كلمات المرور\"</string>
+    <string name="d_settings_pass_note">يتصفح متجر `pass` قياسيًا (مجلد من ملفات .gpg مع ملفات المستلمين .gpg-id) ويفك تشفير الإدخالات باستخدام سلسلة مفاتيحك، بمفتاح برمجي أو بمفتاح أمان. للقراءة فقط: لا يكتب PGPony في المتجر أبدًا.</string>
+    <string name="d_settings_pass_default_location">الموقع الافتراضي:</string>
+    <plurals name="d_settings_pass_status_configured">
+        <!-- %1$d store count -->
+        <item quantity="zero">لم يتم إعداد أي متجر.</item>
+        <item quantity="one">تم إعداد متجر واحد. يمكنك إدارته من علامة التبويب \"متجر كلمات المرور\".</item>
+        <item quantity="two">تم إعداد متجرين. يمكنك إدارتهما من علامة التبويب \"متجر كلمات المرور\".</item>
+        <item quantity="few">تم إعداد %1$d متاجر. يمكنك إدارتها من علامة التبويب \"متجر كلمات المرور\".</item>
+        <item quantity="many">تم إعداد %1$d متجرًا. يمكنك إدارتها من علامة التبويب \"متجر كلمات المرور\".</item>
+        <item quantity="other">تم إعداد %1$d متجر. يمكنك إدارتها من علامة التبويب \"متجر كلمات المرور\".</item>
+    </plurals>
+    <string name="d_settings_pass_status_exists">هذا المجلد موجود. أضفه من علامة التبويب \"متجر كلمات المرور\".</string>
+    <string name="d_settings_pass_status_none">لا يوجد متجر هنا بعد. يُؤخذ بالمتغير PASSWORD_STORE_DIR إذا عيّنته، وإلا فأضف أي مجلد من علامة التبويب \"متجر كلمات المرور\".</string>
+    <!-- ── Settings · Clipboard ────────────────────────────────────────── -->
+    <!-- Android offers fixed intervals (30s/1m/2m/5m); the desktop takes a number, so it needs
+         a field label, an Apply button and a range note Android has no use for. -->
+    <string name="d_settings_clipboard_autoclear">مسح الأسرار المنسوخة تلقائيًا</string>
+    <string name="d_settings_clipboard_seconds_label">الثواني</string>
+    <string name="d_settings_clipboard_note">من 5 إلى 600 ثانية. لا يمسح المؤقت الحافظة إلا إذا كانت ما تزال تحتوي على ما وضعه PGPony فيها. إذا نسخت شيئًا آخر فستبقى حافظتك كما هي. تنبيه: قد يحتفظ مدير الحافظة أو خدمة المزامنة (KDE Klipper أو حافظة Windows السحابية أو Universal Clipboard في macOS) بنسخة لا يستطيع PGPony الوصول إليها.</string>
+    <!-- %1$d seconds -->
+    <string name="d_status_clipboard_seconds">تُمسح الحافظة بعد %1$d ث</string>
+    <!-- ── Settings · Appearance · Language ────────────────────────────── -->
+    <!-- %1$s the language the OS resolves to, e.g. "System (Deutsch)". -->
+    <string name="d_settings_language_system">النظام (%1$s)</string>
+    <!-- Android's language_picker_footer warns that some screens need a restart. The desktop
+         picker re-renders the whole window on the next frame, so it says the opposite. -->
+    <string name="d_settings_language_note">تتبدل النافذة كلها فورًا، بدون إعادة تشغيل. النص القادم من مفاتيحك أو ملفاتك يُعرض كما هو مخزن فيها ولا يُترجم أبدًا.</string>
+    <!-- ── Settings · Storage ──────────────────────────────────────────── -->
+    <!-- Desktop-only: Android has no user-visible data folder to name. -->
+    <string name="d_settings_section_storage">التخزين</string>
+    <string name="d_settings_storage_data_folder">مجلد البيانات:</string>
+    <string name="d_settings_storage_note">تُحفظ البيانات الوصفية للمفاتيح في pgpony.db (مخطط Room نفسه المستخدم في PGPony على Android)، وتُحفظ مادة المفاتيح المدرعة داخل keys/، ملف لكل نصف مفتاح، بالوضع 0600. تبقى المفاتيح الخاصة محمية بعبارة السر الخاصة بها (S2K) أثناء التخزين. لا يضيف التخزين أي تشفير من عنده.</string>
+    <!-- ── Settings · About ────────────────────────────────────────────── -->
+    <!-- %1$s version string -->
+    <string name="d_settings_about_version">PGPony Desktop %1$s</string>
+    <string name="d_settings_about_note">محرك OpenPGP ومخطط Room نفسهما في PGPony على Android (مضمّنان كما هما، بلا إعادة كتابة).</string>
+    <string name="d_about_title">حول PGPony</string>
+    <string name="d_about_links">روابط</string>
+    <!-- ── Shared desktop buttons ──────────────────────────────────────── -->
+    <!-- Android commits an edit by leaving the row; the desktop's text fields need an explicit
+         commit, so "Apply" has no Android counterpart to reuse. -->
+    <string name="d_common_apply">تطبيق</string>
+    <string name="d_common_add">إضافة</string>
+    <string name="d_common_clear_now">مسح الآن</string>
+    <string name="d_common_remove">إزالة</string>
+    <!-- ── Settings · Storage · desktop-only actions ──────────────── -->
+    <string name="d_settings_storage_open_folder">فتح المجلد</string>
+    <string name="d_settings_storage_copy_path">نسخ المسار</string>
+    <!-- ── Settings · About · links and diagnostics ───────────────── -->
+    <string name="d_settings_about_repo">كود المصدر على GitHub</string>
+    <string name="d_settings_about_repo_note">يُنشر كود المصدر لنسخة سطح المكتب مع الإصدار 1.0. تطبيق Android ومكتبات التشفير المشتركة منشورة بالفعل.</string>
+    <string name="d_settings_about_issues">الإبلاغ عن مشكلة</string>
+    <string name="d_settings_about_website">موقع PGPony</string>
+    <string name="d_settings_about_runtime_label">بيئة التشغيل:</string>
+    <string name="d_settings_about_copy_diagnostics">نسخ</string>
+    <!-- ── Settings · More from NorseHorse ───────────────────── -->
+    <!-- The app NAMES and the platform lists next to them are proper nouns and stay in English
+         in every locale; only these sentences are translated. -->
+    <string name="d_settings_section_apps">المزيد من NorseHorse</string>
+    <string name="d_settings_apps_note">بقية العائلة، من المطوّر نفسه. تُفتح الروابط في متصفحك.</string>
+    <string name="d_app_pgpony_desc">سلسلة المفاتيح نفسها في كل مكان: محرك OpenPGP واحد وتنسيق نسخ احتياطي واحد، من الهاتف إلى سطح المكتب.</string>
+    <string name="d_app_carrierpony_desc">رسائل ونقل ملفات بتشفير من طرف إلى طرف عبر OpenPGP. بلا حساب وبلا رقم هاتف.</string>
+    <string name="d_app_agepony_desc">تشفير الملفات والتوقيع المنفصل اعتمادًا على age. شفّر لاسم مستخدم على GitHub، ووقّع بمفتاح أمان.</string>
+    <string name="d_app_quorumpony_desc">قسّم سرًا على بطاقات نسخ احتياطي. يستعيده عدد محدد منها، ولا تكشف أي بطاقة منفردة شيئًا.</string>
+    <string name="d_app_relaypony_desc">أرسل الملفات مباشرة من جهاز إلى آخر عبر Wi-Fi. مشفرة من طرف إلى طرف، وبلا خادم وسيط.</string>
+    <string name="d_app_burnpony_desc">ملاحظات مشفرة تتلف نفسها، تُختم على جهازك وتختفي بعد قراءتها.</string>
+    <string name="d_app_vaultpony_desc">خزائن مشفرة على هاتفك بتنسيق حاويات VeraCrypt، فتُفتح الخزنة نفسها على كمبيوترك.</string>
+    <string name="d_app_passpony_desc">عميل لمتاجر كلمات المرور pass وpassage. تبقى كلمات مرورك ملفات مشفرة في مستودع git الخاص بك.</string>
+    <string name="d_app_hashpony_desc">احسب تجزئة الملفات وتحقق منها كما يفعل sha256sum، مع ملفات المجاميع الاختبارية وفحص المجلدات وكل الخوارزميات الشائعة.</string>
+    <string name="d_app_tappony_desc">قرّب وسم NFC وأرسل معرّفه ومحتواه إلى خادمك الخاص. بلا حساب وبلا سحابة.</string>
+    <!-- ── Status line ───────────────────────────────────── -->
+    <string name="d_status_copied">تم النسخ إلى الحافظة.</string>
+    <!-- %1$s the address or path that could not be opened -->
+    <string name="d_status_open_failed">تعذر فتح %1$s. تم نسخه إلى الحافظة بدلًا من ذلك.</string>
+    <!-- ═══ Encrypt · Decrypt screen (D11b) ══════════════════════════════ -->
+    <!-- ── Tabs and file operations ────────────────────────────────────── -->
+    <!-- Encrypt/Decrypt/Sign/Verify reuse the Android tab keys. Android has no Files tab:
+         there, file mode is a sub-mode of Encrypt. The two FileOp labels say "(detached)"
+         because a file signature is always detached — there is nothing to clear-sign. -->
+    <string name="d_crypto_tab_files">ملفات</string>
+    <string name="d_crypto_tab_message">رسالة</string>
+    <string name="d_crypto_fileop_sign">توقيع (منفصل)</string>
+    <string name="d_crypto_fileop_verify">تحقق (منفصل)</string>
+    <!-- ── Files pane ──────────────────────────────────────────────────── -->
+    <string name="d_crypto_add_files">إضافة ملفات…</string>
+    <string name="d_crypto_drop_hint">…أو أفلت الملفات في أي مكان من النافذة</string>
+    <string name="d_crypto_no_files">لم يتم تحديد أي ملف.</string>
+    <string name="d_crypto_no_files_title">لا توجد ملفات في الانتظار</string>
+    <string name="d_crypto_result_ok">نجح</string>
+    <string name="d_crypto_result_failed">فشل</string>
+    <string name="d_crypto_signer_pass_label">عبارة سر المُوقِّع (فارغة إن لم يكن محميًا)</string>
+    <string name="d_crypto_err_composite_pass">مفتاح التوقيع هذا محمي بعبارة سر. أدخل عبارة السر للتوقيع.</string>
+    <string name="d_crypto_err_composite_encrypt_sign">لا تستطيع مفاتيح ML-DSA المركبة التوقيع أثناء التشفير. استخدم علامة التبويب \"توقيع\"، أو اختر مفتاح توقيع كلاسيكيًا.</string>
+    <string name="d_crypto_armor_gpg">درع ASCII (ملف .asc بدلًا من .gpg الثنائي)</string>
+    <string name="d_crypto_armor_sig">درع ASCII (ملف .asc بدلًا من .sig الثنائي)</string>
+    <string name="d_crypto_decrypt_pass_label">عبارة سر المفتاح أو الرسالة</string>
+    <string name="d_crypto_decrypt_files_note">تستعيد الملفات بعد فك تشفيرها اسمها الأصلي من الرسالة إن وُجد، ولا تستبدل أبدًا ملفات موجودة.</string>
+    <string name="d_crypto_sign_as_colon">التوقيع باسم:</string>
+    <string name="d_crypto_verify_files_hint">حدد ملف توقيع .sig/.asc يوجد ملف المحتوى بجواره (الاسم نفسه بدون الامتداد)، أو حدد ملفين بالضبط: التوقيع والمحتوى.</string>
+    <string name="d_crypto_err_no_pairing">لم يُعثر على توقيع مع محتواه. راجع التلميح أعلاه.</string>
+    <string name="d_crypto_err_no_signer">لا يوجد زوج مفاتيح للتوقيع به</string>
+    <string name="d_crypto_files_done">تمت معالجة الملفات: %1$d من %2$d</string>
+    <string name="d_crypto_files_partial">نجح %1$d من %2$d. راجع نتيجة كل ملف.</string>
+    <string name="d_crypto_run_op">تنفيذ: %1$s</string>
+    <string name="d_crypto_input_verify">رسالة ذات توقيع واضح أو توقيع مدرع</string>
+    <!-- ── Encrypt tab ─────────────────────────────────────────────────── -->
+    <string name="d_crypto_encrypt_with">التشفير باستخدام:</string>
+    <string name="d_crypto_with_public_keys">المفاتيح العامة</string>
+    <string name="d_crypto_attach_files">إرفاق ملفات…</string>
+    <string name="d_crypto_clear_attachments">مسح المرفقات</string>
+    <string name="d_crypto_bundle_note">تُرسل كحزمة PGP/MIME: النص مع المرفقات (%1$d) داخل multipart/mixed مشفر واحد.</string>
+    <string name="d_crypto_err_card_or_recipient_load">تعذر تحميل أحد المستلمين أو مفتاح البطاقة</string>
+    <string name="d_crypto_card_sign_encrypt_title">التوقيع والتشفير على %1$s</string>
+    <string name="d_crypto_hardware_key">مفتاح الأمان</string>
+    <string name="d_crypto_err_pubkey_missing">تعذر تحميل المفتاح العام لـ \"%1$s\". مادة المفتاح المخزنة مفقودة. أزل هذا الإدخال من \"سلسلة المفاتيح\" وأعد استيراد المفتاح العام.</string>
+    <string name="d_crypto_err_signer_load">تعذر تحميل مفتاح التوقيع %1$s، لذلك لم يُشفَّر شيء. (ألغِ تحديد \"التوقيع باسم\" للإرسال بدون توقيع.)</string>
+    <string name="d_crypto_banner_encrypted">تم التشفير، عدد المستلمين: %1$d</string>
+    <string name="d_crypto_banner_encrypted_card">تم التشفير، عدد المستلمين: %1$d، والتوقيع على البطاقة باسم %2$s</string>
+    <string name="d_crypto_banner_encrypted_pass">تم التشفير بعبارة سر</string>
+    <string name="d_crypto_banner_signed_as">، والتوقيع باسم %1$s (%2$s)</string>
+    <string name="d_crypto_banner_unsigned">، بدون توقيع</string>
+    <!-- ── Banners: stems and fragments ────────────────────────────────── -->
+    <!-- The banner sentences are assembled from a stem plus optional suffix fragments,
+         because the same three optional clauses (a resolved signer, a raw key ID, an
+         attachment count) attach to six different stems. The *_suffix keys below are
+         FRAGMENTS, not sentences: each one carries its own leading separator so a
+         translator can move the punctuation, and each is appended to a stem above.
+         Translate them as continuations, never as standalone lines. -->
+    <string name="d_crypto_banner_bundle_suffix"> · حزمة، المرفقات: %1$d</string>
+    <string name="d_crypto_banner_attach_suffix"> · المرفقات: %1$d</string>
+    <string name="d_crypto_banner_signer_suffix">: %1$s</string>
+    <string name="d_crypto_banner_keyid_suffix"> (معرف المفتاح %1$s)</string>
+    <!-- ── Decrypt tab ─────────────────────────────────────────────────── -->
+    <string name="d_crypto_decrypt_note">يقبل رسالة مدرعة أو ملف .eml كاملًا بصيغة PGP/MIME. تظهر مرفقات الحزم بجوار الإخراج.</string>
+    <string name="d_crypto_card_decrypt_title">فك التشفير على %1$s</string>
+    <string name="d_crypto_banner_decrypted_card_verified">تم فك التشفير على البطاقة · تم التحقق من التوقيع</string>
+    <string name="d_crypto_banner_decrypted_card_unknown">تم فك التشفير على البطاقة · المُوقِّع ليس في سلسلة المفاتيح الخاصة بك</string>
+    <string name="d_crypto_banner_decrypted_card_unsigned">تم فك التشفير على البطاقة · لا يوجد توقيع</string>
+    <string name="d_crypto_banner_decrypted_verified">تم فك التشفير · تم التحقق من التوقيع</string>
+    <string name="d_crypto_banner_decrypted_unknown">تم فك التشفير · التوقيع بمفتاح ليس في سلسلة المفاتيح الخاصة بك</string>
+    <string name="d_crypto_banner_decrypted_unsigned">تم فك التشفير · لا يوجد توقيع</string>
+    <!-- ── Sign tab ────────────────────────────────────────────────────── -->
+    <string name="d_crypto_detached_toggle">توقيع منفصل (التوقيع فقط، ويبقى النص على حدة)</string>
+    <string name="d_crypto_clear_signed">توقيع واضح</string>
+    <string name="d_crypto_err_card_pubkey">تعذر تحميل المفتاح العام للبطاقة</string>
+    <string name="d_crypto_card_sign_title">التوقيع على %1$s</string>
+    <string name="d_crypto_banner_signed_card">%1$s على البطاقة · %2$s</string>
+    <string name="d_crypto_banner_signed">%1$s · %2$s</string>
+    <string name="d_crypto_err_signer_ring">تعذر تحميل سلسلة المفاتيح الخاصة للمُوقِّع</string>
+    <!-- ── Verify tab ──────────────────────────────────────────────────── -->
+    <string name="d_crypto_verify_hint">الصق رسالة ذات توقيع واضح في الأعلى. للتوقيع المنفصل، الصق التوقيع في الأعلى والنص الأصلي في الأسفل.</string>
+    <string name="d_crypto_detached_content_label">النص الأصلي (للتحقق من التوقيع المنفصل فقط)</string>
+    <string name="d_crypto_err_detached_needs_text">توقيع منفصل: الصق النص الأصلي في الحقل الثاني</string>
+    <string name="d_crypto_err_is_encrypted">هذه رسالة مشفرة. استخدم علامة التبويب \"فك التشفير\".</string>
+    <string name="d_crypto_err_no_framing">لم يُعثر على بنية توقيع PGP يمكن التعرف عليها</string>
+    <string name="d_crypto_banner_verified">تم التحقق من التوقيع: %1$s &lt;%2$s&gt; · %3$s</string>
+    <string name="d_crypto_banner_invalid">التوقيع غير صالح: المحتوى لا يطابق التوقيع</string>
+    <string name="d_crypto_banner_unknown_signer">التوقيع بمفتاح ليس في سلسلة المفاتيح الخاصة بك. استورد المفتاح العام للمُوقِّع للتحقق.</string>
+    <string name="d_crypto_banner_no_signature">لم يُعثر على توقيع في المُدخل</string>
+    <!-- ── Output pane ─────────────────────────────────────────────────── -->
+    <string name="d_crypto_output">الإخراج</string>
+    <string name="d_crypto_attachment_meta">%1$s · %2$d بايت</string>
+    <string name="d_common_save_as">حفظ…</string>
+    <string name="d_crypto_copy_output">نسخ الإخراج</string>
+    <string name="d_crypto_save_eml">حفظ .eml…</string>
+    <string name="d_status_saved">تم حفظ %1$s</string>
+    <string name="d_status_saved_bytes">تم حفظ %1$s (%2$d بايت)</string>
+    <string name="d_crypto_cancelled">تم الإلغاء</string>
+    <string name="d_crypto_no_signer_available">لا يوجد زوج مفاتيح متاح</string>
+    <!-- ── Hardware-key batch prompts ──────────────────────────────────── -->
+    <!-- %1$d file count, %2$s the key's user ID (or d_crypto_hardware_key when it is blank). -->
+    <string name="d_crypto_card_sign_files">توقيع الملفات (%1$d) على %2$s</string>
+    <string name="d_crypto_card_sign_encrypt_files">توقيع وتشفير الملفات (%1$d) على %2$s</string>
+    <string name="d_crypto_card_decrypt_files">فك تشفير الملفات (%1$d) على %2$s</string>
+    <!-- ═══ Password Store screen (D11b) ═════════════════════════════════ -->
+    <!-- Android ships this surface as three screens (PassStoreListScreen /
+         PassBrowserScreen / PassEntryScreen), so seventeen strings on the desktop screen are
+         ANDROID keys reused verbatim and are not repeated here. A d_pass_* key is minted only
+         where the desktop says something the phone doesn't: the store bar, the auto-relock note
+         that stands in for the biometric gate, the search-hit count, and the live-TOTP block,
+         which on Android is still the "code generation is not supported" apology. -->
+    <!-- ── Store bar ───────────────────────────────────────────────────── -->
+    <string name="d_pass_store_unreadable">تعذرت قراءة %1$s. نُقل، أو فُصل، أو لم يعد قابلًا للقراءة.</string>
+    <string name="d_pass_not_a_store">ليس متجر كلمات مرور قابلًا للقراءة: %1$s</string>
+    <string name="d_pass_store_added">تمت إضافة متجر كلمات المرور: %1$s</string>
+    <string name="d_pass_choose_store">اختر متجرًا</string>
+    <string name="d_pass_add_store">إضافة متجر…</string>
+    <string name="d_pass_store_title">متجر كلمات المرور</string>
+    <string name="d_pass_use_default">استخدام ~/.password-store</string>
+    <string name="d_pass_rescan">إعادة الفحص</string>
+    <string name="d_pass_empty_title">لا يوجد متجر كلمات مرور بعد</string>
+    <string name="d_pass_select_entry_title">لم يتم تحديد شيء</string>
+    <string name="d_pass_store_removed">تمت إزالة %1$s من PGPony (المجلد لم يُمس)</string>
+    <string name="d_pass_choose_folder">اختر مجلد متجر كلمات المرور</string>
+    <!-- ── Browser pane ────────────────────────────────────────────────── -->
+    <string name="d_pass_search_label">البحث في الإدخالات</string>
+    <string name="d_pass_no_entries">لا توجد إدخالات.</string>
+    <plurals name="d_pass_match_count">
+        <!-- %1$d match count -->
+        <item quantity="zero">لا توجد نتائج مطابقة</item>
+        <item quantity="one">نتيجة مطابقة واحدة</item>
+        <item quantity="two">نتيجتان مطابقتان</item>
+        <item quantity="few">%1$d نتائج مطابقة</item>
+        <item quantity="many">%1$d نتيجة مطابقة</item>
+        <item quantity="other">%1$d نتيجة مطابقة</item>
+    </plurals>
+    <string name="d_pass_up">إلى المجلد الأعلى</string>
+    <string name="d_pass_select_entry">حدد إدخالًا لفك تشفيره.</string>
+    <string name="d_pass_empty_intro">وجّه PGPony إلى متجر `pass`: مجلد من ملفات .gpg المشفرة وفق OpenPGP، بالتخطيط الذي تستخدمه أدوات password-store القياسية.</string>
+    <string name="d_pass_empty_detail">يُقرأ المتجر في مكانه، فيستمر كل ما يزامنه (git، Syncthing، Nextcloud) في العمل. PGPony يقرأ فقط: لا يكتب ولا ينقل ولا يعيد تشفير أي شيء في المجلد. يُفك تشفير الإدخالات واحدًا تلو الآخر عند فتحها. تصفح الشجرة يقرأ أسماء الملفات فقط.</string>
+    <!-- ── Entry pane ──────────────────────────────────────────────────── -->
+    <string name="d_pass_entry_missing">ملف الإدخال مفقود أو غير قابل للقراءة.</string>
+    <string name="d_pass_no_matching_key">لا يوجد في سلسلة المفاتيح الخاصة بك مفتاح يفتح هذا الإدخال. استورد المفتاح الخاص الذي شُفّر له، أو أقرن مفتاح الأمان الذي يحمله.</string>
+    <string name="d_pass_decrypting">جارٍ فك التشفير…</string>
+    <string name="d_pass_card_entry">هذا الإدخال مشفر لمفتاح أمان.</string>
+    <string name="d_pass_card_key_missing">مفتاح البطاقة المقترن الخاص بهذا الإدخال ليس في سلسلة المفاتيح الخاصة بك.</string>
+    <string name="d_pass_card_decrypt_title">فك تشفير %1$s على %2$s</string>
+    <string name="d_pass_card_failed">فشل فك التشفير بمفتاح الأمان: %1$s</string>
+    <string name="d_pass_encrypted_to">مشفر إلى: %1$s</string>
+    <string name="d_common_reveal">إظهار</string>
+    <string name="d_common_hide">إخفاء</string>
+    <string name="d_pass_password_copied">تم نسخ كلمة المرور</string>
+    <string name="d_pass_password_copied_clearing">تم نسخ كلمة المرور. تُمسح الحافظة بعد %1$d ث</string>
+    <string name="d_pass_copy_password">نسخ كلمة المرور</string>
+    <string name="d_pass_clipboard_countdown">تُمسح الحافظة بعد %1$d ث</string>
+    <string name="d_pass_fields">الحقول</string>
+    <string name="d_pass_field_copied">تم نسخ %1$s</string>
+    <string name="d_pass_copy_field">نسخ %1$s</string>
+    <string name="d_pass_lock">قفل</string>
+    <string name="d_pass_relock_note">يُقفل تلقائيًا بعد %1$d ث.</string>
+    <!-- ── One-time codes ──────────────────────────────────────────────── -->
+    <!-- The desktop generates TOTP codes itself; Android only stores the otpauth URI.
+         d_pass_otp_meta: %1$s label, %2$s algorithm, %3$d digit count, %4$d period seconds. -->
+    <string name="d_pass_otp_unparsable">لا يستطيع PGPony توليد الرموز من عنوان URI هذا. إما أنه ليس عنوان URI من نوع TOTP، أو أن سره ليس base32 صالحًا. استخدم تطبيق المصادقة لهذا الإدخال.</string>
+    <string name="d_pass_otp_uri_copied">تم نسخ otpauth URI</string>
+    <string name="d_pass_otp_display_only">يعرض PGPony عنوان URI الخاص بالإعداد لكنه لا يولّد الرموز على هذا الجهاز. انسخه إلى تطبيق مصادقة.</string>
+    <string name="d_pass_copy_uri">نسخ URI</string>
+    <string name="d_pass_otp_no_provider">لا يوجد في JVM هذا مزود HMAC-%1$s، لذا لا يمكن توليد الرمز هنا.</string>
+    <string name="d_pass_code_copied">تم نسخ الرمز</string>
+    <string name="d_pass_code_copied_clearing">تم نسخ الرمز. تُمسح الحافظة بعد %1$d ث</string>
+    <string name="d_pass_copy_code">نسخ رمز المرة الواحدة</string>
+    <string name="d_pass_otp_rolls_in">يتغير بعد %1$d ث</string>
+    <string name="d_pass_otp_meta">%1$s: %2$s، %3$d أرقام، %4$d ث</string>
+    <string name="d_pass_show_uri">إظهار URI الإعداد</string>
+    <string name="d_pass_hide_uri">إخفاء URI الإعداد</string>
+    <string name="d_pass_copy_setup_uri">نسخ URI الإعداد</string>
+    <!-- ═══ Hardware Keys screen (D11b) ═══════════════════════════════ -->
+    <string name="d_cards_subtitle">بطاقات OpenPGP الذكية عبر USB: YubiKey 5 وToken2 وNitrokey 3 وما شابهها. تبقى المفاتيح الخاصة على مفتاح الأمان ولا تصل إلى هذا الكمبيوتر أبدًا.</string>
+    <!-- ── Reader row (USB PC/SC — the phone taps NFC instead) ─────────── -->
+    <string name="d_cards_reader_label">القارئ:</string>
+    <string name="d_cards_no_reader">لم يُعثر على قارئ</string>
+    <string name="d_cards_reader_with_card">%1$s · البطاقة موجودة</string>
+    <string name="d_cards_read_card">قراءة البطاقة</string>
+    <string name="d_cards_no_reader_detected">لم يُكتشف قارئ PC/SC. وصّل مفتاح الأمان (يظهر كقارئ مستقل).</string>
+    <string name="d_cards_no_reader_linux">على Linux، ثبّت pcscd وشغّله.</string>
+    <string name="d_cards_section_reader">القارئ</string>
+    <string name="d_cards_no_reader_title">لم يُكتشف قارئ</string>
+    <string name="d_cards_no_card_title">لم تُقرأ أي بطاقة بعد</string>
+    <string name="d_cards_no_card_body">أدخل مفتاح الأمان واختر \"قراءة البطاقة\". يقرأ PGPony الفتحات العامة للبطاقة فقط. لا يُكتب عليها شيء.</string>
+    <!-- ── Card info ──────────────────────────────────────────────────── -->
+    <string name="d_cards_aid">AID %1$s</string>
+    <string name="d_cards_pin_tries">محاولات رمز PIN المتبقية: المستخدم %1$d · المشرف %2$d</string>
+    <!-- ── Pairing ────────────────────────────────────────────────────── -->
+    <string name="d_cards_paired">تم الإقران. صف سلسلة المفاتيح: %1$s</string>
+    <string name="d_cards_pair">إقران مع سلسلة المفاتيح</string>
+    <string name="d_cards_keygen_open">توليد مفاتيح على البطاقة…</string>
+    <string name="d_cards_pair_note">يسجل الإقران البطاقة في سلسلة المفاتيح الخاصة بك، فيمكن توجيه الرسائل إليها ويمر فك التشفير والتوقيع عبر مفتاح الأمان. إذا كانت شهادة المفتاح العام للبطاقة موجودة بالفعل في سلسلة المفاتيح (استوردها أو اجلبها من خادم مفاتيح)، يرتبط الإقران بذلك الصف، بما في ذلك تخطيطات المفتاح الأساسي غير المتصل.</string>
+    <string name="d_cards_keygen_done">تم التوليد على البطاقة والإقران: %1$s. صدّر المفتاح العام واحفظ نسخة احتياطية منه، فالمفاتيح الخاصة لا يمكن أن تغادر البطاقة.</string>
+    <!-- ── Management buttons (ellipsis = opens a dialog) ──────────────── -->
+    <string name="d_cards_change_pin_open">تغيير رمز PIN…</string>
+    <string name="d_cards_change_admin_open">تغيير رمز PIN للمشرف…</string>
+    <string name="d_cards_unblock_open">إلغاء حظر رمز PIN…</string>
+    <string name="d_cards_reset_open">إعادة ضبط المصنع…</string>
+    <!-- ── PIN cache ──────────────────────────────────────────────────── -->
+    <string name="d_cards_pin_cache_title">ذاكرة رمز PIN المؤقتة</string>
+    <string name="d_cards_pin_cache_toggle">تذكر رمز PIN للمستخدم بعد عملية ناجحة</string>
+    <string name="d_cards_pin_cache_keep_for">الاحتفاظ لمدة:</string>
+    <string name="d_cards_pin_cache_custom_seconds">%1$d ث</string>
+    <string name="d_cards_pin_held_no_timer">رمز PIN محفوظ (بلا مؤقت)</string>
+    <string name="d_cards_pin_cache_note">يُحفظ في الذاكرة فقط ولا يُكتب على القرص أبدًا. يُمحى عند إدخال رمز PIN خاطئ أو إنهاء التطبيق أو اختيار \"مسح الآن\". رمز PIN للمشرف لا يُحفظ مؤقتًا أبدًا.</string>
+    <!-- ── Dialogs ────────────────────────────────────────────────────── -->
+    <string name="d_cards_new_pin_min6">رمز PIN الجديد (6 على الأقل)</string>
+    <string name="d_cards_new_admin_min8">رمز PIN الجديد للمشرف (8 على الأقل)</string>
+    <string name="d_cards_new_user_pin_min6">رمز PIN الجديد للمستخدم (6 على الأقل)</string>
+    <string name="d_cards_pin_retry_warning">الإدخالات الخاطئة تستهلك المحاولات المتاحة. تُحظر البطاقة بعد عدد كبير منها.</string>
+    <string name="d_cards_reset_warning">هذا يمحو كل مفتاح على البطاقة ويعيد رمزي PIN إلى قيمتيهما الافتراضيتين (123456 / 12345678). المفاتيح المولّدة على البطاقة لا يمكن استرجاعها. لا يمكن التراجع عن هذا.</string>
+    <string name="d_cards_reset_type_prompt">اكتب %1$s للتأكيد</string>
+    <string name="d_cards_reset_confirm">محو البطاقة</string>
+    <string name="d_cards_keygen_warning">يولّد مفتاح توقيع Ed25519 ومفتاح تشفير Cv25519 على البطاقة نفسها. يستبدل ما في فتحتي التوقيع وفك التشفير على البطاقة. المفاتيح الخاصة لا تغادر مفتاح الأمان أبدًا ولا يمكن نسخها احتياطيًا. إذا فقدت البطاقة فقدت المفاتيح.</string>
+    <string name="d_cards_expires_colon">تنتهي الصلاحية:</string>
+    <string name="d_cards_keygen_ack">أفهم أن هذا يستبدل مفاتيح البطاقة وأنه لا يمكن نسخها احتياطيًا</string>
+    <!-- ── Shared desktop buttons (cont.) ─────────────────────────────── -->
+    <string name="d_common_working">جارٍ العمل…</string>
+    <!-- ═══ Key detail dialog (D11b) ══════════════════════ -->
+    <string name="d_keydetail_no_user_id">(بدون معرف مستخدم)</string>
+    <string name="d_keydetail_badge_secret">خاص</string>
+    <string name="d_keydetail_badge_card">بطاقة</string>
+    <string name="d_platform_badge">هذا الكمبيوتر</string>
+    <string name="d_platform_generate_toggle">التوليد في %1$s على هذا الكمبيوتر</string>
+    <string name="d_platform_generate_caption">يُولَّد المفتاح الخاص داخل %1$s ولا يغادره أبدًا. لا يمكن نسخه احتياطيًا أو تصديره أو نقله إلى كمبيوتر آخر. مسح %1$s أو استبدال هذا الكمبيوتر يُفقدك المفتاح، لذا شفّر كل ما تحتاج إلى الاحتفاظ به لمفتاح ثانٍ أيضًا.</string>
+    <string name="d_generate_identity_note">هذه المعلومات مضمنة في مفتاحك العام ويراها كل من تشاركه معه. ترسل خوادم المفاتيح رابط تحقق إلى البريد الإلكتروني، فاستخدم عنوانك الحقيقي أو اتركه فارغًا. بدون عنوان، لا تستطيع خوادم المفاتيح العثور على المفتاح بالبريد الإلكتروني.</string>
+    <string name="d_keydetail_badge_expired">منتهٍ</string>
+    <!-- ── Identity ────────────────────────────────────── -->
+    <string name="d_keydetail_copy_fingerprint">نسخ البصمة</string>
+    <string name="d_keydetail_status_fingerprint_copied">تم نسخ البصمة</string>
+    <string name="d_keydetail_key_id">معرف المفتاح</string>
+    <string name="d_keydetail_make_default_signing">تعيين كمفتاح التوقيع الافتراضي</string>
+    <!-- ── Subkey list ─────────────────────────────────── -->
+    <string name="d_keydetail_section_keys">المفاتيح (%1$d)</string>
+    <string name="d_keydetail_subkey">المفتاح الفرعي</string>
+    <string name="d_keydetail_subkey_meta">%1$s · أُنشئ في %2$s</string>
+    <string name="d_keydetail_subkey_meta_expires">%1$s · أُنشئ في %2$s · ينتهي في %3$s</string>
+    <!-- ── Export row (short labels; Android's are phone-sized sentences) ─ -->
+    <string name="d_keydetail_copy_public">نسخ المفتاح العام</string>
+    <string name="d_keydetail_export_public">تصدير المفتاح العام…</string>
+    <string name="d_keydetail_show_qr">إظهار رمز QR…</string>
+    <string name="d_keydetail_export_secret">تصدير المفتاح الخاص…</string>
+    <string name="d_keydetail_export_secret_gpg">تصدير لـ GnuPG</string>
+    <string name="d_keydetail_status_pub_copied">تم نسخ المفتاح العام: %1$s</string>
+    <string name="d_keydetail_err_no_public_armor">لا يوجد مفتاح عام مدرع محفوظ</string>
+    <string name="d_keydetail_secret_export_note">المفاتيح الخاصة المصدّرة تحتفظ بحماية عبارة السر (S2K).</string>
+    <!-- ── Key servers ─────────────────────────────────── -->
+    <string name="d_keydetail_refresh_servers">التحديث من خوادم المفاتيح</string>
+    <!-- ── Danger zone + save dialog ───────────────────── -->
+    <string name="d_keydetail_danger_zone">منطقة الخطر</string>
+    <string name="d_keydetail_save_dialog_title">تصدير المفتاح</string>
+    <string name="d_keydetail_status_exported">تم تصدير %1$s</string>
+    <string name="d_keydetail_status_nothing_to_export">لا شيء للتصدير</string>
+    <!-- ── QR dialog ───────────────────────────────────── -->
+    <string name="d_keydetail_qr_title">رمز QR للمفتاح العام</string>
+    <string name="d_keydetail_qr_hint">امسحه باستخدام PGPony على جهاز آخر لاستيراد %1$s.</string>
+    <string name="d_keydetail_qr_too_large">هذا المفتاح أكبر من أن يتسع له رمز QR. صدّر ملف .asc وشاركه بدلًا من ذلك.</string>
+    <string name="d_keydetail_qr_no_material">لا توجد مادة مفتاح عام لعرضها.</string>
+    <string name="d_keydetail_qr_save_png">حفظ PNG…</string>
+    <string name="d_keydetail_status_qr_saved">تم حفظ رمز QR: %1$s</string>
+    <!-- ── Expiration dialog ───────────────────────────── -->
+    <string name="d_keydetail_expiry_never">لا تنتهي صلاحيته أبدًا</string>
+    <string name="d_keydetail_expiry_date_label">تنتهي الصلاحية في (YYYY-MM-DD)</string>
+    <string name="d_keydetail_expiry_note">يعيد توقيع التصديق الذاتي للمفتاح وتوقيعات ربط المفاتيح الفرعية.</string>
+    <!-- ── Revoke dialog ──────────────────────────────── -->
+    <string name="d_keydetail_revoke_title">إبطال %1$s</string>
+    <string name="d_keydetail_revoke_warning">الإبطال يجعل هذا المفتاح غير صالح للتوقيعات الجديدة وللتشفير. الرسائل السابقة تبقى قابلة لفك التشفير. لا يمكن التراجع عن هذا.</string>
+    <string name="d_keydetail_revoke_ack">أفهم أنه لا يمكن التراجع عن هذا</string>
+    <!-- ── Shared desktop buttons (cont.) ───────────────── -->
+    <string name="d_common_edit_ellipsis">تحرير…</string>
+    <string name="d_common_add_ellipsis">إضافة…</string>
+    <string name="d_common_rendering">جارٍ الرسم…</string>
+    <!-- ═══ Keyring repository (D11b) ════════════════ -->
+    <!-- ── Import summary; each clause carries its own leading separator ── -->
+    <plurals name="d_import_summary_blocks">
+        <!-- %1$d total blocks, %2$s assembled clause list -->
+        <item quantity="zero">%1$d كتلة: %2$s</item>
+        <item quantity="one">كتلة واحدة: %2$s</item>
+        <item quantity="two">كتلتان: %2$s</item>
+        <item quantity="few">%1$d كتل: %2$s</item>
+        <item quantity="many">%1$d كتلة: %2$s</item>
+        <item quantity="other">%1$d كتلة: %2$s</item>
+    </plurals>
+    <plurals name="d_import_summary_added">
+        <item quantity="zero">تمت إضافة %1$d</item>
+        <item quantity="one">تمت إضافة %1$d</item>
+        <item quantity="two">تمت إضافة %1$d</item>
+        <item quantity="few">تمت إضافة %1$d</item>
+        <item quantity="many">تمت إضافة %1$d</item>
+        <item quantity="other">تمت إضافة %1$d</item>
+    </plurals>
+    <plurals name="d_import_summary_upgraded">
+        <item quantity="zero">، تمت ترقية %1$d إلى أزواج مفاتيح</item>
+        <item quantity="one">، تمت ترقية %1$d إلى زوج مفاتيح</item>
+        <item quantity="two">، تمت ترقية %1$d إلى زوجي مفاتيح</item>
+        <item quantity="few">، تمت ترقية %1$d إلى أزواج مفاتيح</item>
+        <item quantity="many">، تمت ترقية %1$d إلى أزواج مفاتيح</item>
+        <item quantity="other">، تمت ترقية %1$d إلى أزواج مفاتيح</item>
+    </plurals>
+    <plurals name="d_import_summary_merged">
+        <item quantity="zero">، دُمجت مواد جديدة في %1$d</item>
+        <item quantity="one">، دُمجت مواد جديدة في %1$d</item>
+        <item quantity="two">، دُمجت مواد جديدة في %1$d</item>
+        <item quantity="few">، دُمجت مواد جديدة في %1$d</item>
+        <item quantity="many">، دُمجت مواد جديدة في %1$d</item>
+        <item quantity="other">، دُمجت مواد جديدة في %1$d</item>
+    </plurals>
+    <plurals name="d_import_summary_already">
+        <item quantity="zero">، %1$d موجود بالفعل في سلسلة المفاتيح</item>
+        <item quantity="one">، %1$d موجود بالفعل في سلسلة المفاتيح</item>
+        <item quantity="two">، %1$d موجودان بالفعل في سلسلة المفاتيح</item>
+        <item quantity="few">، %1$d موجودة بالفعل في سلسلة المفاتيح</item>
+        <item quantity="many">، %1$d موجودة بالفعل في سلسلة المفاتيح</item>
+        <item quantity="other">، %1$d موجودة بالفعل في سلسلة المفاتيح</item>
+    </plurals>
+    <plurals name="d_import_summary_failed">
+        <item quantity="zero">، فشل %1$d</item>
+        <item quantity="one">، فشل %1$d</item>
+        <item quantity="two">، فشل %1$d</item>
+        <item quantity="few">، فشل %1$d</item>
+        <item quantity="many">، فشل %1$d</item>
+        <item quantity="other">، فشل %1$d</item>
+    </plurals>
+    <!-- ── Repository errors (surfaced verbatim via Throwable.message) ── -->
+    <string name="d_repo_err_no_card_keys">لم يُعثر على مفاتيح OpenPGP على هذه البطاقة</string>
+    <string name="d_repo_err_key_not_found">لم يتم العثور على المفتاح: %1$s</string>
+    <string name="d_repo_err_revoke_public_only">لا يمكن إبطال مفتاح عام فقط. المفتاح الخاص مطلوب للتوقيع.</string>
+    <string name="d_repo_err_secret_ring_load">تعذر تحميل سلسلة المفاتيح الخاصة للمفتاح %1$s</string>
+    <string name="d_repo_err_public_ring_load">تعذر تحميل سلسلة المفاتيح العامة للمفتاح %1$s</string>
+    <string name="d_repo_err_no_public_ring">المفتاح المولّد لم ينتج سلسلة مفاتيح عامة</string>
+    <string name="d_repo_err_card_row_missing">لم يُعثر على صف مفتاح البطاقة المولّد بعد الاستيراد</string>
+    <string name="d_repo_err_expiry_public_only">لا يمكن تحرير انتهاء الصلاحية لمفتاح عام فقط. المفتاح الخاص مطلوب لإعادة التوقيع.</string>
+    <string name="d_repo_err_expiry_card">هذا المفتاح موجود على مفتاح أمان. تغيير انتهاء صلاحيته غير مدعوم هنا بعد.</string>
+    <!-- ═══ Window shell: tray, menu bar, status line (D11b) ═══ -->
+    <!-- ── Status line ── -->
+    <string name="d_list_separator">، </string>
+    <string name="d_status_migrated_legacy">تم ترحيل سلسلة المفاتيح القديمة: %1$s</string>
+    <string name="d_status_autorefresh">التحديث التلقائي من خوادم المفاتيح: %1$s</string>
+    <string name="d_status_import">الاستيراد: %1$s</string>
+    <string name="d_status_generating">جارٍ توليد مفتاح %1$s…</string>
+    <string name="d_status_generated">تم توليد %1$s: %2$s</string>
+    <string name="d_status_generate_failed">فشل التوليد: %1$s</string>
+    <string name="d_status_deleted">تم حذف %1$s</string>
+    <string name="d_status_trust_set">تم تعيين الثقة إلى %1$s: %2$s</string>
+    <string name="d_status_expiration_removed">تمت إزالة انتهاء الصلاحية. المفتاح لا تنتهي صلاحيته أبدًا.</string>
+    <string name="d_status_expiration_updated">تم تحديث انتهاء الصلاحية</string>
+    <string name="d_status_expiration_failed">فشل تحرير انتهاء الصلاحية: %1$s</string>
+    <string name="d_status_revoked">تم إبطال %1$s (%2$s)</string>
+    <string name="d_status_checking_servers">جارٍ التحقق من خوادم المفاتيح: %1$s…</string>
+    <string name="d_status_refresh_not_published">غير منشور على أي خادم مفاتيح مفعّل</string>
+    <string name="d_status_refresh_also_merged"> (ودُمجت مواد جديدة أيضًا)</string>
+    <string name="d_status_refresh_key_missing">لم يتم العثور على المفتاح في سلسلة المفاتيح</string>
+    <plurals name="d_status_files_dropped">
+        <item quantity="zero">لم يتم إفلات أي ملف</item>
+        <item quantity="one">تم إفلات ملف واحد</item>
+        <item quantity="two">تم إفلات ملفين</item>
+        <item quantity="few">تم إفلات %1$d ملفات</item>
+        <item quantity="many">تم إفلات %1$d ملفًا</item>
+        <item quantity="other">تم إفلات %1$d ملف</item>
+    </plurals>
+    <plurals name="d_status_autorefresh_revoked">
+        <item quantity="zero">لم يتم إبطال أي مفتاح على الخادم</item>
+        <item quantity="one">تم إبطال مفتاح واحد على الخادم</item>
+        <item quantity="two">تم إبطال مفتاحين على الخادم</item>
+        <item quantity="few">تم إبطال %1$d مفاتيح على الخادم</item>
+        <item quantity="many">تم إبطال %1$d مفتاحًا على الخادم</item>
+        <item quantity="other">تم إبطال %1$d مفتاح على الخادم</item>
+    </plurals>
+    <plurals name="d_status_autorefresh_updated">
+        <item quantity="zero">لم يتم تحديث أي مفتاح</item>
+        <item quantity="one">تم تحديث مفتاح واحد</item>
+        <item quantity="two">تم تحديث مفتاحين</item>
+        <item quantity="few">تم تحديث %1$d مفاتيح</item>
+        <item quantity="many">تم تحديث %1$d مفتاحًا</item>
+        <item quantity="other">تم تحديث %1$d مفتاح</item>
+    </plurals>
+    <!-- ── Tray + expiration notifications ── -->
+    <string name="d_tray_open">فتح PGPony</string>
+    <string name="d_tray_quit">إنهاء PGPony</string>
+    <string name="d_notif_key_expiring">PGPony: مفتاح تقترب نهاية صلاحيته</string>
+    <string name="d_notif_key_expiration">PGPony: انتهاء صلاحية مفتاح</string>
+    <!-- ── Menu bar. Mnemonics are keys too: 'F' does not appear in 'Datei'. ── -->
+    <string name="d_menu_file">ملف</string>
+    <string name="d_menu_file_mnemonic">F</string>
+    <string name="d_menu_goto_keyring">الانتقال إلى سلسلة المفاتيح (استيراد)</string>
+    <string name="d_menu_restore_backup">استعادة نسخة احتياطية…</string>
+    <string name="d_menu_quit">إنهاء</string>
+    <string name="d_menu_keys">المفاتيح</string>
+    <string name="d_menu_keys_mnemonic">K</string>
+    <string name="d_menu_new_key">مفتاح جديد…</string>
+    <string name="d_menu_hardware_keys">مفاتيح الأمان</string>
+    <string name="d_menu_message">رسالة</string>
+    <string name="d_menu_message_mnemonic">M</string>
+    <string name="d_menu_help">مساعدة</string>
+    <string name="d_menu_help_mnemonic">H</string>
+    <string name="d_menu_about">حول PGPony</string>
+    <string name="d_menu_encrypt_decrypt">تشفير / فك التشفير</string>
+    <!-- ═══ Batch 1: key generation, cards, key refresh, expiry (D11b) ═══ -->
+    <!-- ── Generate-key dialog. The algorithm names themselves (Ed25519, RSA 4096) are
+         spec names and stay untranslated — only the one-line hints are keys. ── -->
+    <string name="d_gen_no_passphrase_warning">بدون عبارة سر: سيُخزَّن المفتاح الخاص على هذا الكمبيوتر بلا حماية.</string>
+    <!-- ── Card dialog + PC/SC transport errors. The reader name is an argument; the
+         quotes around it are per-locale. ── -->
+    <string name="d_cards_choose_reader">اختر القارئ</string>
+    <string name="d_cards_rescan">إعادة الفحص</string>
+    <string name="d_cards_pin_pw1">رمز PIN للبطاقة (PW1)</string>
+    <string name="d_cards_talking_touch">جارٍ الاتصال بمفتاح الأمان… إذا كان يتطلب التأكيد باللمس فالمسه الآن.</string>
+    <string name="d_cards_pin_scope_note">رمز PIN يأذن بهذه العملية وحدها على المفتاح نفسه، والمفاتيح الخاصة لا تغادر مفتاح الأمان أبدًا.</string>
+    <string name="d_common_run">تنفيذ</string>
+    <string name="d_card_err_unplugged">تم فصل مفتاح الأمان أثناء العملية</string>
+    <string name="d_card_err_io">فشل الإدخال/الإخراج مع البطاقة: %1$s</string>
+    <string name="d_card_err_connect">تعذر الاتصال بالبطاقة في "%1$s": %2$s</string>
+    <string name="d_card_err_no_service">لا توجد خدمة بطاقات ذكية متاحة</string>
+    <string name="d_card_err_pcscd_hint">. هل pcscd مثبت ويعمل؟</string>
+    <string name="d_card_err_detail_suffix"> (%1$s)</string>
+    <string name="d_card_err_reader_gone">القارئ "%1$s" لم يعد موصولًا.</string>
+    <string name="d_card_err_no_card">لا توجد بطاقة في "%1$s". أدخل مفتاح الأمان أو أعد توصيله.</string>
+    <!-- ── Key server refresh failures ── -->
+    <string name="d_refresh_err_no_servers">لم يتم إعداد أي خادم مفاتيح مفعّل للبحث</string>
+    <string name="d_refresh_err_server_prefix">%1$s: %2$s</string>
+    <string name="d_refresh_err_parse">تعذر تحليل رد خادم المفاتيح: %1$s</string>
+    <!-- ── Expiration reminders. The WHOLE headline is a key with the key name as an
+         argument; concatenating a name and a phrase would freeze English word order. ── -->
+    <string name="d_expiry_headline_expired">انتهت صلاحية %1$s</string>
+    <string name="d_expiry_headline_today">تنتهي صلاحية %1$s اليوم</string>
+    <string name="d_expiry_headline_tomorrow">تنتهي صلاحية %1$s غدًا</string>
+    <plurals name="d_expiry_headline_days">
+        <item quantity="zero">تنتهي صلاحية %2$s خلال %1$d يوم</item>
+        <item quantity="one">تنتهي صلاحية %2$s خلال يوم واحد</item>
+        <item quantity="two">تنتهي صلاحية %2$s خلال يومين</item>
+        <item quantity="few">تنتهي صلاحية %2$s خلال %1$d أيام</item>
+        <item quantity="many">تنتهي صلاحية %2$s خلال %1$d يومًا</item>
+        <item quantity="other">تنتهي صلاحية %2$s خلال %1$d يوم</item>
+    </plurals>
+    <!-- ═══ Batch 2: backup service + backup dialogs (D11b) ═══ -->
+    <!-- ── Backup/restore engine errors. The four d_backup_detail_* values are the
+         inner cause spliced into d_backup_err_corrupt, so they are sentence fragments. ── -->
+    <string name="d_backup_err_not_a_backup">هذا الملف ليس نسخة احتياطية من PGPony</string>
+    <string name="d_backup_err_wrong_code">رمز الاسترداد هذا لم يفتح النسخة الاحتياطية</string>
+    <string name="d_backup_err_corrupt">النسخة الاحتياطية تالفة: %1$s</string>
+    <string name="d_backup_err_empty_keyring">لا توجد مفاتيح لنسخها احتياطيًا</string>
+    <string name="d_backup_detail_unreadable_archive">أرشيف غير قابل للقراءة</string>
+    <string name="d_backup_detail_empty_archive">أرشيف فارغ</string>
+    <string name="d_backup_detail_no_keys">لم يتم العثور على مفاتيح في النسخة الاحتياطية</string>
+    <string name="d_backup_detail_integrity">فشل التحقق من النزاهة</string>
+    <string name="d_restore_unreadable_block">كتلة مفتاح غير قابلة للقراءة</string>
+    <!-- ── Restore summary clauses. Each clause carries its OWN leading separator so a
+         locale can choose its own punctuation; the added clause never has one. ── -->
+    <plurals name="d_restore_summary_added">
+        <item quantity="zero">تمت إضافة %1$d</item>
+        <item quantity="one">تمت إضافة %1$d</item>
+        <item quantity="two">تمت إضافة %1$d</item>
+        <item quantity="few">تمت إضافة %1$d</item>
+        <item quantity="many">تمت إضافة %1$d</item>
+        <item quantity="other">تمت إضافة %1$d</item>
+    </plurals>
+    <plurals name="d_restore_summary_upgraded">
+        <item quantity="zero">، تمت ترقية %1$d إلى أزواج مفاتيح</item>
+        <item quantity="one">، تمت ترقية %1$d إلى زوج مفاتيح</item>
+        <item quantity="two">، تمت ترقية %1$d إلى زوجي مفاتيح</item>
+        <item quantity="few">، تمت ترقية %1$d إلى أزواج مفاتيح</item>
+        <item quantity="many">، تمت ترقية %1$d إلى أزواج مفاتيح</item>
+        <item quantity="other">، تمت ترقية %1$d إلى أزواج مفاتيح</item>
+    </plurals>
+    <plurals name="d_restore_summary_updated">
+        <item quantity="zero">، تم تحديث %1$d</item>
+        <item quantity="one">، تم تحديث %1$d</item>
+        <item quantity="two">، تم تحديث %1$d</item>
+        <item quantity="few">، تم تحديث %1$d</item>
+        <item quantity="many">، تم تحديث %1$d</item>
+        <item quantity="other">، تم تحديث %1$d</item>
+    </plurals>
+    <plurals name="d_restore_summary_unchanged">
+        <item quantity="zero">، %1$d محدّث بالفعل</item>
+        <item quantity="one">، %1$d محدّث بالفعل</item>
+        <item quantity="two">، %1$d محدّث بالفعل</item>
+        <item quantity="few">، %1$d محدّث بالفعل</item>
+        <item quantity="many">، %1$d محدّث بالفعل</item>
+        <item quantity="other">، %1$d محدّث بالفعل</item>
+    </plurals>
+    <plurals name="d_restore_summary_failed">
+        <item quantity="zero">، تعذرت استعادة %1$d</item>
+        <item quantity="one">، تعذرت استعادة %1$d</item>
+        <item quantity="two">، تعذرت استعادة %1$d</item>
+        <item quantity="few">، تعذرت استعادة %1$d</item>
+        <item quantity="many">، تعذرت استعادة %1$d</item>
+        <item quantity="other">، تعذرت استعادة %1$d</item>
+    </plurals>
+    <!-- ── Export/restore dialogs. The merge-report section labels reuse the Android
+         restore_* keys verbatim. ── -->
+    <string name="d_backup_export_title">نسخ سلسلة المفاتيح احتياطيًا</string>
+    <string name="d_backup_export_intro">كل ما في سلسلة المفاتيح الخاصة بك. تبقى المفاتيح الخاصة محمية بعبارات السر الخاصة بها. الملف كله مختوم برمز الاسترداد هذا:</string>
+    <string name="d_backup_code_copied">تم نسخ رمز الاسترداد</string>
+    <string name="d_backup_reenter_warning">دوّنه أو احفظه في مدير كلمات مرور. بدونه لا يمكن فتح النسخة الاحتياطية. أعد إدخاله للمتابعة:</string>
+    <string name="d_backup_save_action">حفظ النسخة الاحتياطية…</string>
+    <string name="d_backup_saved_status">تم حفظ النسخة الاحتياطية: %1$s</string>
+    <string name="d_backup_failed">فشل النسخ الاحتياطي</string>
+    <string name="d_backup_save_dialog_title">حفظ النسخة الاحتياطية</string>
+    <string name="d_restore_title">استعادة نسخة احتياطية</string>
+    <string name="d_restore_choose_file">اختر ملف النسخة الاحتياطية…</string>
+    <string name="d_restore_kind_pgpony">نسخة احتياطية من PGPony</string>
+    <string name="d_restore_kind_okc">نسخة احتياطية من OpenKeychain</string>
+    <string name="d_restore_code_label_okc">رمز النسخة الاحتياطية (9×4 أرقام)</string>
+    <string name="d_restore_note">الاستعادة لا تستبدل أبدًا مفتاحًا خاصًا موجودًا لديك.</string>
+    <string name="d_restore_done_status">تمت الاستعادة: %1$s</string>
+    <string name="d_restore_status">الاستعادة: %1$s</string>
+    <string name="d_restore_failed">فشلت عملية الاستعادة</string>
+    <string name="d_restore_open_dialog_title">اختر النسخة الاحتياطية</string>
+    <!-- ═══ Batch 2: key-server dialogs + keyring screen (D11b) ═══ -->
+    <!-- ── Key-server search. The query label, the Search button and its in-progress
+         label come from the Android layer; only desktop-specific copy is minted here. ── -->
+    <string name="d_search_servers_title">البحث في خوادم المفاتيح</string>
+    <string name="d_search_lookup_order">ترتيب البحث: WKD (نطاق بريد المستلم نفسه) → خوادمك المُعدّة → keys.openpgp.org.</string>
+    <string name="d_search_none">لم يتم العثور على مفتاح (WKD، الخوادم المُعدّة، keys.openpgp.org).</string>
+    <string name="d_search_unparseable">(تعذر تحليله)</string>
+    <string name="d_search_failed">فشل البحث: %1$s</string>
+    <string name="d_search_found_via">تم العثور عليه عبر %1$s</string>
+    <string name="d_search_trust_warning">الاستيراد يضيف المفتاح بمستوى ثقة غير معروف. تحقق من البصمة مع صاحبه قبل الاعتماد عليه.</string>
+    <string name="d_search_again">البحث مرة أخرى</string>
+    <string name="d_common_import">استيراد</string>
+    <!-- ── Publish. Each outcome is a WHOLE sentence: the server label leads in English
+         but not in every locale, so the label is an argument rather than a prefix. ── -->
+    <string name="d_publish_title">نشر المفتاح العام</string>
+    <string name="d_publish_no_servers">لا توجد خوادم مفعّلة للنشر. فعّل أحدها في الإعدادات → الشبكة.</string>
+    <string name="d_publish_may_not_accept">قد لا يقبل مفاتيح %1$s</string>
+    <string name="d_publish_warning">يُرفع المفتاح العام فقط. خوادم المفاتيح أدلة عامة ودائمة، لذا يصعب التراجع عن النشر.</string>
+    <string name="d_publish_verify_one">تُرسل رسائل التحقق إلى %1$s. إذا لم يكن هذا عنوانك فانقر على \"ليس الآن\".</string>
+    <string name="d_publish_verify_many">إذا كان أحد العناوين في هذا المفتاح ليس لك فانقر على \"ليس الآن\".</string>
+    <string name="d_publish_in_progress">جارٍ النشر…</string>
+    <string name="d_publish_outcome_ok">%1$s: تم النشر ✓</string>
+    <string name="d_publish_outcome_pending">. أُرسلت رسالة تحقق إلى %1$s (انقر على الرابط فيها ليصبح المفتاح قابلًا للبحث بالبريد الإلكتروني)</string>
+    <string name="d_publish_outcome_rejected">%1$s: تم الرفض (HTTP %2$d). الأرجح أن هذا الخادم لا يقبل مفاتيح %3$s.</string>
+    <string name="d_publish_outcome_failed">%1$s: فشل (%2$s)</string>
+    <!-- ── Keyring screen. Sort-mode labels are keys held by the SortMode enum — an enum
+         entry is a compile-time constant and cannot hold a translated string. ── -->
+    <string name="d_keyring_search_servers">البحث في خوادم المفاتيح…</string>
+    <string name="d_keyring_paste_armor">لصق نص مدرع…</string>
+    <string name="d_keyring_import_file">من ملف…</string>
+    <string name="d_keyring_import_qr">من صورة رمز QR…</string>
+    <string name="d_keyring_search_placeholder">ابحث بالاسم أو البريد الإلكتروني أو البصمة</string>
+    <string name="d_keyring_sort_label">الفرز: %1$s</string>
+    <string name="d_keyring_sort_recent">الأحدث</string>
+    <string name="d_keyring_sort_name">الاسم</string>
+    <string name="d_keyring_sort_algorithm">الخوارزمية</string>
+    <string name="d_keyring_empty_title">لا يوجد مفاتيح بعد</string>
+    <string name="d_keyring_empty_body">ولّد زوج مفاتيح، أو استورد ملف مفتاح (.asc، .gpg)، أو الصق كتلة مدرعة.</string>
+    <string name="d_keyring_no_matches_title">لا توجد نتائج مطابقة</string>
+    <string name="d_keyring_no_matches_body">لا شيء في سلسلة المفاتيح الخاصة بك يطابق "%1$s". ابحث بالاسم أو عنوان البريد الإلكتروني أو أي جزء من البصمة.</string>
+    <string name="d_keyring_clear_search">مسح البحث</string>
+    <string name="d_keyring_section_mine_empty">لا توجد أزواج مفاتيح بعد. ولّد زوجًا، أو استورد مفتاحًا خاصًا، أو أقرن مفتاح أمان.</string>
+    <string name="d_keyring_section_public_empty">لا توجد مفاتيح عامة بعد. استورد المفتاح العام لشخص آخر لتشفّر له أو لتتحقق من توقيعاته.</string>
+    <string name="d_keyring_section_no_matches">لا شيء في هذا القسم يطابق بحثك.</string>
+    <string name="d_keyring_err_no_public_armor_for">لا يوجد مفتاح عام مدرع محفوظ لـ %1$s</string>
+    <string name="d_keyring_qr_none_found">لم يتم العثور على رمز QR في %1$s</string>
+    <string name="d_keyring_qr_not_a_key">رمز QR هذا ليس مفتاح OpenPGP</string>
+    <string name="d_keyring_delete_secret_warning">\n\nيشمل ذلك المفتاح الخاص. بدون نسخة احتياطية تصبح الرسائل المشفرة له غير قابلة للقراءة.</string>
+    <string name="d_keyring_cd_copy_public">نسخ المفتاح العام</string>
+    <string name="d_keyring_cd_delete">حذف المفتاح</string>
+    <string name="d_keyring_meta_line">أُنشئ في %1$s%2$s · معرف المفتاح %3$s</string>
+    <string name="d_keyring_meta_expires"> · ينتهي في %1$s</string>
+    <string name="d_keyring_import_file_dialog">استيراد ملف المفتاح</string>
+    <string name="d_keyring_qr_dialog">اختر صورة رمز QR</string>
+    <plurals name="d_keyring_key_count">
+        <item quantity="zero">%1$d مفتاح</item>
+        <item quantity="one">مفتاح واحد</item>
+        <item quantity="two">مفتاحان</item>
+        <item quantity="few">%1$d مفاتيح</item>
+        <item quantity="many">%1$d مفتاحًا</item>
+        <item quantity="other">%1$d مفتاح</item>
+    </plurals>
+    <plurals name="d_keyring_match_count">
+        <item quantity="zero">لا توجد نتائج مطابقة</item>
+        <item quantity="one">نتيجة مطابقة واحدة</item>
+        <item quantity="two">نتيجتان مطابقتان</item>
+        <item quantity="few">%1$d نتائج مطابقة</item>
+        <item quantity="many">%1$d نتيجة مطابقة</item>
+        <item quantity="other">%1$d نتيجة مطابقة</item>
+    </plurals>
+    <!-- ═══ Batch 2: file crypto outcomes (D11b) ═══ -->
+    <!-- ── FileOutcome.detail — every one of these is shown verbatim in the results list,
+         so they are whole sentences rather than assembled fragments. ── -->
+    <string name="d_file_err_recipient_ring">تعذر تحميل سلسلة مفاتيح المستلم: %1$s</string>
+    <string name="d_file_err_signing_key">تعذر تحميل مفتاح التوقيع: %1$s</string>
+    <string name="d_file_signed_suffix">، موقّع</string>
+    <string name="d_file_err_encrypt">فشل التشفير</string>
+    <string name="d_file_err_decrypt">فشل فك التشفير</string>
+    <string name="d_file_sig_written">تمت كتابة التوقيع المنفصل</string>
+    <string name="d_file_sig_written_card">تمت كتابة التوقيع المنفصل (مفتاح الأمان)</string>
+    <string name="d_file_err_sign">فشل التوقيع</string>
+    <string name="d_file_err_card_sign">فشل التوقيع بالبطاقة</string>
+    <string name="d_file_err_card_decrypt">فشل فك التشفير بالبطاقة</string>
+    <plurals name="d_file_encrypted_to">
+        <item quantity="zero">تم التشفير لـ %1$d مستلم</item>
+        <item quantity="one">تم التشفير لمستلم واحد</item>
+        <item quantity="two">تم التشفير لمستلمين اثنين</item>
+        <item quantity="few">تم التشفير لـ %1$d مستلمين</item>
+        <item quantity="many">تم التشفير لـ %1$d مستلمًا</item>
+        <item quantity="other">تم التشفير لـ %1$d مستلم</item>
+    </plurals>
+    <plurals name="d_file_encrypted_to_card">
+        <item quantity="zero">تم التشفير لـ %1$d مستلم، موقّع (مفتاح الأمان)</item>
+        <item quantity="one">تم التشفير لمستلم واحد، موقّع (مفتاح الأمان)</item>
+        <item quantity="two">تم التشفير لمستلمين اثنين، موقّع (مفتاح الأمان)</item>
+        <item quantity="few">تم التشفير لـ %1$d مستلمين، موقّع (مفتاح الأمان)</item>
+        <item quantity="many">تم التشفير لـ %1$d مستلمًا، موقّع (مفتاح الأمان)</item>
+        <item quantity="other">تم التشفير لـ %1$d مستلم، موقّع (مفتاح الأمان)</item>
+    </plurals>
+    <plurals name="d_file_decrypted_bundle">
+        <item quantity="zero">تم فك تشفير الحزمة → %1$d ملف</item>
+        <item quantity="one">تم فك تشفير الحزمة → ملف واحد</item>
+        <item quantity="two">تم فك تشفير الحزمة → ملفان</item>
+        <item quantity="few">تم فك تشفير الحزمة → %1$d ملفات</item>
+        <item quantity="many">تم فك تشفير الحزمة → %1$d ملفًا</item>
+        <item quantity="other">تم فك تشفير الحزمة → %1$d ملف</item>
+    </plurals>
+    <plurals name="d_file_decrypted_bundle_card">
+        <item quantity="zero">تم فك تشفير الحزمة (مفتاح الأمان) → %1$d ملف</item>
+        <item quantity="one">تم فك تشفير الحزمة (مفتاح الأمان) → ملف واحد</item>
+        <item quantity="two">تم فك تشفير الحزمة (مفتاح الأمان) → ملفان</item>
+        <item quantity="few">تم فك تشفير الحزمة (مفتاح الأمان) → %1$d ملفات</item>
+        <item quantity="many">تم فك تشفير الحزمة (مفتاح الأمان) → %1$d ملفًا</item>
+        <item quantity="other">تم فك تشفير الحزمة (مفتاح الأمان) → %1$d ملف</item>
+    </plurals>
+    <plurals name="d_file_decrypted_bytes">
+        <item quantity="zero">تم فك تشفير %1$d بايت</item>
+        <item quantity="one">تم فك تشفير بايت واحد</item>
+        <item quantity="two">تم فك تشفير %1$d بايت</item>
+        <item quantity="few">تم فك تشفير %1$d بايت</item>
+        <item quantity="many">تم فك تشفير %1$d بايت</item>
+        <item quantity="other">تم فك تشفير %1$d بايت</item>
+    </plurals>
+    <plurals name="d_file_decrypted_bytes_card">
+        <item quantity="zero">تم فك تشفير %1$d بايت (مفتاح الأمان)</item>
+        <item quantity="one">تم فك تشفير بايت واحد (مفتاح الأمان)</item>
+        <item quantity="two">تم فك تشفير %1$d بايت (مفتاح الأمان)</item>
+        <item quantity="few">تم فك تشفير %1$d بايت (مفتاح الأمان)</item>
+        <item quantity="many">تم فك تشفير %1$d بايت (مفتاح الأمان)</item>
+        <item quantity="other">تم فك تشفير %1$d بايت (مفتاح الأمان)</item>
+    </plurals>
+    <!-- ── The signature note appended to a decrypt outcome. It carries its OWN leading
+         separator; the XML reader does not trim, so the leading spaces here are load-bearing.
+         ja uses a full-width middle dot and full-width parentheses. ── -->
+    <string name="d_file_sig_verified"> · تم التحقق من التوقيع</string>
+    <string name="d_file_sig_unheld"> · موقّع بمفتاح ليس في سلسلة المفاتيح</string>
+    <string name="d_file_sig_id_suffix"> (%1$s)</string>
+    <!-- ── Detached-signature verification outcomes. ── -->
+    <string name="d_file_verify_ok">تم التحقق من التوقيع: %1$s &lt;%2$s&gt; · %3$s</string>
+    <string name="d_file_verify_invalid">التوقيع غير صالح: المحتوى لا يطابق التوقيع</string>
+    <string name="d_file_verify_unknown_signer">موقّع بمفتاح ليس في سلسلة المفاتيح</string>
+    <string name="d_file_verify_unsigned">لم يتم العثور على توقيع</string>
+    <string name="d_file_err_verify">فشل التحقق</string>
+    <!-- ── Settings · Updates (D13) ─────────────────────────────────────── -->
+    <string name="d_settings_section_updates">التحديثات</string>
+    <string name="d_settings_updates_note">متوقف افتراضيًا. عند تشغيله يتحقق PGPony من pgpony.app مرة في اليوم بحثًا عن إصدار أحدث. لا يُرسل أي شيء عنك أو عن مفاتيحك، ويُلتزم بإعداد الوكيل لديك.</string>
+    <string name="d_settings_updates_idle">لم يتم التحقق بعد.</string>
+    <string name="d_settings_updates_checking">جارٍ التحقق…</string>
+    <string name="d_settings_updates_current">أنت تستخدم أحدث إصدار.</string>
+    <string name="d_settings_updates_available">الإصدار %1$s متاح.</string>
+    <string name="d_settings_updates_failed">تعذر الوصول إلى pgpony.app.</string>
+    <string name="d_settings_updates_check_now">تحقق الآن</string>
+    <string name="d_settings_updates_download">تنزيل</string>
+    <string name="d_settings_updates_auto">التحقق تلقائيًا مرة في اليوم</string>
+    <!-- ── Cards · PC/SC diagnostics (1.0.1) ───────────────────────────── -->
+    <string name="d_cards_pcsc_error">أبلغ PC/SC عن: %1$s</string>
+    <!-- ── Settings · SSH agent (D15) + agent unlock prompt ── -->
+    <string name="d_settings_section_ssh_agent">عميل SSH</string>
+    <string name="d_settings_ssh_agent_note">متوقف افتراضيًا. عند تشغيله يقدّم PGPony مفاتيح المصادقة الخاصة بك إلى ssh عبر مقبس محلي، مثل ssh-agent لكن اعتمادًا على سلسلة المفاتيح الخاصة بك. لا يحتفظ بالمفاتيح بين الطلبات أبدًا، والمفتاح المحمي تُطلب عبارة السر له في كل مرة. على macOS وLinux فقط في هذا الإصدار.</string>
+    <string name="d_settings_ssh_agent_windows">عميل SSH غير متاح على Windows في هذا الإصدار. برنامج ssh في هذا النظام يتوقع قناة مسماة لا يستطيع التطبيق تقديمها بعد.</string>
+    <string name="d_settings_ssh_agent_enable">تقديم مفاتيح المصادقة إلى ssh</string>
+    <string name="d_settings_ssh_agent_error">تعذر تشغيل العميل: %1$s</string>
+    <string name="d_settings_ssh_agent_socket">SSH_AUTH_SOCK</string>
+    <string name="d_settings_ssh_agent_copy">نسخ</string>
+    <string name="d_agent_unlock_title">فتح مفتاح التوقيع</string>
+    <string name="d_agent_unlock_message">طلب ssh من PGPony التوقيع باستخدام %1$s، وهو محمي بعبارة سر.</string>
+    <string name="d_agent_unlock_field">عبارة السر</string>
+    <string name="d_agent_unlock_confirm">فتح</string>
+    <string name="d_agent_unlock_cancel">إلغاء</string>
+    <!-- ── Files · folder encrypt / extract (D16) ── -->
+    <plurals name="d_file_folder_encrypted">
+        <item quantity="zero">تم تشفير المجلد لـ %1$d مستلم</item>
+        <item quantity="one">تم تشفير المجلد لمستلم واحد</item>
+        <item quantity="two">تم تشفير المجلد لمستلمين اثنين</item>
+        <item quantity="few">تم تشفير المجلد لـ %1$d مستلمين</item>
+        <item quantity="many">تم تشفير المجلد لـ %1$d مستلمًا</item>
+        <item quantity="other">تم تشفير المجلد لـ %1$d مستلم</item>
+    </plurals>
+    <plurals name="d_file_folder_extracted">
+        <item quantity="zero">تم استخراج المجلد → %1$d ملف</item>
+        <item quantity="one">تم استخراج المجلد → ملف واحد</item>
+        <item quantity="two">تم استخراج المجلد → ملفان</item>
+        <item quantity="few">تم استخراج المجلد → %1$d ملفات</item>
+        <item quantity="many">تم استخراج المجلد → %1$d ملفًا</item>
+        <item quantity="other">تم استخراج المجلد → %1$d ملف</item>
+    </plurals>
+    <!-- ── Files · progress + cancel (D17) ── -->
+    <string name="d_crypto_cancelling">جارٍ الإلغاء…</string>
+    <string name="d_crypto_progress_bytes">%1$s من %2$s</string>
+    <string name="d_crypto_progress_bytes_indeterminate">تمت معالجة %1$s</string>
+    <string name="d_file_cancelled">تم الإلغاء</string>
+    <!-- ── Settings · watch folders (D18) ── -->
+    <string name="d_settings_section_watch">مجلدات المراقبة</string>
+    <string name="d_settings_watch_note">متوقفة افتراضيًا. عند تفعيلها، يراقب PGPony المجلدات التي تحددها ويشفّر كل ملف جديد للمستلمين الذين تختارهم. هذه الميزة للتشفير فقط وتستخدم المفاتيح العامة فقط، لذا فإن القاعدة التي تعمل في غيابك لا تحتاج أبدًا إلى عبارة سر أو بطاقة، وأقصى ما يمكنها فعله هو التشفير. macOS وLinux وWindows.</string>
+    <string name="d_settings_watch_enable">مراقبة المجلدات أدناه</string>
+    <string name="d_settings_watch_rules">القواعد</string>
+    <string name="d_settings_watch_no_rules">لا توجد قواعد بعد. أضف قاعدة لمراقبة مجلد.</string>
+    <string name="d_settings_watch_rule_summary">المستلمون: %1$d → %2$s</string>
+    <string name="d_settings_watch_beside_source">بجوار الملف المصدر</string>
+    <string name="d_settings_watch_rule_on">مفعّلة</string>
+    <string name="d_settings_watch_deletes">تحذف الأصل</string>
+    <string name="d_settings_watch_add_rule">إضافة قاعدة</string>
+    <string name="d_settings_watch_recent">النشاط الأخير</string>
+    <string name="d_settings_watch_folder">المجلد المراد مراقبته</string>
+    <string name="d_settings_watch_browse">تصفح…</string>
+    <string name="d_settings_watch_glob">المطابقة (نمط glob، مثل *.pdf)</string>
+    <string name="d_settings_watch_output">مجلد الإخراج (اختياري)</string>
+    <string name="d_settings_watch_no_recipients">لا يوجد مستلمون صالحون للاستخدام. استورد مفتاحًا عامًا أولًا.</string>
+    <string name="d_settings_watch_armor">إخراج بدرع ASCII (.asc)</string>
+    <string name="d_settings_watch_delete_original">حذف الأصل بعد التشفير</string>
+    <string name="d_settings_watch_delete_warning">يُحذف الأصل ولا يمكن التراجع. اتركه متوقفًا ما لم تكن متأكدًا.</string>
+    <string name="d_watch_notif_encrypted">مجلد المراقبة: تم التشفير</string>
+    <string name="d_watch_notif_failed">مجلد المراقبة: فشل</string>
+    <string name="d_crypto_add_folder">إضافة مجلد…</string>
+    <!-- ── Cards · friendlier PC/SC diagnostics (D19) ── -->
+    <string name="d_cards_pcsc_no_service">خدمة البطاقات الذكية لا تعمل.</string>
+    <string name="d_cards_pcsc_sharing">برنامج آخر يستخدم القارئ. أغلقه (مثل GnuPG أو OpenSC) ثم أعد الفحص.</string>
+    <string name="d_cards_pcsc_unknown">أبلغت خدمة القارئ بما يلي: %1$s.</string>
+    <string name="d_cards_pcsc_unknown_generic">أبلغت خدمة القارئ عن مشكلة.</string>
+    <string name="d_cards_keygen_algo_label">نوع المفتاح</string>
+    <!-- ── Cards · move key to card (D21) ── -->
+    <string name="d_cards_move_open">نقل مفتاح إلى البطاقة…</string>
+    <string name="d_cards_move_title">نقل مفتاح إلى البطاقة</string>
+    <string name="d_cards_move_warning">يكتب هذا مفتاحًا موجودًا على البطاقة ويستبدل محتوى فتحات المفاتيح فيها. بخلاف المفتاح المولَّد على البطاقة، كان هذا المفتاح موجودًا خارجها من قبل، لذا احتفظ بنسختك الاحتياطية في مكان آمن. رموز PIN للبطاقة لا تتغير.</string>
+    <string name="d_cards_move_pick_key">المفتاح المراد نقله</string>
+    <string name="d_cards_move_no_candidates">لا يوجد في سلسلة المفاتيح الخاصة بك زوج مفاتيح RSA له مفتاح خاص. ولّد واحدًا أو استورده أولًا.</string>
+    <string name="d_cards_move_passphrase">عبارة سر المفتاح (اتركها فارغة إن لم توجد)</string>
+    <string name="d_cards_move_format">تنسيق الاستيراد</string>
+    <string name="d_cards_move_ack">أفهم أن هذا يستبدل محتوى فتحات المفاتيح في البطاقة</string>
+    <string name="d_cards_move_confirm">نقل إلى البطاقة</string>
+    <string name="d_cards_move_done">تم النقل إلى البطاقة: %1$s</string>
+    <string name="d_cards_move_no_secret">تعذر تحميل المادة الخاصة للمفتاح.</string>
+    <string name="d_err_recipient_unusable">لا يوجد مفتاح يستطيع PGPony التشفير له، لذا لم يُشفَّر شيء: %1$s</string>
+    <string name="d_file_sig_unconfirmed"> · تم التوقيع، ولم يتم التحقق من المفتاح</string>
+    <string name="d_file_sig_invalid"> · التوقيع غير صالح</string>
+    <string name="d_file_verify_ok_unconfirmed">تم التوقيع، ولم يتم التحقق من المفتاح: %1$s &lt;%2$s&gt; · %3$s</string>
+    <string name="d_crypto_banner_decrypted_unconfirmed">تم فك التشفير · تم التوقيع، ولم يتم التحقق من المفتاح</string>
+    <string name="d_edit_err_public_only">يتطلب هذا المفتاح الخاص، ولا يوجد في سلسلة المفاتيح الخاصة بك سوى المفتاح العام.</string>
+    <string name="d_edit_err_card">هذا المفتاح موجود على مفتاح أمان، لذا لا يمكن تعديله من هنا.</string>
+    <string name="d_edit_err_last_encryption_subkey">هذا آخر مفتاح فرعي للتشفير في هذا المفتاح. بدونه لا يستطيع أحد التشفير لهذا المفتاح.</string>
+    <string name="d_edit_err_subkey_not_found">المفتاح الفرعي %1$s غير موجود في هذا المفتاح.</string>
+    <string name="d_edit_err_primary_as_subkey">لا يمكن إزالة المفتاح الأساسي أو إبطاله كمفتاح فرعي.</string>
+    <string name="d_settings_protect_destructive_subtitle">يطلب منك كتابة %1$s قبل حذف مفتاح، أو إزالة مفتاح فرعي أو معرف مستخدم، أو مسح كافة البيانات. مفعّل افتراضيًا.</string>
+    <string name="d_keyring_recently_deleted_button">المحذوفة مؤخرًا (%1$d)</string>
+    <string name="d_recycle_less_than_day">بقي أقل من يوم</string>
+    <string name="d_status_moved_to_bin">تم نقل %1$s إلى \"المحذوفة مؤخرًا\"</string>
+    <string name="d_status_purged">تم إتلاف %1$s نهائيًا</string>
+    <string name="d_status_bin_emptied">تم إفراغ \"المحذوفة مؤخرًا\"</string>
+    <plurals name="d_recycle_days_left">
+        <item quantity="zero">لم يبق أي يوم</item>
+        <item quantity="one">بقي يوم واحد</item>
+        <item quantity="two">بقي يومان</item>
+        <item quantity="few">بقيت %1$d أيام</item>
+        <item quantity="many">بقي %1$d يومًا</item>
+        <item quantity="other">بقي %1$d يوم</item>
+    </plurals>
+    <!-- 3.0.0 stage 2b: Key Detail management, Clear All Data -->
+    <string name="d_edit_err_v6_subkey_type">لا يمكن أن يضاف إلى مفتاح v6 سوى مفاتيح فرعية من نوع Ed25519 أو X25519.</string>
+    <string name="d_edit_err_v4_mlkem768_only">مفتاح v4 يقبل المفتاح الفرعي ما بعد الكم ML-KEM-768 فقط. ML-KEM-1024 يحتاج إلى مفتاح v6.</string>
+    <string name="d_edit_err_pq_sign_needs_v6">مفتاح التوقيع الفرعي ما بعد الكم يحتاج إلى مفتاح v6.</string>
+    <string name="d_keydetail_decrypt_with">فك التشفير بهذا المفتاح</string>
+    <string name="d_keydetail_last_backed_up">آخر نسخ احتياطي</string>
+    <string name="d_keydetail_notation_row">%1$s = %2$s</string>
+    <string name="d_keydetail_section_passphrase">عبارة السر</string>
+    <string name="d_keydetail_passphrase_on">محمي بعبارة سر.</string>
+    <string name="d_keydetail_passphrase_off">بلا عبارة سر. على هذا الكمبيوتر لا يحمي ملف المفتاح سوى أذونات الملف، لذا يستطيع كل من يمكنه استخدام حسابك أن يستخدم المفتاح.</string>
+    <string name="d_keydetail_subkey_revoke_title">إبطال المفتاح الفرعي %1$s</string>
+    <string name="d_keydetail_subkey_revoke_body">الإبطال ينشر توقيعًا يخبر مراسليك بالتوقف عن استخدام هذا المفتاح الفرعي بعد أن يحدّثوا مفتاحك. لا يمكن التراجع عنه.</string>
+    <string name="d_settings_clear_ack1">أفهم أن كل المفاتيح تُتلف الآن، بلا مهلة للاستعادة.</string>
+    <string name="d_settings_clear_countdown">%1$s (%2$d)</string>
+    <string name="d_settings_clear_done_body">سيُغلق PGPony الآن. سيبدأ التشغيل التالي من جديد.</string>
+    <string name="d_settings_clear_key_row">• %1$s · %2$s</string>
+    <string name="d_settings_clear_scope_note">يُزال أيضًا: كل إعدادات PGPony (خوادم المفاتيح، الشبكة، عميل SSH، مجلدات المراقبة، متجر كلمات المرور)، وقواعد المراقبة ورمز PIN للبطاقة المحفوظ مؤقتًا. مجلد متجر كلمات المرور والملفات التي حفظتها في أماكن أخرى لا تُمس.</string>
+    <string name="d_status_userid_added">تمت إضافة معرف المستخدم</string>
+    <string name="d_status_userid_revoked">تم إبطال معرف المستخدم</string>
+    <string name="d_status_userid_removed">تمت إزالة معرف المستخدم</string>
+    <string name="d_status_primary_userid">تم تغيير معرف المستخدم الأساسي</string>
+    <string name="d_status_subkey_added">تمت إضافة المفتاح الفرعي</string>
+    <string name="d_status_subkey_revoked">تم إبطال المفتاح الفرعي</string>
+    <string name="d_status_notations_saved">تم حفظ التدوينات</string>
+    <!-- 3.0.0 stage 2c: Decrypt with, signing defaults -->
+    <string name="d_crypto_decrypt_with_any">أي من مفاتيحي</string>
+    <string name="d_crypto_signing_default_note">يوقّع باسم %1$s، وهو مفتاح التوقيع الافتراضي لهذا المفتاح. أدخل عبارة سر ذلك المفتاح.</string>
+    <!-- 3.0.0 stage 3b: SSH agent -->
+    <string name="d_settings_ssh_agent_keys_note">يقدّم كل مفتاح أحدث مفتاح مصادقة فرعي لديه لا يمكنه أيضًا التوقيع أو التصديق: Ed25519 أو RSA أو ECDSA على NIST P-256 أو P-384 أو P-521، ويشمل ذلك المفتاح الفرعي الكلاسيكي على مفتاح ما بعد الكم. أضف واحدًا من \"تفاصيل المفتاح\" أو عند توليد مفتاح. مفاتيح RSA ما زالت تستجيب لطلب ssh-rsa الأقدم بخوارزمية SHA-1 من الخوادم التي تطلبه.</string>
+    <!-- 3.0.0 stage 3d: import preview and link import -->
+    <string name="d_import_preview_title">استيراد مفتاح</string>
+    <string name="d_import_preview_none">لم يُعثر على مفتاح في هذا النص.</string>
+    <string name="d_import_preview_meta">%1$s · %2$s</string>
+    <string name="d_import_preview_in_keyring">موجود بالفعل في سلسلة المفاتيح الخاصة بك. الاستيراد يضيف أي جديد.</string>
+    <string name="d_import_link_title">استيراد من رابط</string>
+    <string name="d_keyring_import_link">من رابط…</string>
+    <!-- 3.0.0 stage 4a: encrypt surfaces, armor comment -->
+    <string name="d_crypto_recipient_secondary">%1$s · %2$s</string>
+    <string name="d_crypto_subkey_option">%1$s · %2$s · %3$s</string>
+    <string name="d_crypto_subkey_option_auto">%1$s · %2$s · %3$s · %4$s</string>
+    <string name="d_settings_section_armor_comment">تعليق الدرع</string>
+    <string name="d_settings_armor_comment_note">سطر Comment في الإخراج المدرّع بصيغة ASCII. ينطبق على التطبيق، وأمر pgpony، وأداة توقيع git الوسيطة، ومجلدات المراقبة.</string>
+    <!-- 3.0.0 stage 4b: session policy -->
+    <string name="d_settings_section_session">الجلسة</string>
+    <string name="d_settings_session_note">المدة التي يحتفظ فيها PGPony بعبارة سر المفتاح أو رمز PIN للبطاقة في الذاكرة بعد إدخالها. إعداد واحد يشمل التطبيق وعميل SSH وتوقيع git عبر pgpony-gpg. لا يُكتب شيء على القرص، وعند إنهاء PGPony يُنسى كل شيء.</string>
+    <string name="d_session_until_screen_locks">حتى قفل الشاشة</string>
+    <string name="d_session_held_until_locked">عبارة السر محفوظة في الذاكرة حتى قفل الشاشة أو حتى تمسحها.</string>
+    <string name="d_session_lock_unsupported">لا يستطيع PGPony رصد قفل الشاشة على هذا الكمبيوتر، لذا تبقى الأسرار المحفوظة حتى تمسحها أو تنهي التطبيق.</string>
+    <string name="d_session_pin_held">رمز PIN للبطاقة محفوظ في الذاكرة.</string>
+    <string name="d_cards_pin_cache_follows">يُحتفظ به طوال مدة الجلسة المحددة في \"الإعدادات\": %1$s.</string>
+    <string name="d_crypto_pass_remembered">محفوظة لهذه الجلسة. اترك الحقل فارغًا لاستخدامها.</string>
+    <string name="d_shim_unlock_message">طلب git من PGPony التوقيع بالمفتاح %1$s، وهو محمي بعبارة سر.</string>
+    <!-- 3.0.0 stage 5b: GnuPG import -->
+    <string name="d_gnupg_import_button">من GnuPG…</string>
+    <string name="d_gnupg_title">استيراد من GnuPG</string>
+    <string name="d_gnupg_home">مجلد GnuPG الرئيسي: %1$s</string>
+    <string name="d_gnupg_choose_folder">اختر مجلدًا…</string>
+    <string name="d_gnupg_no_home">لم يُعثر على سلسلة مفاتيح GnuPG في هذا المجلد. اختر المجلد الذي يحتوي على pubring.kbx.</string>
+    <string name="d_gnupg_counts">المفاتيح العامة: %1$d، المفاتيح الخاصة: %2$d</string>
+    <string name="d_gnupg_counts_public">المفاتيح العامة: %1$d</string>
+    <string name="d_gnupg_gpg_found">يُستخدم %1$s</string>
+    <string name="d_gnupg_gpg_missing">لم يُعثر على gpg، لذا لا يمكن قراءة المفاتيح الخاصة. ما زال استيراد المفاتيح العامة والثقة ممكنًا.</string>
+    <string name="d_gnupg_sandboxed">يعمل PGPony داخل بيئة معزولة ولا يستطيع تشغيل gpg. ما زال استيراد المفاتيح العامة والثقة ممكنًا.</string>
+    <string name="d_gnupg_opt_trust">نقل الثقة (النهائية والكاملة)</string>
+    <string name="d_gnupg_opt_secret">استيراد المفاتيح الخاصة (يطلب gpg عبارة السر لكل مفتاح)</string>
+    <string name="d_gnupg_card_skipped">%1$s: على بطاقة ذكية، تم تخطيه. أضف البطاقة من \"مفاتيح الأمان\" بدلًا من ذلك.</string>
+    <string name="d_gnupg_stub_skipped">%1$s: لا توجد مادة خاصة في سلسلة المفاتيح هذه، تم تخطيه.</string>
+    <string name="d_gnupg_secret_failed">%1$s: تعذر التصدير (%2$s).</string>
+    <string name="d_gnupg_secret_not_imported">%1$s: صدّره gpg، لكن تعذر استيراده.</string>
+    <string name="d_gnupg_import">استيراد</string>
+    <string name="d_gnupg_done">%1$s. المفاتيح التي رُفعت ثقتها: %2$d. المفاتيح الخاصة المستوردة: %3$d.</string>
+    <string name="d_gnupg_readonly_note">يُقرأ GnuPG فقط ولا يُغيَّر أبدًا. الثقة في PGPony تُرفع فقط ولا تُخفض أبدًا.</string>
+    <!-- 3.0.0 (5d-3): a signature or decryption with a weak key (RSA under 2048 bits, DSA, ElGamal). -->
+    <string name="d_sig_weak_suffix"> · مفتاح توقيع ضعيف (%1$s)</string>
+    <string name="d_decrypt_weak_suffix"> · فُتح بمفتاح ضعيف (%1$s)</string>
+    <!-- 3.0.0 (F1): pair with another computer. -->
+    <string name="d_pair_menu">إقران مع كمبيوتر آخر…</string>
+    <string name="d_pair_button">إقران مع كمبيوتر آخر</string>
+    <string name="d_pair_title">إقران مع كمبيوتر آخر</string>
+    <string name="d_pair_intro">انقل مفاتيح أو نسخة احتياطية كاملة بين كمبيوترين على الشبكة نفسها. أحدهما ينتظر والآخر يتصل، ثم تقارن رمزًا على الشاشتين. لا يُحتفظ بشيء بعد إغلاق هذه النافذة.</string>
+    <string name="d_pair_host">انتظار الكمبيوتر الآخر</string>
+    <string name="d_pair_join">الاتصال بالكمبيوتر الآخر</string>
+    <string name="d_pair_host_waiting">على الكمبيوتر الآخر، اختر \"الاتصال\" واكتب هذا العنوان:</string>
+    <string name="d_pair_host_closes">تبقى هذه النافذة مفتوحة حتى %1$s.</string>
+    <string name="d_pair_firewall">إذا سألك جدار الحماية، اسمح لـ PGPony بقبول الاتصالات ما دامت هذه النافذة مفتوحة.</string>
+    <string name="d_pair_copy_invite">انسخ الدعوة</string>
+    <string name="d_pair_invite_note">بدلًا من كتابة العنوان، يستطيع الطرف الآخر مسح رمز الاستجابة السريعة هذا أو لصق الدعوة. كلتا الطريقتين تتحقق أيضًا من الوصول إلى هذا الكمبيوتر.</string>
+    <string name="d_pair_bad_invite">تعذرت قراءة هذه الدعوة. تأكد من نسخها كاملة، أو اكتب العنوان بدلًا من ذلك.</string>
+    <string name="d_pair_no_address">ليس لهذا الكمبيوتر عنوان شبكة يستطيع كمبيوتر آخر الوصول إليه.</string>
+    <string name="d_pair_join_intro">على الكمبيوتر الآخر، اختر \"انتظار\". ثم اكتب العنوان الذي يعرضه.</string>
+    <string name="d_pair_join_label">العنوان المعروض على الكمبيوتر الآخر</string>
+    <string name="d_pair_bad_address">اكتب العنوان والمنفذ كما يظهران تمامًا، مثل 192.168.1.20:49152.</string>
+    <string name="d_pair_connect">الاتصال</string>
+    <string name="d_pair_compare_body">هل يعرض الكمبيوتر الآخر الرمز نفسه؟ إذا اختلف الرمزان، فقد يكون هناك شخص ما بين الكمبيوترين. اختر \"مختلفة\" وابدأ من جديد.</string>
+    <string name="d_pair_codes_match">نفس الرمز</string>
+    <string name="d_pair_codes_differ">مختلفة</string>
+    <string name="d_pair_waiting_other">في انتظار الكمبيوتر الآخر…</string>
+    <string name="d_pair_paired_with">تم الإقران مع %1$s</string>
+    <string name="d_pair_paired_unnamed">تم الإقران مع الكمبيوتر الآخر</string>
+    <string name="d_pair_send_heading">الإرسال إلى الكمبيوتر الآخر</string>
+    <string name="d_pair_group_keypairs">أزواج المفاتيح</string>
+    <string name="d_pair_group_public">المفاتيح العامة</string>
+    <string name="d_pair_group_backup">كل شيء</string>
+    <string name="d_pair_item_backup">النسخ الاحتياطي الكامل</string>
+    <string name="d_pair_transfer_pass_note">بعض أزواج المفاتيح التي اخترتها بلا عبارة سر. تُنقل محمية بعبارة سر النقل هذه، ويحتاج إليها الكمبيوتر الآخر لاستخدامها.</string>
+    <string name="d_pair_transfer_pass">عبارة سر النقل</string>
+    <string name="d_pair_transfer_pass_repeat">كرر عبارة سر النقل</string>
+    <string name="d_pair_send">أرسل</string>
+    <string name="d_pair_waiting_answer">في انتظار قبول الكمبيوتر الآخر…</string>
+    <string name="d_pair_sending">جارٍ إرسال %1$s…</string>
+    <string name="d_pair_receiving">جارٍ استلام %1$s: %2$d%%</string>
+    <string name="d_pair_backup_code_tell">أخبر مستخدم الكمبيوتر الآخر برمز الاسترداد هذا. هو مطلوب لفتح النسخة الاحتياطية هناك.</string>
+    <string name="d_pair_incoming_heading">%1$s يريد إرسال:</string>
+    <string name="d_pair_incoming_heading_unnamed">الكمبيوتر الآخر يريد إرسال:</string>
+    <string name="d_pair_kind_keypair">%1$s (زوج مفاتيح)</string>
+    <string name="d_pair_kind_public">%1$s (مفتاح عام)</string>
+    <string name="d_pair_backup_code_label">رمز الاسترداد المعروض على الكمبيوتر الآخر</string>
+    <string name="d_pair_accept">قبول المحدد</string>
+    <string name="d_pair_decline">رفض</string>
+    <string name="d_pair_declined">رفض الكمبيوتر الآخر.</string>
+    <string name="d_pair_result_ok">%1$s: %2$s</string>
+    <string name="d_pair_result_failed">%1$s: لم يتم الاستيراد (%2$s)</string>
+    <string name="d_pair_sent_ok">%1$s: استلمه الكمبيوتر الآخر</string>
+    <string name="d_pair_end">إنهاء الجلسة</string>
+    <string name="d_pair_ended">انتهت الجلسة. تم محو مفاتيحها.</string>
+    <string name="d_pair_again">ابدأ مرة أخرى</string>
+    <string name="d_pair_fail_refused">أفاد الكمبيوتر الآخر بأن الرمزين مختلفان. لم يتم إقران أي شيء.</string>
+    <string name="d_pair_fail_you_refused">قلت إن الرمزين مختلفان، لذلك لم يتم إقران أي شيء. إذا لم تكن تتوقع ذلك، فتأكد من عدم وجود أي شخص آخر على شبكتك وابدأ مرة أخرى.</string>
+    <string name="d_pair_fail_handshake">تعذر التحقق من الإقران. لم يتم إقران أي شيء؛ ابدأ مرة أخرى.</string>
+    <string name="d_pair_fail_timeout">توقف الكمبيوتر الآخر عن الرد.</string>
+    <string name="d_pair_fail_version">يعمل على الكمبيوتر الآخر إصدار من PGPony يقترن بطريقة مختلفة. حدّث الاثنين وابدأ مرة أخرى.</string>
+    <string name="d_pair_fail_protocol">الطرف الآخر ليس نافذة إقران PGPony، أو أنه أرسل شيئًا غير متوقع.</string>
+    <string name="d_pair_fail_closed">تم فقدان الاتصال.</string>
+    <string name="d_pair_err_window_expired">أُغلقت نافذة الإقران قبل اتصال كمبيوتر آخر.</string>
+    <string name="d_pair_err_export">تعذر تصدير %1$s.</string>
+    <string name="d_pair_err_needs_passphrase">%1$s ليس له عبارة سر. أدخل عبارة سر النقل لإرساله.</string>
+    <string name="d_pair_err_too_large">%1$s أكبر من أن يُرسل.</string>
+    <string name="d_pair_err_import">تعذر استيراد %1$s.</string>
+    <string name="d_pair_err_backup_code">أدخل رمز الاسترداد المعروض على الكمبيوتر الآخر.</string>
+    <!-- 3.0.0: the keyring's Import menu. -->
+    <string name="d_keyring_import_menu">استيراد</string>
+    <string name="d_pair_other_addresses">عناوين أخرى (%1$d)</string>
+    <string name="d_pair_other_addresses_hide">إخفاء العناوين الأخرى</string>
+    <string name="d_pair_other_addresses_note">جرّب هذه العناوين إذا تعذر على الكمبيوتر الآخر الاتصال، مثلًا عندما يكون آلة افتراضية على هذا الكمبيوتر أو على محوّل شبكة آخر.</string>
+    <!-- 3.0.0 security fixes: verification, files, key storage, GnuPG import, IPC, pairing -->
+    <string name="d_file_note_beyond_decrypt_limit"> · أكبر مما يستطيع PGPony فك تشفيره (%1$s)، ويمكن فتحه باستخدام gpg</string>
+    <string name="d_file_err_text_too_large">هذا الملف النصي أكبر من أن يُفتح هنا. احفظ الرسالة المشفرة وحدها كملف .asc وحاول مرة أخرى.</string>
+    <string name="d_file_err_no_space">لا توجد مساحة كافية على القرص لاستخراج هذا المجلد.</string>
+    <string name="d_file_err_card_too_large">هذا الملف أكبر من أن يُفك تشفيره بمفتاح أمان.</string>
+    <string name="d_watch_err_too_large">لم يتم التشفير: الملف أكبر مما يستطيع PGPony فك تشفيره (%1$s)، وهذه القاعدة تحذف الملفات الأصلية.</string>
+    <string name="d_watch_err_changed">لم يتم التشفير: تم استبدال الملف أو تغييره أثناء فتحه.</string>
+    <string name="d_watch_err_linked">لم يتم التشفير: للملف رابط صلب آخر، فقد يكون ملفًا من مكان آخر.</string>
+    <string name="d_crypto_banner_decrypted_card_unconfirmed">تم فك التشفير على البطاقة · تم التوقيع، ولم يتم التحقق من المفتاح</string>
+    <string name="d_crypto_banner_decrypted_card_rejected">تم فك التشفير على البطاقة · التوقيع غير مقبول: %1$s</string>
+    <string name="d_crypto_banner_decrypted_rejected">تم فك التشفير · التوقيع غير مقبول: %1$s</string>
+    <string name="d_crypto_banner_rejected">التوقيع غير مقبول: %1$s</string>
+    <string name="d_file_sig_rejected"> · التوقيع غير مقبول (%1$s)</string>
+    <string name="d_sig_reason_revoked">تم إبطال مفتاح التوقيع</string>
+    <string name="d_sig_reason_expired_key">كانت صلاحية مفتاح التوقيع قد انتهت</string>
+    <string name="d_sig_reason_expired_sig">انتهت صلاحية التوقيع</string>
+    <string name="d_sig_reason_not_signing">المفتاح غير مسموح له بالتوقيع</string>
+    <string name="d_sig_reason_not_valid">لم يكن مفتاح التوقيع صالحًا وقت التوقيع</string>
+    <string name="d_sig_reason_weak">يستخدم خوارزمية أو مفتاحًا لم يعد PGPony يقبله</string>
+    <string name="d_sig_reason_mismatch">المحتوى لا يطابق التوقيع</string>
+    <string name="d_session_lock_unconfirmed">لا يستطيع PGPony حتى الآن تأكيد قفل الشاشة على هذا الكمبيوتر، لذلك تبقى الأسرار المحفوظة لمدة %1$s على الأكثر. على Linux يتغير هذا عندما يبلّغ سطح المكتب عن قفل.</string>
+    <string name="d_settings_section_git_signing">توقيع git</string>
+    <string name="d_settings_git_signing_note">متوقف افتراضيًا. عند تفعيله، يطلب pgpony-gpg من هذه النافذة توقيع إيداعات git ووسومه وشهادات الدفع بمفتاح محمي بعبارة سر. لا يوقّع PGPony أي شيء آخر بهذه الطريقة، ويطلب عبارة السر ما لم تكن قد أدخلتها للتوقيع سابقًا في هذه الجلسة، ويعرض إشعارًا لكل توقيع. المفاتيح التي ليس لها عبارة سر توقّع داخل pgpony-gpg نفسه.</string>
+    <string name="d_settings_git_signing_enable">التوقيع لـ git بالمفاتيح المحمية</string>
+    <string name="d_settings_git_signing_not_running">توقيع git مفعّل لكن تعذر بدؤه. أعد تشغيل PGPony للمحاولة مرة أخرى.</string>
+    <string name="d_shim_unlock_object">طلب git من PGPony توقيع %1$s، وهذا يتطلب عبارة سر المفتاح.</string>
+    <string name="d_shim_what">%1$s بالمفتاح %2$s</string>
+    <string name="d_shim_object_commit">الإيداع \"%1$s\"</string>
+    <string name="d_shim_object_tag">الوسم %1$s</string>
+    <string name="d_shim_object_push">شهادة دفع</string>
+    <string name="d_shim_signed_title">تم التوقيع لـ git</string>
+    <string name="d_shim_signed_body">وقّع PGPony %1$s.</string>
+    <string name="d_instance_not_answering">PGPony يعمل بالفعل لكنه لم يستجب. انتقل إلى نافذته، أو أغلقه وافتح الملف مرة أخرى.</string>
+    <string name="d_import_summary_needs_passphrase">، بانتظار عبارة سر المفتاح الخاص لـ %1$s</string>
+    <string name="d_import_summary_secret_refused">، لم يُضف المفتاح الخاص لتعذر إثبات أنه يخص: %1$s</string>
+    <string name="d_secret_upgrade_title">إضافة مفتاح خاص</string>
+    <string name="d_secret_upgrade_body">هذا هو المفتاح الخاص لـ %1$s، وهو موجود بالفعل في سلسلة المفاتيح الخاصة بك كجهة اتصال. أدخل عبارة سر المفتاح لإضافته. لا يضيفه PGPony إلا إذا فتحته عبارة السر وكان يخص جهة الاتصال هذه فعلًا.</string>
+    <string name="d_secret_upgrade_passphrase">عبارة السر لهذا المفتاح</string>
+    <string name="d_secret_upgrade_add">إضافة مفتاح</string>
+    <string name="d_secret_upgrade_skip">تخطي</string>
+    <string name="d_secret_upgrade_wrong">عبارة السر هذه لا تفتح هذا المفتاح.</string>
+    <string name="d_status_secret_added">تمت إضافة المفتاح الخاص لـ %1$s</string>
+    <string name="d_status_secret_refused">المفتاح الخاص لـ %1$s لا يخص جهة الاتصال هذه ولم تتم إضافته</string>
+    <string name="d_status_secret_skipped">لم تتم إضافة المفتاح الخاص لـ %1$s</string>
+    <string name="d_settings_autorefresh_note">عند تفعيله، يرسل PGPony بصمة كل مفتاح في سلسلة المفاتيح الخاصة بك إلى كل خادم مفاتيح مفعّل للبحث، مرة في اليوم تقريبًا، عبر الوكيل إن كنت قد عيّنت واحدًا. متوقف في التثبيتات الجديدة.</string>
+    <string name="d_gnupg_continue">متابعة</string>
+    <string name="d_gnupg_continue_hint">اضغط \"متابعة\" لقراءة المفاتيح الخاصة والثقة باستخدام gpg. لم يتم استيراد أي شيء بعد.</string>
+    <string name="d_gnupg_other_folder">هذا ليس مجلد GnuPG الرئيسي الخاص بك، لذلك يقرأ PGPony ملفاته دون تشغيل gpg. يمكن استيراد المفاتيح العامة والثقة، أما المفاتيح الخاصة فلا.</string>
+    <string name="d_gnupg_gpg_not_working">لم يعمل gpg الموجود في %1$s، لذلك قرأ PGPony الملفات بدلًا منه.</string>
+    <string name="d_gnupg_trust_title">الثقة التي ستُنقل</string>
+    <string name="d_gnupg_trust_none">لا توجد ثقة لنقلها.</string>
+    <string name="d_gnupg_trust_item">%1$s (%2$s): %3$s</string>
+    <string name="d_gnupg_note_disabled">%1$s: معطّل في GnuPG، لذلك لا تُنقل أي ثقة.</string>
+    <string name="d_gnupg_note_uids">%1$s: ليست كل معرفات المستخدم على هذا المفتاح صالحة في GnuPG، لذلك لا تُنقل أي ثقة.</string>
+    <string name="d_gnupg_note_stale">قاعدة بيانات الثقة في GnuPG قديمة، لذلك لم تُنقل صلاحية المفاتيح. اعرض قائمة مفاتيحك مرة واحدة باستخدام gpg لتحديثها، ثم استورد مرة أخرى.</string>
+    <string name="d_gnupg_too_many_keys">سلسلة المفاتيح هذه تحتوي على مفاتيح أكثر من أن تُستورد.</string>
+    <string name="d_gnupg_readonly_note_v2">لا يغيّر PGPony مفاتيحك في GnuPG أبدًا. الثقة في PGPony تُرفع فقط ولا تُخفض أبدًا.</string>
+    <string name="d_pair_peer_address">عنوان الكمبيوتر الآخر: %1$s</string>
+    <string name="d_pair_host_connected">اتصل كمبيوتر من العنوان %1$s. جارٍ إعداد الإقران…</string>
+    <string name="d_pair_compare_host_body">اكتب الرمز الذي يعرضه الكمبيوتر الآخر. إذا لم يعرض رمزًا أو عرض خطأ، فاختر \"إلغاء\": ربما اتصل جهاز آخر بدلًا منه.</string>
+    <string name="d_pair_typed_code_label">الرمز المعروض على الكمبيوتر الآخر</string>
+    <string name="d_pair_typed_code_confirm">إقران</string>
+    <string name="d_pair_typed_code_wrong">هذا الرمز غير مطابق. تحقق من الشاشة الأخرى واكتبه مرة أخرى.</string>
+    <string name="d_pair_compare_host_own">يقارن الكمبيوتر الآخر رمزه بهذا الرمز:</string>
+    <string name="d_pair_fail_typed_wrong">الرمز الذي كتبته غير مطابق، لذلك لم يتم إقران أي شيء. إذا كنت قد كتبته بشكل صحيح، فقد يكون هناك شخص ما بين الكمبيوترين. ابدأ مرة أخرى.</string>
+    <string name="d_pair_fail_you_cancelled">ألغيت الإقران، لذلك لم يتم إقران أي شيء.</string>
+    <string name="d_pair_fail_window_taken">رفض الكمبيوتر الآخر الاتصال أو قطعه. ربما استولى جهاز آخر على نافذة الإقران الخاصة به. على الكمبيوتر الآخر، ألغِ وافتح نافذة جديدة.</string>
+    <string name="d_pair_incoming_fingerprint">بصمة %1$s</string>
+    <string name="d_pair_received_public">هل تريد إضافة هذا المفتاح العام من الكمبيوتر الآخر؟</string>
+    <string name="d_pair_received_keypair">هل تريد إضافة زوج المفاتيح هذا من الكمبيوتر الآخر؟</string>
+    <string name="d_pair_received_in_keyring">هذا المفتاح موجود بالفعل في سلسلة المفاتيح الخاصة بك. إضافته تدمج أي شيء جديد.</string>
+    <string name="d_pair_received_backup">هل تريد استعادة النسخة الاحتياطية من الكمبيوتر الآخر؟ تضاف مفاتيحها إلى سلسلة المفاتيح الخاصة بك. لا تؤخذ مستويات الثقة منها.</string>
+    <string name="d_pair_received_add">أضف</string>
+    <string name="d_pair_received_restore">استعادة</string>
+    <string name="d_pair_received_skip">تخطي</string>
+    <string name="d_pair_skipped">%1$s: تم تخطيه</string>
+    <string name="d_pair_skipped_reason">تم تخطيه من قبل المستخدم الآخر</string>
+    <string name="d_pair_err_no_fingerprint">تم تقديم %1$s بدون بصمة.</string>
+    <string name="d_pair_err_not_one_key">%1$s لا يحتوي على مفتاح واحد بالضبط.</string>
+    <string name="d_pair_err_wrong_key">%1$s ليس المفتاح الذي تم تقديمه.</string>
+    <string name="d_pair_err_secret_in_public">تم تقديم %1$s كمفتاح عام لكنه يحتوي على مفتاح خاص.</string>
+    <string name="d_pair_err_no_secret">تم تقديم %1$s كزوج مفاتيح لكنه لا يحتوي على مفتاح خاص.</string>
+    <string name="d_pair_err_unprotected">%1$s يحتوي على مفتاح خاص بدون عبارة سر.</string>
+    <string name="d_pair_err_not_backup">%1$s ليس ملف نسخة احتياطية من PGPony.</string>
+    <string name="d_settings_tray_icon">إظهار أيقونة PGPony في شريط القوائم أو علبة النظام</string>
+    <string name="d_settings_tray_icon_note">تُعرض تذكيرات انتهاء صلاحية المفاتيح وتنبيهات مجلدات المراقبة عبر هذه الأيقونة، لذلك لا تظهر ما دامت مخفية.</string>
+    <!-- 3.1.0 (plan 3e): portable mode -->
+    <string name="d_portable_err_unprotected_secret">هذه النسخة من PGPony تعمل من قرص محمول ولا تخزّن إلا المفاتيح الخاصة التي لها عبارة سر.</string>
+    <string name="d_portable_err_keygen_passphrase">هذه النسخة من PGPony تعمل من قرص محمول ولا تخزّن إلا المفاتيح الخاصة التي لها عبارة سر. أدخل عبارة سر لتوليد هذا المفتاح.</string>
+    <string name="d_gen_portable_passphrase_required">عبارة السر مطلوبة: هذه النسخة تعمل من قرص محمول، وأي شخص بحوزته القرص يستطيع استخدام مفتاح ليس له عبارة سر.</string>
+    <string name="d_portable_protect_title">حماية هذا المفتاح الخاص</string>
+    <string name="d_portable_protect_body">جاء %1$s مع مفتاح خاص ليس له عبارة سر. هذه النسخة من PGPony تعمل من قرص محمول، وأي شخص بحوزته القرص يستطيع استخدام مفتاح غير محمي، لذلك لا تخزّن إلا المفاتيح الخاصة التي لها عبارة سر. عيّن عبارة سر لإضافة المفتاح الخاص، أو احتفظ بالمفتاح العام فقط.</string>
+    <string name="d_portable_protect_passphrase">عبارة سر جديدة</string>
+    <string name="d_portable_protect_confirm">كرر عبارة السر</string>
+    <string name="d_portable_protect_mismatch">عبارات السر غير متطابقة.</string>
+    <string name="d_portable_protect_add">حماية وإضافة</string>
+    <string name="d_portable_protect_skip">المفتاح العام فقط</string>
+    <string name="d_portable_protect_failed">تعذرت حماية المفتاح الخاص، لذلك تم الاحتفاظ بالمفتاح العام فقط.</string>
+    <string name="d_status_portable_secret_added">تمت إضافة المفتاح الخاص لـ %1$s، محميًا بعبارة السر الجديدة</string>
+    <string name="d_status_portable_secret_skipped">تم الاحتفاظ بالمفتاح العام فقط لـ %1$s</string>
+    <string name="d_about_portable_label">نسخة محمولة، البيانات في</string>
+    <string name="d_settings_updates_portable_hint">هذه نسخة محمولة: نزّل الإصدار المحمول واستبدل التطبيق به. احتفظ بالمجلد PGPony-data.</string>
+    <string name="d_settings_updates_apt_hint">تم تثبيت هذه النسخة باستخدام apt. لتحديثها، نفّذ هذا الأمر في الطرفية: %1$s</string>
+    <!-- 3.1.0 (plan section 2): app lock. The PIN, duress and wipe wording is Android's (applock_*); these are the desktop-only lines. -->
+    <string name="d_settings_section_app_lock">قفل التطبيق</string>
+    <string name="d_settings_app_lock_note">اقفل PGPony برمز PIN لـ PGPony. ما دام مقفلًا، لا يُعرض أي شيء في النافذة، ويرفض عميل SSH وتوقيع git والأمر pgpony استخدام مفاتيحك.</string>
+    <string name="d_applock_off_note">يفتح PGPony بدون رمز PIN.</string>
+    <string name="d_applock_unlock">فتح</string>
+    <string name="d_applock_lock_now">قفل PGPony</string>
+    <string name="d_applock_turn_off">إيقاف</string>
+    <string name="d_applock_turn_off_title">هل تريد إيقاف قفل التطبيق؟</string>
+    <string name="d_applock_turn_off_message">سيفتح PGPony بدون رمز PIN. يُزال معه رمز PIN للإكراه والمحو بعد رموز PIN الخاطئة.</string>
+    <string name="d_applock_idle_title">القفل بعد</string>
+    <plurals name="d_applock_idle_minutes">
+        <item quantity="zero">%1$d دقيقة دون استخدام</item>
+        <item quantity="one">دقيقة واحدة دون استخدام</item>
+        <item quantity="two">دقيقتين دون استخدام</item>
+        <item quantity="few">%1$d دقائق دون استخدام</item>
+        <item quantity="many">%1$d دقيقة دون استخدام</item>
+        <item quantity="other">%1$d دقيقة دون استخدام</item>
+    </plurals>
+    <string name="d_applock_idle_never">عند التشغيل أو عند قفل الكمبيوتر أو يدويًا فقط</string>
+    <string name="d_applock_not_touched">لا تُمس: المفاتيح الموجودة على مفتاح أمان (له رمز PIN خاص به)، والنسخ الاحتياطية التي حفظتها خارج PGPony، ونسخ قرص هذا الكمبيوتر التي أُخذت قبل إدخال رمز PIN.</string>
+    <string name="d_applock_disk_note">على قرص SSD أو نظام ملفات يعمل بالنسخ عند الكتابة (APFS، btrfs)، لا تضمن الكتابة فوق ملف زوال البيانات القديمة، لذلك قد يتمكن من بحوزته القرص من استرجاع مفتاح خاص ليس له عبارة سر. المفاتيح التي لها عبارة سر تبقى محمية بها.</string>
+    <string name="d_applock_disk_note_sealed">على هذا الكمبيوتر، ملفات المفاتيح مختومة أيضًا بمفتاح يحتفظ به %1$s، والمحو يزيل ذلك المفتاح أولًا. ما قد يبقى منها على القرص بعد ذلك لا يُفتح إلا بتسجيل دخولك إلى هذا الكمبيوتر.</string>
+    <string name="d_keywrap_err_missing">ملفات المفاتيح على هذا الكمبيوتر مختومة بمفتاح يحتفظ به نظام التشغيل، وهذا المفتاح لم يعد موجودًا. لا يمكن فتحها.</string>
+    <string name="d_keywrap_err_unavailable">ملفات المفاتيح على هذا الكمبيوتر مختومة بمفتاح يحتفظ به نظام التشغيل، ولا يمكن الوصول إلى مخزن مفاتيحه الآن.</string>
+    <string name="d_keywrap_err_damaged">ملف مفاتيح مختوم لا يُفتح بمفتاح هذا الكمبيوتر. إما أنه تغيّر، أو أنه من كمبيوتر آخر أو حساب مستخدم آخر.</string>
+    <string name="d_keywrap_problem_title">تعذر فتح ملفات المفاتيح</string>
+    <string name="d_keywrap_help_missing">يحدث هذا عند مسح مخزن المفاتيح، أو عند نسخ مجلد البيانات من كمبيوتر آخر أو حساب مستخدم آخر. للبدء من جديد، استخدم \"مسح كافة البيانات\"، ثم استعد مفاتيحك من نسخة احتياطية من PGPony.</string>
+    <string name="d_keywrap_help_unavailable">افتح قفل مخزن المفاتيح أو شغّله (على Linux، سلسلة مفاتيح جلسة سطح المكتب)، ثم افتح PGPony مرة أخرى.</string>
+    <string name="d_about_keywrap_label">ملفات المفاتيح</string>
+    <string name="d_about_keywrap_on">مختومة بمفتاح يحتفظ به %1$s</string>
+    <string name="d_about_keywrap_off">غير مختومة: لم يستجب أي مخزن مفاتيح على هذا الكمبيوتر</string>
+    <!-- 3.1.0 (plan 3b): English that used to skip tr(). -->
+    <string name="d_err_unexpected">حدث خطأ غير متوقع. حاول مرة أخرى، وإذا تكرر ذلك فيُرجى الإبلاغ عنه.</string>
+    <string name="d_net_err_onion_no_proxy">لا يمكن الوصول إلى عنوان .onion إلا عبر Tor، ولم يتم تعيين وكيل، لذلك لم يُرسل أي شيء.</string>
+    <string name="d_net_err_proxy_setup_failed">تعذر إعداد الاتصال عبر الوكيل، لذلك لم يُرسل أي شيء.</string>
+    <string name="d_card_err_sign_slot_no_rsa_modulus">لم تُرجع فتحة التوقيع في مفتاح الأمان معامل RSA.</string>
+    <string name="d_card_err_sign_slot_no_rsa_exponent">لم تُرجع فتحة التوقيع في مفتاح الأمان أس RSA.</string>
+    <string name="d_card_err_dec_slot_no_rsa_modulus">لم تُرجع فتحة فك التشفير في مفتاح الأمان معامل RSA.</string>
+    <string name="d_card_err_dec_slot_no_rsa_exponent">لم تُرجع فتحة فك التشفير في مفتاح الأمان أس RSA.</string>
+    <!-- 4.0.0: six strings Android retired in 4.8.x when it regrouped its Generate and Add Subkey screens.
+         The desktop screens still use them, so they live here, each language as Android last had it. -->
+    <string name="d_key_detail_add_subkey_group_classical">الكلاسيكية</string>
+    <string name="d_key_detail_add_subkey_group_pq">ما بعد الكم</string>
+    <string name="d_keyring_generate_algorithm_group_advanced">متقدم / التوافق</string>
+    <string name="d_keyring_generate_ssh_auth_caption">مفتاح فرعي لتسجيل الدخول إلى الخوادم عبر SSH من خلال جسر ssh-agent: من نوع RSA على مفتاح RSA، ومن نوع Ed25519 على أي مفتاح آخر.</string>
+    <string name="d_keyring_generate_ssh_auth_failed">تم توليد المفتاح، لكن تعذرت إضافة مفتاح SSH الفرعي: %1$s. يمكنك إضافته من \"تفاصيل المفتاح\".</string>
+    <string name="d_keyring_generate_ssh_auth_toggle">إضافة مفتاح فرعي لمصادقة SSH</string>
+    <!-- 4.0.0 (Android 4.8.4 item 7): Settings, Signature hash. Android's settings_signature_hash_help with "this computer". -->
+    <string name="d_settings_signature_hash_help">التجزئة المستخدمة عندما يوقّع مفتاح على هذا الكمبيوتر نصًا أو ملفات. كلاهما آمن. مفاتيح ECDSA و Ed448 ما زالت تستخدم تجزئة أطول عندما تحتاج إليها، والمفاتيح الموجودة على مفتاح أمان توقّع باستخدام SHA-256.</string>
+
+</resources>

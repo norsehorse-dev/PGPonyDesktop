@@ -307,6 +307,19 @@ class I18nTest {
             "ru" to listOf("one", "few", "few", "many", "many", "one", "one"),
             "uk" to listOf("one", "few", "few", "many", "many", "one", "one"),
         )
+        // 4.0.0: Polish and Arabic, over their own counts (the seven above do not reach the
+        // rows that differ: 21 in Polish, and 0, 2, 100 and 103 in Arabic).
+        val more = mapOf(
+            "pl" to mapOf(0L to "many", 1L to "one", 2L to "few", 4L to "few", 5L to "many", 12L to "many",
+                21L to "many", 22L to "few", 25L to "many", 112L to "many", 122L to "few"),
+            "ar" to mapOf(0L to "zero", 1L to "one", 2L to "two", 3L to "few", 10L to "few", 11L to "many",
+                99L to "many", 100L to "other", 101L to "other", 102L to "other", 103L to "few", 111L to "many")
+        )
+        for ((tag, rows) in more) {
+            for ((count, category) in rows) {
+                assertEquals(category, I18n.pluralCategory(tag, count), "pluralCategory(\"$tag\", $count)")
+            }
+        }
         for ((tag, categories) in expected) {
             for ((i, count) in counts.withIndex()) {
                 assertEquals(

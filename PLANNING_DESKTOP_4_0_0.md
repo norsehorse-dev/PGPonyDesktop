@@ -1234,3 +1234,28 @@ that does not write it, a reason text the vendored `PairSkip` knows (`pairResult
 import. `PairSkipTest`. The desktop keeps no ledger of pairing results, only the log in the window, so there are no
 counts to correct. The rest of 8.1 item 3 is about SSH keys in a paired backup, which moved to 4.1.0 with them.
 To check by hand before release: a skip in both directions against Android 4.8.
+
+**8.13 item 4 (Dec 25, first round done): Arabic and Polish.** Started before the v4.8.6 sync, DECIDED Dec 25, since
+the desktop's own strings do not depend on it.
+- Translated: all 823 desktop entries (794 strings, 29 plurals) into each language, by ten translators working on
+  five chunks per language, with a glossary of 981 terms taken from the Arabic and Polish that Android ships.
+- Second read: four readers who translated nothing, two per language, against the English, the glossary and one
+  list of decisions (`_to_delete/i18n-pass/DECISIONS.md`). They changed 152 Arabic and 37 Polish entries. Two
+  were mistranslations (a "default signature" for the default signing key; a lost "still"), the rest terms and
+  grammar. Settled there: Arabic "secret key" is Android's word for private key, one word for "computer", an SSH
+  agent word that is not the proxy's, Latin menu letters in Arabic, four different menu letters in Polish, button
+  names inside sentences matching the button, Polish counts as "Label: n" where a case would be wrong.
+- Checked by script: the same 823 keys in the same order as the English, placeholders, six plural items in Arabic
+  and four in Polish, valid XML, no em or en dash, no exclamation mark, `d_pair_skipped_reason` exactly the text
+  the vendored `PairSkip` knows.
+- In the repo: `i18n/values-ar/strings.xml` and `i18n/values-pl/strings.xml`; the CLDR plural rules for both in
+  `I18n.pluralCategory` with their rows in `I18nTest`; right-to-left layout for the whole window when the
+  language is Arabic (`I18n.isRightToLeft`, `PGPonyTheme`).
+- Not switched on yet: a language needs the vendored Android file too, and `values-ar` and `values-pl` arrive
+  with the v4.8.6 sync. In that stage: add both to `LOCALES` in `tools/sync-strings.sh`, to `I18n.SUPPORTED` and
+  `DISPLAY_NAMES` (العربية, Polski), and to `LOCALE_DIRS` in `tools/i18n-audit.py`; translate whatever desktop
+  strings were added since Dec 25; then the look by hand in both, and the right-to-left check in Arabic (arrows
+  in menu paths, the Key Detail pane, the tab row).
+- Left for a native reader, not blocking: the Arabic name of the Recently deleted list (Android uses two forms),
+  verb form on buttons (Android mixes imperatives and verbal nouns, the desktop follows it string by string).
+

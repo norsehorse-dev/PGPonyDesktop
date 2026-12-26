@@ -151,6 +151,9 @@ object I18n {
      */
     fun localeOf(tag: String): Locale = Locale.forLanguageTag(tag)
 
+    /** 4.0.0: true for a language written right to left (Arabic), so the window mirrors its layout. */
+    fun isRightToLeft(tag: String): Boolean = localeOf(tag).language in setOf("ar", "he", "fa", "ur")
+
     /**
      * CLDR cardinal plural category for an integer [count] in the language of [tag].
      *
@@ -180,6 +183,24 @@ object I18n {
                 mod10 == 1 && mod100 != 11 -> "one"
                 mod10 in 2..4 && mod100 !in 12..14 -> "few"
                 else -> "many"
+            }
+            // 4.0.0: Polish. `one` is 1 alone (21 is `many`, unlike Russian); `few` is a final
+            // 2 to 4 outside the teens; every other whole number is `many`.
+            "pl" -> when {
+                n == 1L -> "one"
+                mod10 in 2..4 && mod100 !in 12..14 -> "few"
+                else -> "many"
+            }
+            // 4.0.0: Arabic has all six categories. 0, 1 and 2 have their own forms, 3 to 10 in
+            // the last two digits is `few`, 11 to 99 is `many`, and what is left (100, 101, 102,
+            // 200...) is `other`.
+            "ar" -> when {
+                n == 0L -> "zero"
+                n == 1L -> "one"
+                n == 2L -> "two"
+                mod100 in 3..10 -> "few"
+                mod100 in 11..99 -> "many"
+                else -> "other"
             }
             // en, de, es, tr: also the rule the English base files are written against.
             else -> if (n == 1L) "one" else "other"

@@ -1,0 +1,1135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PGPony Desktop: the desktop-owned string layer, Polish.
+  Keys and order follow ../values/strings.xml; see its header for how the layers work.
+  A key missing here falls back to the English base.
+-->
+<resources>
+
+    <!-- ── Navigation rail ─────────────────────────────────────────────── -->
+    <!-- Android splits encrypt and decrypt into two tabs; the desktop window is wide enough
+         to host both on one surface, so the label has to name both. -->
+    <string name="d_nav_crypto">Zaszyfruj</string>
+    <!-- Android says "Security Key" for the same hardware; the desktop supports several form
+         factors over PC/SC, so the plural reads better on the rail. -->
+    <string name="d_nav_cards">Klucze sprzętowe</string>
+    <!-- ── Settings · Network ──────────────────────────────────────────── -->
+    <!-- Desktop groups proxy + key servers + refresh under one heading; Android has three
+         separate preference sections. -->
+    <string name="d_settings_section_network">Sieć</string>
+    <string name="d_settings_proxy_title">Serwer proxy</string>
+    <string name="d_settings_proxy_off">Połączenie bezpośrednie</string>
+    <!-- %1$s host, %2$d port — the local Tor SOCKS listener. Android names Orbot here; there is
+         no Orbot on the desktop, so the mode is named after what it actually is. -->
+    <string name="d_settings_proxy_tor">Tor (lokalny demon, %1$s:%2$d)</string>
+    <string name="d_settings_proxy_custom">Własny serwer proxy SOCKS</string>
+    <!-- %1$s host, %2$d port -->
+    <string name="d_settings_proxy_tor_note">Wymaga demona Tor na tym komputerze. Tor Browser (gdy jest uruchomiony) i usługa tor nasłuchują na %1$s:%2$d.</string>
+    <!-- %1$s host:port -->
+    <string name="d_status_proxy_set">Ustawiono serwer proxy: %1$s</string>
+    <string name="d_settings_keyservers_title">Serwery kluczy (kolejność wyszukiwania)</string>
+    <!-- Deliberately shorter than Android's "Use for lookup" / "Use for publishing": these are
+         column labels beside a checkbox in a single dense row, not full-width list rows. -->
+    <string name="d_keyservers_lookup">Wyszukiwanie</string>
+    <string name="d_keyservers_publish">Publikowanie</string>
+    <string name="d_keyservers_first_party"> · własny</string>
+    <string name="d_keyservers_remove">Usuń serwer</string>
+    <string name="d_keyservers_add">Dodaj serwer…</string>
+    <string name="d_keyservers_note">Wyszukiwanie odpytuje włączone serwery po kolei (po WKD); przy publikowaniu proponowany jest każdy serwer z włączonym publikowaniem. keys.openpgp.org weryfikuje adresy e-mail, ale może odrzucać klucze v6/PQC; keys.pgpony.app przyjmuje każdy typ klucza, jaki tworzy PGPony.</string>
+    <string name="d_keyservers_add_title">Dodaj serwer kluczy</string>
+    <string name="d_keyservers_add_url_label">Bazowy adres URL (schemat i host, bez końcowego ukośnika)</string>
+    <string name="d_keyservers_add_note">Serwer powinien obsługiwać interfejs VKS API serwera keys.openpgp.org; tam, gdzie VKS nie jest dostępny, PGPony publikuje przez HKP (/pks/add).</string>
+    <!-- %1$s server name -->
+    <string name="d_status_keyserver_added">Dodano serwer kluczy %1$s</string>
+    <!-- Desktop refreshes on a session timer rather than a scheduled OS job, so the cadence is
+         stated plainly instead of Android's battery/network wording. -->
+    <string name="d_settings_autorefresh">Automatycznie odświeżaj klucze z serwerów kluczy (co 12 godzin, gdy aplikacja jest uruchomiona)</string>
+    <!-- ── Settings · Backup ───────────────────────────────────────────── -->
+    <string name="d_settings_backup_export">Utwórz kopię zapasową pęku kluczy…</string>
+    <string name="d_settings_backup_restore">Przywróć z kopii zapasowej…</string>
+    <string name="d_settings_backup_note">Kopie w formacie .pgpony są wymienne z PGPony na iOS i Androida. Można też przywracać kopie zapasowe z OpenKeychain.</string>
+    <string name="d_settings_subtitle">Wszystko, co dotyczy PGPony na tym komputerze.</string>
+    <string name="d_settings_network_note">Serwer proxy, serwery kluczy i automatyczne odświeżanie kluczy.</string>
+    <string name="d_settings_appearance_note">Motyw i język. Obie zmiany działają od razu.</string>
+    <!-- ── Settings · Password store ───────────────────────────────────── -->
+    <!-- "tab" is the desktop rail item; Android's equivalent copy talks about a screen. -->
+    <string name="d_settings_pass_show_tab">Pokazuj zakładkę „Magazyn haseł”</string>
+    <string name="d_settings_pass_note">Przegląda standardowy magazyn `pass` (folder plików .gpg z plikami odbiorców .gpg-id) i odszyfrowuje wpisy kluczem z pęku kluczy, programowym lub sprzętowym. Tylko do odczytu: PGPony nigdy nie zapisuje niczego w magazynie.</string>
+    <string name="d_settings_pass_default_location">Lokalizacja domyślna:</string>
+    <plurals name="d_settings_pass_status_configured">
+        <!-- %1$d store count -->
+        <item quantity="one">Skonfigurowano %1$d magazyn. Zarządzaj nim w zakładce „Magazyn haseł”.</item>
+        <item quantity="few">Skonfigurowano %1$d magazyny. Zarządzaj nimi w zakładce „Magazyn haseł”.</item>
+        <item quantity="many">Skonfigurowano %1$d magazynów. Zarządzaj nimi w zakładce „Magazyn haseł”.</item>
+        <item quantity="other">Skonfigurowano %1$d magazynów. Zarządzaj nimi w zakładce „Magazyn haseł”.</item>
+    </plurals>
+    <string name="d_settings_pass_status_exists">Ten folder istnieje. Dodaj go w zakładce „Magazyn haseł”.</string>
+    <string name="d_settings_pass_status_none">Nie ma tu jeszcze magazynu. Zmienna PASSWORD_STORE_DIR jest uwzględniana, jeśli ją ustawisz; w przeciwnym razie dodaj dowolny folder w zakładce „Magazyn haseł”.</string>
+    <!-- ── Settings · Clipboard ────────────────────────────────────────── -->
+    <!-- Android offers fixed intervals (30s/1m/2m/5m); the desktop takes a number, so it needs
+         a field label, an Apply button and a range note Android has no use for. -->
+    <string name="d_settings_clipboard_autoclear">Automatycznie usuwaj skopiowane poufne dane</string>
+    <string name="d_settings_clipboard_seconds_label">Sekundy</string>
+    <string name="d_settings_clipboard_note">Od 5 do 600 sekund. Schowek jest czyszczony tylko wtedy, gdy nadal zawiera to, co umieścił w nim PGPony. Jeśli skopiujesz coś innego, schowek pozostanie nietknięty. Pamiętaj, że menedżer schowka lub usługa synchronizacji (KDE Klipper, schowek w chmurze Windows, Uniwersalny schowek macOS) mogą zachować kopię, do której PGPony nie ma dostępu.</string>
+    <!-- %1$d seconds -->
+    <string name="d_status_clipboard_seconds">Schowek zostanie wyczyszczony po %1$d s</string>
+    <!-- ── Settings · Appearance · Language ────────────────────────────── -->
+    <!-- %1$s the language the OS resolves to, e.g. "System (Deutsch)". -->
+    <string name="d_settings_language_system">Systemowy (%1$s)</string>
+    <!-- Android's language_picker_footer warns that some screens need a restart. The desktop
+         picker re-renders the whole window on the next frame, so it says the opposite. -->
+    <string name="d_settings_language_note">Całe okno przełącza się od razu, bez ponownego uruchamiania. Tekst pochodzący z Twoich kluczy i plików jest wyświetlany tak, jak został w nich zapisany, i nigdy nie jest tłumaczony.</string>
+    <!-- ── Settings · Storage ──────────────────────────────────────────── -->
+    <!-- Desktop-only: Android has no user-visible data folder to name. -->
+    <string name="d_settings_section_storage">Miejsce przechowywania</string>
+    <string name="d_settings_storage_data_folder">Folder danych:</string>
+    <string name="d_settings_storage_note">Metadane kluczy znajdują się w pliku pgpony.db (ten sam schemat Room co w PGPony na Androida); materiał kluczy w opakowaniu ASCII znajduje się w folderze keys/, po jednym pliku na każdą część klucza, z uprawnieniami 0600. Zapisane klucze prywatne pozostają chronione własnym hasłem (S2K). Magazyn kluczy nie dodaje własnej kryptografii.</string>
+    <!-- ── Settings · About ────────────────────────────────────────────── -->
+    <!-- %1$s version string -->
+    <string name="d_settings_about_version">PGPony Desktop %1$s</string>
+    <string name="d_settings_about_note">Ten sam silnik OpenPGP i schemat Room co w PGPony na Androida (dołączone w całości, nie napisane od nowa).</string>
+    <string name="d_about_title">Informacje o PGPony</string>
+    <string name="d_about_links">Linki</string>
+    <!-- ── Shared desktop buttons ──────────────────────────────────────── -->
+    <!-- Android commits an edit by leaving the row; the desktop's text fields need an explicit
+         commit, so "Apply" has no Android counterpart to reuse. -->
+    <string name="d_common_apply">Zastosuj</string>
+    <string name="d_common_add">Dodaj</string>
+    <string name="d_common_clear_now">Wyczyść teraz</string>
+    <string name="d_common_remove">Usuń</string>
+    <!-- ── Settings · Storage · desktop-only actions ──────────────── -->
+    <string name="d_settings_storage_open_folder">Otwórz folder</string>
+    <string name="d_settings_storage_copy_path">Kopiuj ścieżkę</string>
+    <!-- ── Settings · About · links and diagnostics ───────────────── -->
+    <string name="d_settings_about_repo">Kod źródłowy w serwisie GitHub</string>
+    <string name="d_settings_about_repo_note">Kod źródłowy wersji na komputery zostanie opublikowany wraz z wydaniem 1.0. Aplikacja na Androida i wspólne biblioteki kryptograficzne są już publiczne.</string>
+    <string name="d_settings_about_issues">Zgłoś problem</string>
+    <string name="d_settings_about_website">Strona internetowa PGPony</string>
+    <string name="d_settings_about_runtime_label">Środowisko uruchomieniowe:</string>
+    <string name="d_settings_about_copy_diagnostics">Kopiuj</string>
+    <!-- ── Settings · More from NorseHorse ───────────────────── -->
+    <!-- The app NAMES and the platform lists next to them are proper nouns and stay in English
+         in every locale; only these sentences are translated. -->
+    <string name="d_settings_section_apps">Więcej od NorseHorse</string>
+    <string name="d_settings_apps_note">Pozostałe aplikacje z rodziny, od tego samego twórcy. Linki otwierają się w przeglądarce.</string>
+    <string name="d_app_pgpony_desc">Ten sam pęk kluczy wszędzie: jeden silnik OpenPGP i jeden format kopii zapasowej, od telefonu po komputer.</string>
+    <string name="d_app_carrierpony_desc">Wiadomości i przesyłanie plików z szyfrowaniem end-to-end, oparte na OpenPGP. Bez konta, bez numeru telefonu.</string>
+    <string name="d_app_agepony_desc">Szyfrowanie plików i podpisy oddzielone oparte na age. Szyfruj dla nazwy użytkownika GitHub, podpisuj kluczem bezpieczeństwa.</string>
+    <string name="d_app_quorumpony_desc">Podziel sekret na karty zapasowe. Odtworzy go określona liczba kart, a pojedyncza karta niczego nie ujawnia.</string>
+    <string name="d_app_relaypony_desc">Wysyłaj pliki prosto z jednego urządzenia na drugie przez Wi-Fi. Z szyfrowaniem end-to-end, bez serwera pośredniczącego.</string>
+    <string name="d_app_burnpony_desc">Samoniszczące się zaszyfrowane notatki, zabezpieczane na Twoim urządzeniu i znikające po przeczytaniu.</string>
+    <string name="d_app_vaultpony_desc">Zaszyfrowane sejfy w telefonie, w formacie kontenerów VeraCrypt, dzięki czemu ten sam sejf otworzysz na komputerze.</string>
+    <string name="d_app_passpony_desc">Klient magazynów haseł pass i passage. Twoje hasła pozostają zaszyfrowanymi plikami w Twoim własnym repozytorium git.</string>
+    <string name="d_app_hashpony_desc">Obliczaj i weryfikuj skróty plików tak jak sha256sum, z plikami sum kontrolnych, sprawdzaniem folderów i wszystkimi popularnymi algorytmami.</string>
+    <string name="d_app_tappony_desc">Przyłóż tag NFC i wyślij jego identyfikator oraz zawartość na własny serwer. Bez konta, bez chmury.</string>
+    <!-- ── Status line ───────────────────────────────────── -->
+    <string name="d_status_copied">Skopiowano do schowka.</string>
+    <!-- %1$s the address or path that could not be opened -->
+    <string name="d_status_open_failed">Nie udało się otworzyć %1$s. Zamiast tego skopiowano do schowka.</string>
+    <!-- ═══ Encrypt · Decrypt screen (D11b) ══════════════════════════════ -->
+    <!-- ── Tabs and file operations ────────────────────────────────────── -->
+    <!-- Encrypt/Decrypt/Sign/Verify reuse the Android tab keys. Android has no Files tab:
+         there, file mode is a sub-mode of Encrypt. The two FileOp labels say "(detached)"
+         because a file signature is always detached — there is nothing to clear-sign. -->
+    <string name="d_crypto_tab_files">Pliki</string>
+    <string name="d_crypto_tab_message">Wiadomość</string>
+    <string name="d_crypto_fileop_sign">Podpisz (oddzielnie)</string>
+    <string name="d_crypto_fileop_verify">Zweryfikuj (oddzielnie)</string>
+    <!-- ── Files pane ──────────────────────────────────────────────────── -->
+    <string name="d_crypto_add_files">Dodaj pliki…</string>
+    <string name="d_crypto_drop_hint">…lub upuść pliki w dowolnym miejscu okna</string>
+    <string name="d_crypto_no_files">Nie wybrano plików.</string>
+    <string name="d_crypto_no_files_title">Brak plików w kolejce</string>
+    <string name="d_crypto_result_ok">OK</string>
+    <string name="d_crypto_result_failed">BŁĄD</string>
+    <string name="d_crypto_signer_pass_label">Hasło podpisującego (puste, jeśli klucz nie jest chroniony)</string>
+    <string name="d_crypto_err_composite_pass">Ten klucz do podpisywania jest chroniony hasłem. Wpisz hasło, aby podpisać.</string>
+    <string name="d_crypto_err_composite_encrypt_sign">Klucze złożone ML-DSA nie mogą podpisywać podczas szyfrowania. Użyj zakładki „Podpisz” lub wybierz klasyczny klucz do podpisywania.</string>
+    <string name="d_crypto_armor_gpg">Opakowanie ASCII (.asc zamiast binarnego .gpg)</string>
+    <string name="d_crypto_armor_sig">Opakowanie ASCII (.asc zamiast binarnego .sig)</string>
+    <string name="d_crypto_decrypt_pass_label">Hasło klucza lub wiadomości</string>
+    <string name="d_crypto_decrypt_files_note">Odszyfrowane pliki odzyskują oryginalną nazwę zapisaną w wiadomości, jeśli jest dostępna, i nigdy nie nadpisują istniejących plików.</string>
+    <string name="d_crypto_sign_as_colon">Podpisz jako:</string>
+    <string name="d_crypto_verify_files_hint">Wybierz podpis .sig/.asc, obok którego leży plik z zawartością (ta sama nazwa bez rozszerzenia), albo dokładnie dwa pliki: podpis i zawartość.</string>
+    <string name="d_crypto_err_no_pairing">Nie znaleziono pary podpis i zawartość. Zobacz wskazówkę powyżej.</string>
+    <string name="d_crypto_err_no_signer">Brak pary kluczy do podpisywania</string>
+    <string name="d_crypto_files_done">Przetworzono pliki: %1$d/%2$d</string>
+    <string name="d_crypto_files_partial">Powiodło się: %1$d/%2$d. Zobacz wyniki poszczególnych plików.</string>
+    <string name="d_crypto_run_op">Wykonaj: %1$s</string>
+    <string name="d_crypto_input_verify">Wiadomość z podpisem pod tekstem jawnym lub podpis w opakowaniu ASCII</string>
+    <!-- ── Encrypt tab ─────────────────────────────────────────────────── -->
+    <string name="d_crypto_encrypt_with">Metoda szyfrowania:</string>
+    <string name="d_crypto_with_public_keys">Klucze publiczne</string>
+    <string name="d_crypto_attach_files">Załącz pliki…</string>
+    <string name="d_crypto_clear_attachments">Usuń załączniki</string>
+    <string name="d_crypto_bundle_note">Wysyłane jako pakiet PGP/MIME: treść i załączniki (%1$d) w jednej zaszyfrowanej części multipart/mixed.</string>
+    <string name="d_crypto_err_card_or_recipient_load">Nie udało się wczytać klucza odbiorcy lub klucza z karty</string>
+    <string name="d_crypto_card_sign_encrypt_title">Podpisz i zaszyfruj na karcie: %1$s</string>
+    <string name="d_crypto_hardware_key">klucz sprzętowy</string>
+    <string name="d_crypto_err_pubkey_missing">Nie udało się wczytać klucza publicznego „%1$s”. Brakuje jego zapisanego materiału klucza. Usuń ten wpis w zakładce „Pęk kluczy” i ponownie zaimportuj klucz publiczny.</string>
+    <string name="d_crypto_err_signer_load">Nie udało się wczytać klucza do podpisywania %1$s, więc niczego nie zaszyfrowano. (Odznacz „Podpisz jako”, aby wysłać bez podpisu.)</string>
+    <string name="d_crypto_banner_encrypted">Zaszyfrowano, liczba odbiorców: %1$d</string>
+    <string name="d_crypto_banner_encrypted_card">Zaszyfrowano, liczba odbiorców: %1$d, podpisano na karcie jako %2$s</string>
+    <string name="d_crypto_banner_encrypted_pass">Zaszyfrowano hasłem</string>
+    <string name="d_crypto_banner_signed_as">, podpisano jako %1$s (%2$s)</string>
+    <string name="d_crypto_banner_unsigned">, BEZ PODPISU</string>
+    <!-- ── Banners: stems and fragments ────────────────────────────────── -->
+    <!-- The banner sentences are assembled from a stem plus optional suffix fragments,
+         because the same three optional clauses (a resolved signer, a raw key ID, an
+         attachment count) attach to six different stems. The *_suffix keys below are
+         FRAGMENTS, not sentences: each one carries its own leading separator so a
+         translator can move the punctuation, and each is appended to a stem above.
+         Translate them as continuations, never as standalone lines. -->
+    <string name="d_crypto_banner_bundle_suffix"> · pakiet z załącznikami (%1$d)</string>
+    <string name="d_crypto_banner_attach_suffix"> · załączniki (%1$d)</string>
+    <string name="d_crypto_banner_signer_suffix">: %1$s</string>
+    <string name="d_crypto_banner_keyid_suffix"> (identyfikator klucza %1$s)</string>
+    <!-- ── Decrypt tab ─────────────────────────────────────────────────── -->
+    <string name="d_crypto_decrypt_note">Przyjmuje wiadomość w opakowaniu ASCII lub pełny plik .eml w formacie PGP/MIME. Załączniki pakietów są pokazywane obok wyniku.</string>
+    <string name="d_crypto_card_decrypt_title">Odszyfruj na karcie: %1$s</string>
+    <string name="d_crypto_banner_decrypted_card_verified">Odszyfrowano na karcie · podpis ZWERYFIKOWANY</string>
+    <string name="d_crypto_banner_decrypted_card_unknown">Odszyfrowano na karcie · podpisującego nie ma w Twoim pęku kluczy</string>
+    <string name="d_crypto_banner_decrypted_card_unsigned">Odszyfrowano na karcie · brak podpisu</string>
+    <string name="d_crypto_banner_decrypted_verified">Odszyfrowano · podpis ZWERYFIKOWANY</string>
+    <string name="d_crypto_banner_decrypted_unknown">Odszyfrowano · podpisano kluczem, którego nie ma w Twoim pęku kluczy</string>
+    <string name="d_crypto_banner_decrypted_unsigned">Odszyfrowano · brak podpisu</string>
+    <!-- ── Sign tab ────────────────────────────────────────────────────── -->
+    <string name="d_crypto_detached_toggle">Podpis oddzielony (sam podpis, tekst pozostaje osobno)</string>
+    <string name="d_crypto_clear_signed">Podpis pod tekstem jawnym</string>
+    <string name="d_crypto_err_card_pubkey">Nie udało się wczytać klucza publicznego karty</string>
+    <string name="d_crypto_card_sign_title">Podpisz na karcie: %1$s</string>
+    <string name="d_crypto_banner_signed_card">%1$s na karcie · %2$s</string>
+    <string name="d_crypto_banner_signed">%1$s · %2$s</string>
+    <string name="d_crypto_err_signer_ring">Nie udało się wczytać klucza prywatnego podpisującego</string>
+    <!-- ── Verify tab ──────────────────────────────────────────────────── -->
+    <string name="d_crypto_verify_hint">Wklej powyżej wiadomość z podpisem pod tekstem jawnym. W przypadku podpisu oddzielonego wklej podpis powyżej, a oryginalny tekst poniżej.</string>
+    <string name="d_crypto_detached_content_label">Oryginalny tekst (tylko przy weryfikacji podpisu oddzielonego)</string>
+    <string name="d_crypto_err_detached_needs_text">Podpis oddzielony: wklej oryginalny tekst w drugim polu</string>
+    <string name="d_crypto_err_is_encrypted">To jest zaszyfrowana wiadomość. Użyj zakładki „Odszyfruj”.</string>
+    <string name="d_crypto_err_no_framing">Nie znaleziono rozpoznawalnych znaczników podpisu PGP</string>
+    <string name="d_crypto_banner_verified">Podpis ZWERYFIKOWANY: %1$s &lt;%2$s&gt; · %3$s</string>
+    <string name="d_crypto_banner_invalid">Podpis NIEPOPRAWNY: zawartość nie zgadza się z podpisem</string>
+    <string name="d_crypto_banner_unknown_signer">Podpisano kluczem, którego nie ma w Twoim pęku kluczy. Zaimportuj klucz publiczny podpisującego, aby zweryfikować podpis.</string>
+    <string name="d_crypto_banner_no_signature">W danych wejściowych nie znaleziono podpisu</string>
+    <!-- ── Output pane ─────────────────────────────────────────────────── -->
+    <string name="d_crypto_output">Wynik</string>
+    <string name="d_crypto_attachment_meta">%1$s · %2$d B</string>
+    <string name="d_common_save_as">Zapisz…</string>
+    <string name="d_crypto_copy_output">Kopiuj wynik</string>
+    <string name="d_crypto_save_eml">Zapisz plik .eml…</string>
+    <string name="d_status_saved">Zapisano %1$s</string>
+    <string name="d_status_saved_bytes">Zapisano %1$s (%2$d B)</string>
+    <string name="d_crypto_cancelled">Anulowano</string>
+    <string name="d_crypto_no_signer_available">Brak dostępnej pary kluczy</string>
+    <!-- ── Hardware-key batch prompts ──────────────────────────────────── -->
+    <!-- %1$d file count, %2$s the key's user ID (or d_crypto_hardware_key when it is blank). -->
+    <string name="d_crypto_card_sign_files">Podpisz pliki (%1$d) na karcie: %2$s</string>
+    <string name="d_crypto_card_sign_encrypt_files">Podpisz i zaszyfruj pliki (%1$d) na karcie: %2$s</string>
+    <string name="d_crypto_card_decrypt_files">Odszyfruj pliki (%1$d) na karcie: %2$s</string>
+    <!-- ═══ Password Store screen (D11b) ═════════════════════════════════ -->
+    <!-- Android ships this surface as three screens (PassStoreListScreen /
+         PassBrowserScreen / PassEntryScreen), so seventeen strings on the desktop screen are
+         ANDROID keys reused verbatim and are not repeated here. A d_pass_* key is minted only
+         where the desktop says something the phone doesn't: the store bar, the auto-relock note
+         that stands in for the biometric gate, the search-hit count, and the live-TOTP block,
+         which on Android is still the "code generation is not supported" apology. -->
+    <!-- ── Store bar ───────────────────────────────────────────────────── -->
+    <string name="d_pass_store_unreadable">Nie można odczytać %1$s. Folder został przeniesiony, odmontowany lub nie da się go już odczytać.</string>
+    <string name="d_pass_not_a_store">To nie jest magazyn haseł, który można odczytać: %1$s</string>
+    <string name="d_pass_store_added">Dodano magazyn haseł: %1$s</string>
+    <string name="d_pass_choose_store">Wybierz magazyn</string>
+    <string name="d_pass_add_store">Dodaj magazyn…</string>
+    <string name="d_pass_store_title">Magazyn haseł</string>
+    <string name="d_pass_use_default">Użyj ~/.password-store</string>
+    <string name="d_pass_rescan">Skanuj ponownie</string>
+    <string name="d_pass_empty_title">Brak magazynu haseł</string>
+    <string name="d_pass_select_entry_title">Nic nie wybrano</string>
+    <string name="d_pass_store_removed">Usunięto %1$s z PGPony (folder pozostał nietknięty)</string>
+    <string name="d_pass_choose_folder">Wybierz folder magazynu haseł</string>
+    <!-- ── Browser pane ────────────────────────────────────────────────── -->
+    <string name="d_pass_search_label">Szukaj wpisów</string>
+    <string name="d_pass_no_entries">Brak wpisów.</string>
+    <plurals name="d_pass_match_count">
+        <!-- %1$d match count -->
+        <item quantity="one">%1$d wynik</item>
+        <item quantity="few">%1$d wyniki</item>
+        <item quantity="many">%1$d wyników</item>
+        <item quantity="other">%1$d wyników</item>
+    </plurals>
+    <string name="d_pass_up">Folder wyżej</string>
+    <string name="d_pass_select_entry">Wybierz wpis, aby go odszyfrować.</string>
+    <string name="d_pass_empty_intro">Wskaż aplikacji PGPony magazyn `pass`: folder z plikami .gpg zaszyfrowanymi w OpenPGP, w układzie używanym przez standardowe narzędzia password-store.</string>
+    <string name="d_pass_empty_detail">Magazyn jest odczytywany tam, gdzie leży, więc to, co go synchronizuje (git, Syncthing, Nextcloud), działa dalej. PGPony tylko czyta: niczego w folderze nie zapisuje, nie przenosi ani nie szyfruje ponownie. Wpisy są odszyfrowywane pojedynczo, gdy je otwierasz. Przeglądanie drzewa odczytuje tylko nazwy plików.</string>
+    <!-- ── Entry pane ──────────────────────────────────────────────────── -->
+    <string name="d_pass_entry_missing">Brak pliku wpisu lub nie można go odczytać.</string>
+    <string name="d_pass_no_matching_key">Żaden klucz w Twoim pęku kluczy nie może otworzyć tego wpisu. Zaimportuj klucz prywatny, dla którego wpis jest zaszyfrowany, albo sparuj klucz sprzętowy, na którym się on znajduje.</string>
+    <string name="d_pass_decrypting">Odszyfrowywanie…</string>
+    <string name="d_pass_card_entry">Ten wpis jest zaszyfrowany dla klucza sprzętowego.</string>
+    <string name="d_pass_card_key_missing">Sparowanego klucza z karty dla tego wpisu nie ma w Twoim pęku kluczy.</string>
+    <string name="d_pass_card_decrypt_title">Odszyfruj wpis %1$s na karcie: %2$s</string>
+    <string name="d_pass_card_failed">Odszyfrowywanie kluczem sprzętowym nie powiodło się: %1$s</string>
+    <string name="d_pass_encrypted_to">Zaszyfrowano dla: %1$s</string>
+    <string name="d_common_reveal">Pokaż</string>
+    <string name="d_common_hide">Ukryj</string>
+    <string name="d_pass_password_copied">Skopiowano hasło</string>
+    <string name="d_pass_password_copied_clearing">Skopiowano hasło. Schowek zostanie wyczyszczony za %1$d s</string>
+    <string name="d_pass_copy_password">Kopiuj hasło</string>
+    <string name="d_pass_clipboard_countdown">Schowek zostanie wyczyszczony za %1$d s</string>
+    <string name="d_pass_fields">Pola</string>
+    <string name="d_pass_field_copied">Skopiowano: %1$s</string>
+    <string name="d_pass_copy_field">Kopiuj: %1$s</string>
+    <string name="d_pass_lock">Zablokuj</string>
+    <string name="d_pass_relock_note">Blokuje się samoczynnie po %1$d s.</string>
+    <!-- ── One-time codes ──────────────────────────────────────────────── -->
+    <!-- The desktop generates TOTP codes itself; Android only stores the otpauth URI.
+         d_pass_otp_meta: %1$s label, %2$s algorithm, %3$d digit count, %4$d period seconds. -->
+    <string name="d_pass_otp_unparsable">PGPony nie może generować kodów z tego URI. To nie jest URI TOTP albo jego sekret nie jest poprawnym ciągiem base32. Dla tego wpisu użyj aplikacji uwierzytelniającej.</string>
+    <string name="d_pass_otp_uri_copied">Skopiowano URI otpauth</string>
+    <string name="d_pass_otp_display_only">PGPony wyświetla ten URI konfiguracji, ale nie generuje kodów na tym urządzeniu. Skopiuj go do aplikacji uwierzytelniającej.</string>
+    <string name="d_pass_copy_uri">Kopiuj URI</string>
+    <string name="d_pass_otp_no_provider">Ta maszyna JVM nie ma dostawcy HMAC-%1$s, więc nie można tu wygenerować kodu.</string>
+    <string name="d_pass_code_copied">Skopiowano kod</string>
+    <string name="d_pass_code_copied_clearing">Skopiowano kod. Schowek zostanie wyczyszczony za %1$d s</string>
+    <string name="d_pass_copy_code">Kopiuj kod jednorazowy</string>
+    <string name="d_pass_otp_rolls_in">zmiana za %1$d s</string>
+    <string name="d_pass_otp_meta">%1$s: %2$s, cyfry: %3$d, %4$d s</string>
+    <string name="d_pass_show_uri">Pokaż URI konfiguracji</string>
+    <string name="d_pass_hide_uri">Ukryj URI konfiguracji</string>
+    <string name="d_pass_copy_setup_uri">Kopiuj URI konfiguracji</string>
+    <!-- ═══ Hardware Keys screen (D11b) ═══════════════════════════════ -->
+    <string name="d_cards_subtitle">Karty inteligentne OpenPGP przez USB: YubiKey 5, Token2, Nitrokey 3 i podobne. Klucze prywatne pozostają na kluczu sprzętowym i nigdy nie trafiają na ten komputer.</string>
+    <!-- ── Reader row (USB PC/SC — the phone taps NFC instead) ─────────── -->
+    <string name="d_cards_reader_label">Czytnik:</string>
+    <string name="d_cards_no_reader">Nie znaleziono czytnika</string>
+    <string name="d_cards_reader_with_card">%1$s · karta włożona</string>
+    <string name="d_cards_read_card">Odczytaj kartę</string>
+    <string name="d_cards_no_reader_detected">Nie wykryto czytnika PC/SC. Podłącz klucz (system widzi go jako osobny czytnik).</string>
+    <string name="d_cards_no_reader_linux">W systemie Linux zainstaluj i uruchom pcscd.</string>
+    <string name="d_cards_section_reader">Czytnik</string>
+    <string name="d_cards_no_reader_title">Nie wykryto czytnika</string>
+    <string name="d_cards_no_card_title">Nie odczytano jeszcze karty</string>
+    <string name="d_cards_no_card_body">Włóż klucz sprzętowy i wybierz „Odczytaj kartę”. PGPony odczytuje tylko publiczne gniazda karty. Niczego na niej nie zapisuje.</string>
+    <!-- ── Card info ──────────────────────────────────────────────────── -->
+    <string name="d_cards_aid">AID %1$s</string>
+    <string name="d_cards_pin_tries">Pozostałe próby PIN-u: użytkownik %1$d · administrator %2$d</string>
+    <!-- ── Pairing ────────────────────────────────────────────────────── -->
+    <string name="d_cards_paired">Sparowano. Wiersz w pęku kluczy: %1$s</string>
+    <string name="d_cards_pair">Sparuj z pękiem kluczy</string>
+    <string name="d_cards_keygen_open">Wygeneruj klucze na karcie…</string>
+    <string name="d_cards_pair_note">Parowanie zapisuje kartę w Twoim pęku kluczy, dzięki czemu można adresować do niej wiadomości, a odszyfrowywanie i podpisywanie odbywa się na sprzęcie. Jeśli certyfikat klucza publicznego karty jest już w Twoim pęku kluczy (zaimportuj go lub pobierz z serwera kluczy), parowanie dołącza kartę do tego wiersza, także w układach z kluczem głównym offline.</string>
+    <string name="d_cards_keygen_done">Wygenerowano na karcie i sparowano: %1$s. Wyeksportuj klucz publiczny i ZRÓB JEGO KOPIĘ ZAPASOWĄ. Klucze prywatne nie mogą opuścić karty.</string>
+    <!-- ── Management buttons (ellipsis = opens a dialog) ──────────────── -->
+    <string name="d_cards_change_pin_open">Zmień PIN…</string>
+    <string name="d_cards_change_admin_open">Zmień PIN administratora…</string>
+    <string name="d_cards_unblock_open">Odblokuj PIN…</string>
+    <string name="d_cards_reset_open">Przywróć ustawienia fabryczne…</string>
+    <!-- ── PIN cache ──────────────────────────────────────────────────── -->
+    <string name="d_cards_pin_cache_title">Zapamiętywanie PIN-u</string>
+    <string name="d_cards_pin_cache_toggle">Zapamiętuj PIN użytkownika po udanej operacji</string>
+    <string name="d_cards_pin_cache_keep_for">Przechowuj przez:</string>
+    <string name="d_cards_pin_cache_custom_seconds">%1$d s</string>
+    <string name="d_cards_pin_held_no_timer">PIN zapamiętany (bez limitu czasu)</string>
+    <string name="d_cards_pin_cache_note">Przechowywany tylko w pamięci, nigdy nie jest zapisywany na dysku. Błędny PIN, zamknięcie aplikacji lub „Wyczyść teraz” usuwa go z pamięci. PIN administratora nigdy nie jest zapamiętywany.</string>
+    <!-- ── Dialogs ────────────────────────────────────────────────────── -->
+    <string name="d_cards_new_pin_min6">Nowy PIN (min. 6)</string>
+    <string name="d_cards_new_admin_min8">Nowy PIN administratora (min. 8)</string>
+    <string name="d_cards_new_user_pin_min6">Nowy PIN użytkownika (min. 6)</string>
+    <string name="d_cards_pin_retry_warning">Błędnie wpisany PIN zużywa próby. Po zbyt wielu błędach karta się blokuje.</string>
+    <string name="d_cards_reset_warning">Ta operacja WYMAZUJE wszystkie klucze na karcie i przywraca oba PIN-y do wartości domyślnych (123456 / 12345678). Kluczy wygenerowanych na karcie nie da się odzyskać. Tej operacji nie można cofnąć.</string>
+    <string name="d_cards_reset_type_prompt">Wpisz %1$s, aby potwierdzić</string>
+    <string name="d_cards_reset_confirm">Wymaż kartę</string>
+    <string name="d_cards_keygen_warning">Generuje NA karcie klucz do podpisywania Ed25519 i klucz szyfrowania Cv25519. NADPISUJE gniazda podpisu i odszyfrowywania karty. Klucze prywatne nigdy nie opuszczają sprzętu i NIE MOŻNA utworzyć ich kopii zapasowej. Utrata karty oznacza utratę kluczy.</string>
+    <string name="d_cards_expires_colon">Wygasa:</string>
+    <string name="d_cards_keygen_ack">Rozumiem, że ta operacja nadpisuje klucze na karcie i nie można utworzyć ich kopii zapasowej</string>
+    <!-- ── Shared desktop buttons (cont.) ─────────────────────────────── -->
+    <string name="d_common_working">Przetwarzanie…</string>
+    <!-- ═══ Key detail dialog (D11b) ══════════════════════ -->
+    <string name="d_keydetail_no_user_id">(brak identyfikatora użytkownika)</string>
+    <string name="d_keydetail_badge_secret">PRYWATNY</string>
+    <string name="d_keydetail_badge_card">KARTA</string>
+    <string name="d_platform_badge">TEN KOMPUTER</string>
+    <string name="d_platform_generate_toggle">Wygeneruj w module %1$s tego komputera</string>
+    <string name="d_platform_generate_caption">Klucz prywatny powstaje wewnątrz modułu %1$s i nigdy go nie opuszcza. Nie można utworzyć jego kopii zapasowej, wyeksportować go ani przenieść na inny komputer. Wyczyszczenie modułu %1$s lub wymiana tego komputera oznacza utratę klucza, więc wszystko, co chcesz zachować, szyfruj także dla drugiego klucza.</string>
+    <string name="d_generate_identity_note">Te informacje są osadzone w Twoim kluczu publicznym i widzi je każdy, komu go udostępnisz. Serwery kluczy wysyłają na adres e-mail link weryfikacyjny, więc podaj prawdziwy adres albo zostaw pole puste. Bez adresu serwery kluczy nie znajdą klucza po adresie e-mail.</string>
+    <string name="d_keydetail_badge_expired">WYGASŁ</string>
+    <!-- ── Identity ────────────────────────────────────── -->
+    <string name="d_keydetail_copy_fingerprint">Kopiuj odcisk klucza</string>
+    <string name="d_keydetail_status_fingerprint_copied">Skopiowano odcisk klucza</string>
+    <string name="d_keydetail_key_id">Identyfikator klucza</string>
+    <string name="d_keydetail_make_default_signing">Ustaw jako domyślny klucz do podpisywania</string>
+    <!-- ── Subkey list ─────────────────────────────────── -->
+    <string name="d_keydetail_section_keys">Klucze (%1$d)</string>
+    <string name="d_keydetail_subkey">Podklucz</string>
+    <string name="d_keydetail_subkey_meta">%1$s · Utworzono %2$s</string>
+    <string name="d_keydetail_subkey_meta_expires">%1$s · Utworzono %2$s · Wygasa %3$s</string>
+    <!-- ── Export row (short labels; Android's are phone-sized sentences) ─ -->
+    <string name="d_keydetail_copy_public">Kopiuj publiczny</string>
+    <string name="d_keydetail_export_public">Wyeksportuj publiczny…</string>
+    <string name="d_keydetail_show_qr">Pokaż kod QR…</string>
+    <string name="d_keydetail_export_secret">Wyeksportuj prywatny…</string>
+    <string name="d_keydetail_export_secret_gpg">Wyeksportuj dla GnuPG</string>
+    <string name="d_keydetail_status_pub_copied">Skopiowano klucz publiczny: %1$s</string>
+    <string name="d_keydetail_err_no_public_armor">Brak zapisanego klucza publicznego w opakowaniu ASCII</string>
+    <string name="d_keydetail_secret_export_note">Wyeksportowane klucze prywatne zachowują ochronę hasłem (S2K).</string>
+    <!-- ── Key servers ─────────────────────────────────── -->
+    <string name="d_keydetail_refresh_servers">Odśwież z serwerów kluczy</string>
+    <!-- ── Danger zone + save dialog ───────────────────── -->
+    <string name="d_keydetail_danger_zone">Niebezpieczne operacje</string>
+    <string name="d_keydetail_save_dialog_title">Wyeksportuj klucz</string>
+    <string name="d_keydetail_status_exported">Wyeksportowano: %1$s</string>
+    <string name="d_keydetail_status_nothing_to_export">Nie ma nic do wyeksportowania</string>
+    <!-- ── QR dialog ───────────────────────────────────── -->
+    <string name="d_keydetail_qr_title">Kod QR klucza publicznego</string>
+    <string name="d_keydetail_qr_hint">Zeskanuj w aplikacji PGPony na innym urządzeniu, aby zaimportować klucz: %1$s.</string>
+    <string name="d_keydetail_qr_too_large">Ten klucz jest za duży, aby zmieścić się w kodzie QR. Wyeksportuj plik .asc i udostępnij go zamiast kodu.</string>
+    <string name="d_keydetail_qr_no_material">Brak danych klucza publicznego do wyświetlenia.</string>
+    <string name="d_keydetail_qr_save_png">Zapisz PNG…</string>
+    <string name="d_keydetail_status_qr_saved">Zapisano kod QR: %1$s</string>
+    <!-- ── Expiration dialog ───────────────────────────── -->
+    <string name="d_keydetail_expiry_never">Nigdy nie wygasa</string>
+    <string name="d_keydetail_expiry_date_label">Wygasa dnia (RRRR-MM-DD)</string>
+    <string name="d_keydetail_expiry_note">Tworzy na nowo podpis własny klucza i dowiązania podkluczy.</string>
+    <!-- ── Revoke dialog ──────────────────────────────── -->
+    <string name="d_keydetail_revoke_title">Unieważnij klucz: %1$s</string>
+    <string name="d_keydetail_revoke_warning">Unieważnienie oznacza ten klucz jako nienadający się do nowych podpisów i szyfrowania. Wcześniejsze wiadomości nadal można odszyfrować. Tej operacji nie można cofnąć.</string>
+    <string name="d_keydetail_revoke_ack">Rozumiem, że tej operacji nie można cofnąć</string>
+    <!-- ── Shared desktop buttons (cont.) ───────────────── -->
+    <string name="d_common_edit_ellipsis">Edytuj…</string>
+    <string name="d_common_add_ellipsis">Dodaj…</string>
+    <string name="d_common_rendering">Renderowanie…</string>
+    <!-- ═══ Keyring repository (D11b) ════════════════ -->
+    <!-- ── Import summary; each clause carries its own leading separator ── -->
+    <plurals name="d_import_summary_blocks">
+        <!-- %1$d total blocks, %2$s assembled clause list -->
+        <item quantity="one">%1$d blok: %2$s</item>
+        <item quantity="few">%1$d bloki: %2$s</item>
+        <item quantity="many">%1$d bloków: %2$s</item>
+        <item quantity="other">%1$d bloków: %2$s</item>
+    </plurals>
+    <plurals name="d_import_summary_added">
+        <item quantity="one">%1$d dodany</item>
+        <item quantity="few">%1$d dodane</item>
+        <item quantity="many">%1$d dodanych</item>
+        <item quantity="other">%1$d dodanych</item>
+    </plurals>
+    <plurals name="d_import_summary_upgraded">
+        <item quantity="one">, %1$d uzupełniony do pary kluczy</item>
+        <item quantity="few">, %1$d uzupełnione do par kluczy</item>
+        <item quantity="many">, %1$d uzupełnionych do par kluczy</item>
+        <item quantity="other">, %1$d uzupełnionych do par kluczy</item>
+    </plurals>
+    <plurals name="d_import_summary_merged">
+        <item quantity="one">, %1$d scalony z nowymi danymi</item>
+        <item quantity="few">, %1$d scalone z nowymi danymi</item>
+        <item quantity="many">, %1$d scalonych z nowymi danymi</item>
+        <item quantity="other">, %1$d scalonych z nowymi danymi</item>
+    </plurals>
+    <plurals name="d_import_summary_already">
+        <item quantity="one">, %1$d już w pęku kluczy</item>
+        <item quantity="few">, %1$d już w pęku kluczy</item>
+        <item quantity="many">, %1$d już w pęku kluczy</item>
+        <item quantity="other">, %1$d już w pęku kluczy</item>
+    </plurals>
+    <plurals name="d_import_summary_failed">
+        <item quantity="one">, %1$d nieudany</item>
+        <item quantity="few">, %1$d nieudane</item>
+        <item quantity="many">, %1$d nieudanych</item>
+        <item quantity="other">, %1$d nieudanych</item>
+    </plurals>
+    <!-- ── Repository errors (surfaced verbatim via Throwable.message) ── -->
+    <string name="d_repo_err_no_card_keys">Na tej karcie nie znaleziono kluczy OpenPGP</string>
+    <string name="d_repo_err_key_not_found">Nie znaleziono klucza: %1$s</string>
+    <string name="d_repo_err_revoke_public_only">Nie można unieważnić klucza tylko publicznego. Do podpisania wymagany jest klucz prywatny.</string>
+    <string name="d_repo_err_secret_ring_load">Nie udało się wczytać klucza prywatnego: %1$s</string>
+    <string name="d_repo_err_public_ring_load">Nie udało się wczytać klucza publicznego: %1$s</string>
+    <string name="d_repo_err_no_public_ring">Z wygenerowanego klucza nie powstał klucz publiczny</string>
+    <string name="d_repo_err_card_row_missing">Po imporcie nie znaleziono wiersza wygenerowanego klucza z karty</string>
+    <string name="d_repo_err_expiry_public_only">Nie można edytować daty wygaśnięcia w kluczu tylko publicznym. Do ponownego podpisania wymagany jest klucz prywatny.</string>
+    <string name="d_repo_err_expiry_card">Ten klucz znajduje się na kluczu sprzętowym. Zmiana jego daty wygaśnięcia nie jest tu jeszcze obsługiwana.</string>
+    <!-- ═══ Window shell: tray, menu bar, status line (D11b) ═══ -->
+    <!-- ── Status line ── -->
+    <string name="d_list_separator">, </string>
+    <string name="d_status_migrated_legacy">Przeniesiono starszy pęk kluczy: %1$s</string>
+    <string name="d_status_autorefresh">Automatyczne odświeżanie z serwerów kluczy: %1$s</string>
+    <string name="d_status_import">Import: %1$s</string>
+    <string name="d_status_generating">Generowanie klucza %1$s…</string>
+    <string name="d_status_generated">Wygenerowano klucz %1$s: %2$s</string>
+    <string name="d_status_generate_failed">Generowanie nie powiodło się: %1$s</string>
+    <string name="d_status_deleted">Usunięto: %1$s</string>
+    <string name="d_status_trust_set">Ustawiono poziom zaufania „%1$s”: %2$s</string>
+    <string name="d_status_expiration_removed">Usunięto datę wygaśnięcia. Klucz nigdy nie wygasa.</string>
+    <string name="d_status_expiration_updated">Zaktualizowano datę wygaśnięcia</string>
+    <string name="d_status_expiration_failed">Zmiana daty wygaśnięcia nie powiodła się: %1$s</string>
+    <string name="d_status_revoked">Unieważniono: %1$s (%2$s)</string>
+    <string name="d_status_checking_servers">Sprawdzanie serwerów kluczy: %1$s…</string>
+    <string name="d_status_refresh_not_published">Nie opublikowano na żadnym włączonym serwerze kluczy</string>
+    <string name="d_status_refresh_also_merged"> (scalono też nowe dane)</string>
+    <string name="d_status_refresh_key_missing">Nie znaleziono klucza w pęku kluczy</string>
+    <plurals name="d_status_files_dropped">
+        <item quantity="one">Upuszczono %1$d plik</item>
+        <item quantity="few">Upuszczono %1$d pliki</item>
+        <item quantity="many">Upuszczono %1$d plików</item>
+        <item quantity="other">Upuszczono %1$d plików</item>
+    </plurals>
+    <plurals name="d_status_autorefresh_revoked">
+        <item quantity="one">%1$d klucz UNIEWAŻNIONY na serwerze</item>
+        <item quantity="few">%1$d klucze UNIEWAŻNIONE na serwerze</item>
+        <item quantity="many">%1$d kluczy UNIEWAŻNIONYCH na serwerze</item>
+        <item quantity="other">%1$d kluczy UNIEWAŻNIONYCH na serwerze</item>
+    </plurals>
+    <plurals name="d_status_autorefresh_updated">
+        <item quantity="one">%1$d klucz zaktualizowany</item>
+        <item quantity="few">%1$d klucze zaktualizowane</item>
+        <item quantity="many">%1$d kluczy zaktualizowanych</item>
+        <item quantity="other">%1$d kluczy zaktualizowanych</item>
+    </plurals>
+    <!-- ── Tray + expiration notifications ── -->
+    <string name="d_tray_open">Otwórz PGPony</string>
+    <string name="d_tray_quit">Zakończ PGPony</string>
+    <string name="d_notif_key_expiring">PGPony: klucz wkrótce wygaśnie</string>
+    <string name="d_notif_key_expiration">PGPony: wygaśnięcie klucza</string>
+    <!-- ── Menu bar. Mnemonics are keys too: 'F' does not appear in 'Datei'. ── -->
+    <string name="d_menu_file">Plik</string>
+    <string name="d_menu_file_mnemonic">P</string>
+    <string name="d_menu_goto_keyring">Przejdź do pęku kluczy (import)</string>
+    <string name="d_menu_restore_backup">Przywróć z kopii zapasowej…</string>
+    <string name="d_menu_quit">Zakończ</string>
+    <string name="d_menu_keys">Klucze</string>
+    <string name="d_menu_keys_mnemonic">K</string>
+    <string name="d_menu_new_key">Nowy klucz…</string>
+    <string name="d_menu_hardware_keys">Klucze sprzętowe</string>
+    <string name="d_menu_message">Wiadomość</string>
+    <string name="d_menu_message_mnemonic">W</string>
+    <string name="d_menu_help">Pomoc</string>
+    <string name="d_menu_help_mnemonic">O</string>
+    <string name="d_menu_about">Informacje o PGPony</string>
+    <string name="d_menu_encrypt_decrypt">Zaszyfruj / Odszyfruj</string>
+    <!-- ═══ Batch 1: key generation, cards, key refresh, expiry (D11b) ═══ -->
+    <!-- ── Generate-key dialog. The algorithm names themselves (Ed25519, RSA 4096) are
+         spec names and stay untranslated — only the one-line hints are keys. ── -->
+    <string name="d_gen_no_passphrase_warning">Brak hasła: klucz prywatny będzie przechowywany na tym komputerze bez ochrony.</string>
+    <!-- ── Card dialog + PC/SC transport errors. The reader name is an argument; the
+         quotes around it are per-locale. ── -->
+    <string name="d_cards_choose_reader">Wybierz czytnik</string>
+    <string name="d_cards_rescan">Wyszukaj ponownie</string>
+    <string name="d_cards_pin_pw1">PIN karty (PW1)</string>
+    <string name="d_cards_talking_touch">Trwa komunikacja z kluczem sprzętowym… Jeśli wymaga potwierdzenia dotykiem, dotknij go teraz.</string>
+    <string name="d_cards_pin_scope_note">PIN autoryzuje tę jedną operację na samym kluczu. Klucze prywatne nigdy nie opuszczają klucza sprzętowego.</string>
+    <string name="d_common_run">Uruchom</string>
+    <string name="d_card_err_unplugged">Klucz sprzętowy został odłączony w trakcie operacji</string>
+    <string name="d_card_err_io">Błąd wejścia/wyjścia karty: %1$s</string>
+    <string name="d_card_err_connect">Nie udało się połączyć z kartą w czytniku „%1$s”: %2$s</string>
+    <string name="d_card_err_no_service">Usługa kart inteligentnych jest niedostępna</string>
+    <string name="d_card_err_pcscd_hint">. Czy usługa pcscd jest zainstalowana i uruchomiona?</string>
+    <string name="d_card_err_detail_suffix"> (%1$s)</string>
+    <string name="d_card_err_reader_gone">Czytnik „%1$s” nie jest już podłączony.</string>
+    <string name="d_card_err_no_card">Brak karty w czytniku „%1$s”. Włóż klucz sprzętowy lub podłącz go ponownie.</string>
+    <!-- ── Key server refresh failures ── -->
+    <string name="d_refresh_err_no_servers">Nie skonfigurowano serwerów kluczy z włączonym wyszukiwaniem</string>
+    <string name="d_refresh_err_server_prefix">%1$s: %2$s</string>
+    <string name="d_refresh_err_parse">Nie udało się przetworzyć odpowiedzi serwera kluczy: %1$s</string>
+    <!-- ── Expiration reminders. The WHOLE headline is a key with the key name as an
+         argument; concatenating a name and a phrase would freeze English word order. ── -->
+    <string name="d_expiry_headline_expired">Klucz %1$s WYGASŁ</string>
+    <string name="d_expiry_headline_today">Klucz %1$s wygasa dzisiaj</string>
+    <string name="d_expiry_headline_tomorrow">Klucz %1$s wygasa jutro</string>
+    <plurals name="d_expiry_headline_days">
+        <item quantity="one">Klucz %2$s wygasa za %1$d dzień</item>
+        <item quantity="few">Klucz %2$s wygasa za %1$d dni</item>
+        <item quantity="many">Klucz %2$s wygasa za %1$d dni</item>
+        <item quantity="other">Klucz %2$s wygasa za %1$d dni</item>
+    </plurals>
+    <!-- ═══ Batch 2: backup service + backup dialogs (D11b) ═══ -->
+    <!-- ── Backup/restore engine errors. The four d_backup_detail_* values are the
+         inner cause spliced into d_backup_err_corrupt, so they are sentence fragments. ── -->
+    <string name="d_backup_err_not_a_backup">Ten plik nie jest kopią zapasową PGPony</string>
+    <string name="d_backup_err_wrong_code">Ten kod odzyskiwania nie odblokował kopii zapasowej</string>
+    <string name="d_backup_err_corrupt">Kopia zapasowa jest uszkodzona: %1$s</string>
+    <string name="d_backup_err_empty_keyring">Brak kluczy do zapisania w kopii zapasowej</string>
+    <string name="d_backup_detail_unreadable_archive">nieczytelne archiwum</string>
+    <string name="d_backup_detail_empty_archive">puste archiwum</string>
+    <string name="d_backup_detail_no_keys">w kopii zapasowej nie znaleziono kluczy</string>
+    <string name="d_backup_detail_integrity">kontrola integralności nie powiodła się</string>
+    <string name="d_restore_unreadable_block">nieczytelny blok klucza</string>
+    <!-- ── Restore summary clauses. Each clause carries its OWN leading separator so a
+         locale can choose its own punctuation; the added clause never has one. ── -->
+    <plurals name="d_restore_summary_added">
+        <item quantity="one">dodano: %1$d</item>
+        <item quantity="few">dodano: %1$d</item>
+        <item quantity="many">dodano: %1$d</item>
+        <item quantity="other">dodano: %1$d</item>
+    </plurals>
+    <plurals name="d_restore_summary_upgraded">
+        <item quantity="one">, uzupełniono do pary kluczy: %1$d</item>
+        <item quantity="few">, uzupełniono do par kluczy: %1$d</item>
+        <item quantity="many">, uzupełniono do par kluczy: %1$d</item>
+        <item quantity="other">, uzupełniono do par kluczy: %1$d</item>
+    </plurals>
+    <plurals name="d_restore_summary_updated">
+        <item quantity="one">, zaktualizowano: %1$d</item>
+        <item quantity="few">, zaktualizowano: %1$d</item>
+        <item quantity="many">, zaktualizowano: %1$d</item>
+        <item quantity="other">, zaktualizowano: %1$d</item>
+    </plurals>
+    <plurals name="d_restore_summary_unchanged">
+        <item quantity="one">, już aktualne: %1$d</item>
+        <item quantity="few">, już aktualne: %1$d</item>
+        <item quantity="many">, już aktualne: %1$d</item>
+        <item quantity="other">, już aktualne: %1$d</item>
+    </plurals>
+    <plurals name="d_restore_summary_failed">
+        <item quantity="one">, nie udało się przywrócić: %1$d</item>
+        <item quantity="few">, nie udało się przywrócić: %1$d</item>
+        <item quantity="many">, nie udało się przywrócić: %1$d</item>
+        <item quantity="other">, nie udało się przywrócić: %1$d</item>
+    </plurals>
+    <!-- ── Export/restore dialogs. The merge-report section labels reuse the Android
+         restore_* keys verbatim. ── -->
+    <string name="d_backup_export_title">Utwórz kopię zapasową pęku kluczy</string>
+    <string name="d_backup_export_intro">Cała zawartość Twojego pęku kluczy. Klucze prywatne pozostają chronione własnymi hasłami. Cały plik jest zabezpieczony tym kodem odzyskiwania:</string>
+    <string name="d_backup_code_copied">Skopiowano kod odzyskiwania</string>
+    <string name="d_backup_reenter_warning">Zapisz go na kartce lub w menedżerze haseł. Bez niego nie da się otworzyć kopii zapasowej. Wpisz go ponownie, aby kontynuować:</string>
+    <string name="d_backup_save_action">Zapisz kopię zapasową…</string>
+    <string name="d_backup_saved_status">Zapisano kopię zapasową: %1$s</string>
+    <string name="d_backup_failed">Tworzenie kopii zapasowej nie powiodło się</string>
+    <string name="d_backup_save_dialog_title">Zapisz kopię zapasową</string>
+    <string name="d_restore_title">Przywróć z kopii zapasowej</string>
+    <string name="d_restore_choose_file">Wybierz plik kopii zapasowej…</string>
+    <string name="d_restore_kind_pgpony">Kopia zapasowa PGPony</string>
+    <string name="d_restore_kind_okc">Kopia zapasowa OpenKeychain</string>
+    <string name="d_restore_code_label_okc">Kod kopii zapasowej (9×4 cyfry)</string>
+    <string name="d_restore_note">Przywracanie nigdy nie nadpisuje klucza prywatnego, który już masz.</string>
+    <string name="d_restore_done_status">Przywrócono: %1$s</string>
+    <string name="d_restore_status">Przywracanie: %1$s</string>
+    <string name="d_restore_failed">Przywracanie nie powiodło się</string>
+    <string name="d_restore_open_dialog_title">Wybierz kopię zapasową</string>
+    <!-- ═══ Batch 2: key-server dialogs + keyring screen (D11b) ═══ -->
+    <!-- ── Key-server search. The query label, the Search button and its in-progress
+         label come from the Android layer; only desktop-specific copy is minted here. ── -->
+    <string name="d_search_servers_title">Szukaj na serwerach kluczy</string>
+    <string name="d_search_lookup_order">Kolejność wyszukiwania: WKD (domena pocztowa odbiorcy) → skonfigurowane serwery → keys.openpgp.org.</string>
+    <string name="d_search_none">Nie znaleziono klucza (WKD, skonfigurowane serwery, keys.openpgp.org).</string>
+    <string name="d_search_unparseable">(nie do odczytania)</string>
+    <string name="d_search_failed">Wyszukiwanie nie powiodło się: %1$s</string>
+    <string name="d_search_found_via">Znaleziono przez: %1$s</string>
+    <string name="d_search_trust_warning">Zaimportowany klucz otrzymuje poziom zaufania NIEZNANY. Zweryfikuj odcisk klucza z jego właścicielem, zanim zaczniesz na nim polegać.</string>
+    <string name="d_search_again">Szukaj ponownie</string>
+    <string name="d_common_import">Zaimportuj</string>
+    <!-- ── Publish. Each outcome is a WHOLE sentence: the server label leads in English
+         but not in every locale, so the label is an argument rather than a prefix. ── -->
+    <string name="d_publish_title">Opublikuj klucz publiczny</string>
+    <string name="d_publish_no_servers">Brak serwerów z włączonym publikowaniem. Włącz je dla wybranego serwera w: Ustawienia → Sieć.</string>
+    <string name="d_publish_may_not_accept">Może nie przyjmować kluczy %1$s</string>
+    <string name="d_publish_warning">Przesyłany jest tylko klucz PUBLICZNY. Serwery kluczy to publiczne, trwałe katalogi, więc publikację trudno cofnąć.</string>
+    <string name="d_publish_verify_one">Wiadomości weryfikacyjne zostaną wysłane na adres %1$s. Jeśli to nie Twój adres, kliknij „Nie teraz”.</string>
+    <string name="d_publish_verify_many">Jeśli któryś adres w tym kluczu nie jest Twój, kliknij „Nie teraz”.</string>
+    <string name="d_publish_in_progress">Publikowanie…</string>
+    <string name="d_publish_outcome_ok">%1$s: opublikowano ✓</string>
+    <string name="d_publish_outcome_pending">. Wiadomość weryfikacyjną wysłano na adres %1$s (kliknij zawarty w niej link, aby klucz można było wyszukać po adresie e-mail)</string>
+    <string name="d_publish_outcome_rejected">%1$s: odrzucono (HTTP %2$d). Ten serwer prawdopodobnie nie przyjmuje kluczy %3$s.</string>
+    <string name="d_publish_outcome_failed">%1$s: niepowodzenie (%2$s)</string>
+    <!-- ── Keyring screen. Sort-mode labels are keys held by the SortMode enum — an enum
+         entry is a compile-time constant and cannot hold a translated string. ── -->
+    <string name="d_keyring_search_servers">Szukaj na serwerach kluczy…</string>
+    <string name="d_keyring_paste_armor">Wklej blok w opakowaniu ASCII…</string>
+    <string name="d_keyring_import_file">Z pliku…</string>
+    <string name="d_keyring_import_qr">Z obrazu z kodem QR…</string>
+    <string name="d_keyring_search_placeholder">Szukaj: nazwa, e-mail, odcisk klucza</string>
+    <string name="d_keyring_sort_label">Sortowanie: %1$s</string>
+    <string name="d_keyring_sort_recent">Ostatnie</string>
+    <string name="d_keyring_sort_name">Nazwa</string>
+    <string name="d_keyring_sort_algorithm">Algorytm</string>
+    <string name="d_keyring_empty_title">Brak kluczy</string>
+    <string name="d_keyring_empty_body">Wygeneruj parę kluczy, zaimportuj plik klucza (.asc, .gpg) lub wklej blok w opakowaniu ASCII.</string>
+    <string name="d_keyring_no_matches_title">Brak dopasowań</string>
+    <string name="d_keyring_no_matches_body">Nic w Twoim pęku kluczy nie pasuje do „%1$s”. Szukaj po nazwie, adresie e-mail lub dowolnej części odcisku klucza.</string>
+    <string name="d_keyring_clear_search">Wyczyść wyszukiwanie</string>
+    <string name="d_keyring_section_mine_empty">Brak par kluczy. Wygeneruj parę, zaimportuj klucz prywatny lub sparuj klucz sprzętowy.</string>
+    <string name="d_keyring_section_public_empty">Brak kluczy publicznych. Zaimportuj czyjś klucz publiczny, aby szyfrować dla tej osoby lub weryfikować jej podpisy.</string>
+    <string name="d_keyring_section_no_matches">Nic w tej sekcji nie pasuje do wyszukiwania.</string>
+    <string name="d_keyring_err_no_public_armor_for">Brak zapisanego klucza publicznego w opakowaniu ASCII dla: %1$s</string>
+    <string name="d_keyring_qr_none_found">Nie znaleziono kodu QR w pliku %1$s</string>
+    <string name="d_keyring_qr_not_a_key">Ten kod QR nie jest kluczem OpenPGP</string>
+    <string name="d_keyring_delete_secret_warning">\n\nDotyczy to także klucza PRYWATNEGO. Bez kopii zapasowej zaszyfrowanych dla niego wiadomości nie da się już odczytać.</string>
+    <string name="d_keyring_cd_copy_public">Kopiuj klucz publiczny</string>
+    <string name="d_keyring_cd_delete">Usuń klucz</string>
+    <string name="d_keyring_meta_line">Utworzono %1$s%2$s · Identyfikator klucza %3$s</string>
+    <string name="d_keyring_meta_expires"> · Wygasa %1$s</string>
+    <string name="d_keyring_import_file_dialog">Zaimportuj plik klucza</string>
+    <string name="d_keyring_qr_dialog">Wybierz obraz z kodem QR</string>
+    <plurals name="d_keyring_key_count">
+        <item quantity="one">%1$d klucz</item>
+        <item quantity="few">%1$d klucze</item>
+        <item quantity="many">%1$d kluczy</item>
+        <item quantity="other">%1$d kluczy</item>
+    </plurals>
+    <plurals name="d_keyring_match_count">
+        <item quantity="one">%1$d dopasowanie</item>
+        <item quantity="few">%1$d dopasowania</item>
+        <item quantity="many">%1$d dopasowań</item>
+        <item quantity="other">%1$d dopasowań</item>
+    </plurals>
+    <!-- ═══ Batch 2: file crypto outcomes (D11b) ═══ -->
+    <!-- ── FileOutcome.detail — every one of these is shown verbatim in the results list,
+         so they are whole sentences rather than assembled fragments. ── -->
+    <string name="d_file_err_recipient_ring">Nie udało się wczytać kluczy odbiorców: %1$s</string>
+    <string name="d_file_err_signing_key">Nie udało się wczytać klucza do podpisywania: %1$s</string>
+    <string name="d_file_signed_suffix">, podpisano</string>
+    <string name="d_file_err_encrypt">Szyfrowanie nie powiodło się</string>
+    <string name="d_file_err_decrypt">Odszyfrowywanie nie powiodło się</string>
+    <string name="d_file_sig_written">Zapisano podpis oddzielony</string>
+    <string name="d_file_sig_written_card">Zapisano podpis oddzielony (klucz sprzętowy)</string>
+    <string name="d_file_err_sign">Podpisywanie nie powiodło się</string>
+    <string name="d_file_err_card_sign">Podpisywanie na karcie nie powiodło się</string>
+    <string name="d_file_err_card_decrypt">Odszyfrowywanie na karcie nie powiodło się</string>
+    <plurals name="d_file_encrypted_to">
+        <item quantity="one">Zaszyfrowano dla %1$d odbiorcy</item>
+        <item quantity="few">Zaszyfrowano dla %1$d odbiorców</item>
+        <item quantity="many">Zaszyfrowano dla %1$d odbiorców</item>
+        <item quantity="other">Zaszyfrowano dla %1$d odbiorców</item>
+    </plurals>
+    <plurals name="d_file_encrypted_to_card">
+        <item quantity="one">Zaszyfrowano dla %1$d odbiorcy, podpisano (klucz sprzętowy)</item>
+        <item quantity="few">Zaszyfrowano dla %1$d odbiorców, podpisano (klucz sprzętowy)</item>
+        <item quantity="many">Zaszyfrowano dla %1$d odbiorców, podpisano (klucz sprzętowy)</item>
+        <item quantity="other">Zaszyfrowano dla %1$d odbiorców, podpisano (klucz sprzętowy)</item>
+    </plurals>
+    <plurals name="d_file_decrypted_bundle">
+        <item quantity="one">Odszyfrowano pakiet → %1$d plik</item>
+        <item quantity="few">Odszyfrowano pakiet → %1$d pliki</item>
+        <item quantity="many">Odszyfrowano pakiet → %1$d plików</item>
+        <item quantity="other">Odszyfrowano pakiet → %1$d plików</item>
+    </plurals>
+    <plurals name="d_file_decrypted_bundle_card">
+        <item quantity="one">Odszyfrowano pakiet (klucz sprzętowy) → %1$d plik</item>
+        <item quantity="few">Odszyfrowano pakiet (klucz sprzętowy) → %1$d pliki</item>
+        <item quantity="many">Odszyfrowano pakiet (klucz sprzętowy) → %1$d plików</item>
+        <item quantity="other">Odszyfrowano pakiet (klucz sprzętowy) → %1$d plików</item>
+    </plurals>
+    <plurals name="d_file_decrypted_bytes">
+        <item quantity="one">Odszyfrowano %1$d bajt</item>
+        <item quantity="few">Odszyfrowano %1$d bajty</item>
+        <item quantity="many">Odszyfrowano %1$d bajtów</item>
+        <item quantity="other">Odszyfrowano %1$d bajtów</item>
+    </plurals>
+    <plurals name="d_file_decrypted_bytes_card">
+        <item quantity="one">Odszyfrowano %1$d bajt (klucz sprzętowy)</item>
+        <item quantity="few">Odszyfrowano %1$d bajty (klucz sprzętowy)</item>
+        <item quantity="many">Odszyfrowano %1$d bajtów (klucz sprzętowy)</item>
+        <item quantity="other">Odszyfrowano %1$d bajtów (klucz sprzętowy)</item>
+    </plurals>
+    <!-- ── The signature note appended to a decrypt outcome. It carries its OWN leading
+         separator; the XML reader does not trim, so the leading spaces here are load-bearing.
+         ja uses a full-width middle dot and full-width parentheses. ── -->
+    <string name="d_file_sig_verified"> · podpis ZWERYFIKOWANY</string>
+    <string name="d_file_sig_unheld"> · podpisano kluczem, którego nie ma w pęku kluczy</string>
+    <string name="d_file_sig_id_suffix"> (%1$s)</string>
+    <!-- ── Detached-signature verification outcomes. ── -->
+    <string name="d_file_verify_ok">Podpis ZWERYFIKOWANY: %1$s &lt;%2$s&gt; · %3$s</string>
+    <string name="d_file_verify_invalid">Podpis NIEPOPRAWNY: zawartość nie zgadza się z podpisem</string>
+    <string name="d_file_verify_unknown_signer">Podpisano kluczem, którego nie ma w pęku kluczy</string>
+    <string name="d_file_verify_unsigned">Nie znaleziono podpisu</string>
+    <string name="d_file_err_verify">Weryfikacja nie powiodła się</string>
+    <!-- ── Settings · Updates (D13) ─────────────────────────────────────── -->
+    <string name="d_settings_section_updates">Aktualizacje</string>
+    <string name="d_settings_updates_note">Domyślnie wyłączone. Po włączeniu PGPony raz dziennie sprawdza na pgpony.app, czy jest nowsza wersja. Nie są wysyłane żadne dane o Tobie ani Twoich kluczach, a ustawienie serwera proxy jest respektowane.</string>
+    <string name="d_settings_updates_idle">Jeszcze nie sprawdzono.</string>
+    <string name="d_settings_updates_checking">Sprawdzanie…</string>
+    <string name="d_settings_updates_current">Masz najnowszą wersję.</string>
+    <string name="d_settings_updates_available">Dostępna jest wersja %1$s.</string>
+    <string name="d_settings_updates_failed">Nie udało się połączyć z pgpony.app.</string>
+    <string name="d_settings_updates_check_now">Sprawdź teraz</string>
+    <string name="d_settings_updates_download">Pobierz</string>
+    <string name="d_settings_updates_auto">Sprawdzaj automatycznie raz dziennie</string>
+    <!-- ── Cards · PC/SC diagnostics (1.0.1) ───────────────────────────── -->
+    <string name="d_cards_pcsc_error">Komunikat PC/SC: %1$s</string>
+    <!-- ── Settings · SSH agent (D15) + agent unlock prompt ── -->
+    <string name="d_settings_section_ssh_agent">Agent SSH</string>
+    <string name="d_settings_ssh_agent_note">Domyślnie wyłączone. Po włączeniu PGPony udostępnia Twoje klucze uwierzytelniania programowi ssh przez lokalne gniazdo, podobnie jak ssh-agent, ale z Twojego pęku kluczy. Nie przechowuje kluczy między żądaniami, a o hasło chronionego klucza pyta za każdym razem. W tym wydaniu tylko w systemach macOS i Linux.</string>
+    <string name="d_settings_ssh_agent_windows">W tym wydaniu agent SSH nie jest dostępny w systemie Windows. Systemowy ssh oczekuje nazwanego potoku, którego aplikacja jeszcze nie obsługuje.</string>
+    <string name="d_settings_ssh_agent_enable">Udostępniaj klucze uwierzytelniania programowi ssh</string>
+    <string name="d_settings_ssh_agent_error">Nie udało się uruchomić agenta: %1$s</string>
+    <string name="d_settings_ssh_agent_socket">SSH_AUTH_SOCK</string>
+    <string name="d_settings_ssh_agent_copy">Kopiuj</string>
+    <string name="d_agent_unlock_title">Odblokuj klucz do podpisywania</string>
+    <string name="d_agent_unlock_message">Program ssh poprosił PGPony o podpis kluczem %1$s, który jest chroniony hasłem.</string>
+    <string name="d_agent_unlock_field">Hasło</string>
+    <string name="d_agent_unlock_confirm">Odblokuj</string>
+    <string name="d_agent_unlock_cancel">Anuluj</string>
+    <!-- ── Files · folder encrypt / extract (D16) ── -->
+    <plurals name="d_file_folder_encrypted">
+        <item quantity="one">Zaszyfrowano folder dla %1$d odbiorcy</item>
+        <item quantity="few">Zaszyfrowano folder dla %1$d odbiorców</item>
+        <item quantity="many">Zaszyfrowano folder dla %1$d odbiorców</item>
+        <item quantity="other">Zaszyfrowano folder dla %1$d odbiorców</item>
+    </plurals>
+    <plurals name="d_file_folder_extracted">
+        <item quantity="one">Wypakowano folder → %1$d plik</item>
+        <item quantity="few">Wypakowano folder → %1$d pliki</item>
+        <item quantity="many">Wypakowano folder → %1$d plików</item>
+        <item quantity="other">Wypakowano folder → %1$d plików</item>
+    </plurals>
+    <!-- ── Files · progress + cancel (D17) ── -->
+    <string name="d_crypto_cancelling">Anulowanie…</string>
+    <string name="d_crypto_progress_bytes">%1$s z %2$s</string>
+    <string name="d_crypto_progress_bytes_indeterminate">Przetworzono: %1$s</string>
+    <string name="d_file_cancelled">Anulowano</string>
+    <!-- ── Settings · watch folders (D18) ── -->
+    <string name="d_settings_section_watch">Obserwowane foldery</string>
+    <string name="d_settings_watch_note">Domyślnie wyłączone. Po włączeniu PGPony obserwuje wskazane foldery i szyfruje każdy nowy plik dla wybranych odbiorców. Funkcja tylko szyfruje i używa wyłącznie kluczy publicznych, więc reguła działająca pod Twoją nieobecność nigdy nie potrzebuje hasła ani karty i w najgorszym razie może coś zaszyfrować. macOS, Linux i Windows.</string>
+    <string name="d_settings_watch_enable">Obserwuj poniższe foldery</string>
+    <string name="d_settings_watch_rules">Reguły</string>
+    <string name="d_settings_watch_no_rules">Brak reguł. Dodaj regułę, aby obserwować folder.</string>
+    <string name="d_settings_watch_rule_summary">Odbiorcy: %1$d → %2$s</string>
+    <string name="d_settings_watch_beside_source">obok pliku źródłowego</string>
+    <string name="d_settings_watch_rule_on">Włączona</string>
+    <string name="d_settings_watch_deletes">usuwa oryginał</string>
+    <string name="d_settings_watch_add_rule">Dodaj regułę</string>
+    <string name="d_settings_watch_recent">Ostatnia aktywność</string>
+    <string name="d_settings_watch_folder">Folder do obserwowania</string>
+    <string name="d_settings_watch_browse">Przeglądaj…</string>
+    <string name="d_settings_watch_glob">Dopasowanie (glob, np. *.pdf)</string>
+    <string name="d_settings_watch_output">Folder wyjściowy (opcjonalnie)</string>
+    <string name="d_settings_watch_no_recipients">Brak odbiorców, których można użyć. Najpierw zaimportuj klucz publiczny.</string>
+    <string name="d_settings_watch_armor">Wynik w opakowaniu ASCII (.asc)</string>
+    <string name="d_settings_watch_delete_original">Usuń oryginał po zaszyfrowaniu</string>
+    <string name="d_settings_watch_delete_warning">Oryginał zostanie usunięty bez możliwości cofnięcia. Pozostaw wyłączone, jeśli nie masz pewności.</string>
+    <string name="d_watch_notif_encrypted">Obserwowany folder: zaszyfrowano</string>
+    <string name="d_watch_notif_failed">Obserwowany folder: niepowodzenie</string>
+    <string name="d_crypto_add_folder">Dodaj folder…</string>
+    <!-- ── Cards · friendlier PC/SC diagnostics (D19) ── -->
+    <string name="d_cards_pcsc_no_service">Usługa kart inteligentnych nie jest uruchomiona.</string>
+    <string name="d_cards_pcsc_sharing">Z czytnika korzysta inny program. Zamknij go (na przykład GnuPG lub OpenSC) i wyszukaj ponownie.</string>
+    <string name="d_cards_pcsc_unknown">Usługa czytnika zgłosiła: %1$s.</string>
+    <string name="d_cards_pcsc_unknown_generic">Usługa czytnika zgłosiła problem.</string>
+    <string name="d_cards_keygen_algo_label">Typ klucza</string>
+    <!-- ── Cards · move key to card (D21) ── -->
+    <string name="d_cards_move_open">Przenieś klucz na kartę…</string>
+    <string name="d_cards_move_title">Przenieś klucz na kartę</string>
+    <string name="d_cards_move_warning">Ta operacja zapisuje istniejący klucz na karcie i nadpisuje gniazda kluczy karty. W odróżnieniu od klucza wygenerowanego na karcie ten klucz istniał już poza kartą, więc przechowuj kopię zapasową w bezpiecznym miejscu. PIN-y karty pozostają bez zmian.</string>
+    <string name="d_cards_move_pick_key">Klucz do przeniesienia</string>
+    <string name="d_cards_move_no_candidates">W Twoim pęku kluczy nie ma pary kluczy RSA z kluczem prywatnym. Najpierw wygeneruj lub zaimportuj taką parę.</string>
+    <string name="d_cards_move_passphrase">Hasło klucza (puste, jeśli brak)</string>
+    <string name="d_cards_move_format">Format importu</string>
+    <string name="d_cards_move_ack">Rozumiem, że ta operacja nadpisuje gniazda kluczy karty</string>
+    <string name="d_cards_move_confirm">Przenieś na kartę</string>
+    <string name="d_cards_move_done">Przeniesiono na kartę: %1$s</string>
+    <string name="d_cards_move_no_secret">Nie udało się wczytać części prywatnej klucza.</string>
+    <string name="d_err_recipient_unusable">Brak klucza, dla którego PGPony może szyfrować, więc niczego nie zaszyfrowano: %1$s</string>
+    <string name="d_file_sig_unconfirmed"> · podpisano, klucz niezweryfikowany</string>
+    <string name="d_file_sig_invalid"> · podpis NIEPOPRAWNY</string>
+    <string name="d_file_verify_ok_unconfirmed">Podpisano, klucz niezweryfikowany: %1$s &lt;%2$s&gt; · %3$s</string>
+    <string name="d_crypto_banner_decrypted_unconfirmed">Odszyfrowano · podpisano, klucz niezweryfikowany</string>
+    <string name="d_edit_err_public_only">Do tego potrzebny jest klucz prywatny, a w Twoim pęku kluczy jest tylko klucz publiczny.</string>
+    <string name="d_edit_err_card">Ten klucz znajduje się na kluczu sprzętowym, więc nie można go tutaj edytować.</string>
+    <string name="d_edit_err_last_encryption_subkey">To ostatni podklucz szyfrowania tego klucza. Bez niego nikt nie zaszyfruje niczego dla tego klucza.</string>
+    <string name="d_edit_err_subkey_not_found">Podklucza %1$s nie ma w tym kluczu.</string>
+    <string name="d_edit_err_primary_as_subkey">Klucza głównego nie można usunąć ani unieważnić jako podklucza.</string>
+    <string name="d_settings_protect_destructive_subtitle">Wymagaj wpisania %1$s przed usunięciem klucza, usunięciem podklucza lub identyfikatora użytkownika albo wyczyszczeniem wszystkich danych. Domyślnie włączone.</string>
+    <string name="d_keyring_recently_deleted_button">Ostatnio usunięte (%1$d)</string>
+    <string name="d_recycle_less_than_day">Pozostało mniej niż dzień</string>
+    <string name="d_status_moved_to_bin">Przeniesiono na listę „Ostatnio usunięte”: %1$s</string>
+    <string name="d_status_purged">Trwale zniszczono: %1$s</string>
+    <string name="d_status_bin_emptied">Opróżniono listę „Ostatnio usunięte”</string>
+    <plurals name="d_recycle_days_left">
+        <item quantity="one">Pozostał %1$d dzień</item>
+        <item quantity="few">Pozostały %1$d dni</item>
+        <item quantity="many">Pozostało %1$d dni</item>
+        <item quantity="other">Pozostało %1$d dni</item>
+    </plurals>
+    <!-- 3.0.0 stage 2b: Key Detail management, Clear All Data -->
+    <string name="d_edit_err_v6_subkey_type">Do klucza v6 można dodać tylko podklucze Ed25519 i X25519.</string>
+    <string name="d_edit_err_v4_mlkem768_only">Klucz v4 przyjmuje tylko postkwantowy podklucz ML-KEM-768. ML-KEM-1024 wymaga klucza v6.</string>
+    <string name="d_edit_err_pq_sign_needs_v6">Postkwantowy podklucz podpisywania wymaga klucza v6.</string>
+    <string name="d_keydetail_decrypt_with">Odszyfruj tym kluczem</string>
+    <string name="d_keydetail_last_backed_up">Ostatnia kopia zapasowa</string>
+    <string name="d_keydetail_notation_row">%1$s = %2$s</string>
+    <string name="d_keydetail_section_passphrase">Hasło</string>
+    <string name="d_keydetail_passphrase_on">Chroniony hasłem.</string>
+    <string name="d_keydetail_passphrase_off">Brak hasła. Na tym komputerze plik klucza chronią tylko uprawnienia do pliku, więc każdy, kto może korzystać z Twojego konta, może użyć klucza.</string>
+    <string name="d_keydetail_subkey_revoke_title">Unieważnij podklucz %1$s</string>
+    <string name="d_keydetail_subkey_revoke_body">Unieważnienie publikuje podpis, który informuje Twoich korespondentów, że po odświeżeniu Twojego klucza mają przestać używać tego podklucza. Tej operacji nie można cofnąć.</string>
+    <string name="d_settings_clear_ack1">Rozumiem, że wszystkie klucze zostaną zniszczone od razu, bez okresu na odzyskanie.</string>
+    <string name="d_settings_clear_countdown">%1$s (%2$d)</string>
+    <string name="d_settings_clear_done_body">Aplikacja PGPony zostanie teraz zamknięta. Przy następnym uruchomieniu zacznie od zera.</string>
+    <string name="d_settings_clear_key_row">• %1$s · %2$s</string>
+    <string name="d_settings_clear_scope_note">Usunięte zostaną też: wszystkie ustawienia PGPony (serwery kluczy, sieć, agent SSH, obserwowane foldery, magazyn haseł), reguły obserwowania i zapamiętany PIN karty. Folder magazynu haseł i pliki zapisane w innych miejscach pozostają nietknięte.</string>
+    <string name="d_status_userid_added">Dodano identyfikator użytkownika</string>
+    <string name="d_status_userid_revoked">Unieważniono identyfikator użytkownika</string>
+    <string name="d_status_userid_removed">Usunięto identyfikator użytkownika</string>
+    <string name="d_status_primary_userid">Zmieniono główny identyfikator użytkownika</string>
+    <string name="d_status_subkey_added">Dodano podklucz</string>
+    <string name="d_status_subkey_revoked">Unieważniono podklucz</string>
+    <string name="d_status_notations_saved">Zapisano adnotacje</string>
+    <!-- 3.0.0 stage 2c: Decrypt with, signing defaults -->
+    <string name="d_crypto_decrypt_with_any">Dowolny z moich kluczy</string>
+    <string name="d_crypto_signing_default_note">Podpisuje jako %1$s, czyli domyślny klucz do podpisywania dla tego klucza. Wpisz hasło tamtego klucza.</string>
+    <!-- 3.0.0 stage 3b: SSH agent -->
+    <string name="d_settings_ssh_agent_keys_note">Każdy klucz udostępnia swój najnowszy podklucz uwierzytelniania, który nie może jednocześnie podpisywać ani certyfikować: Ed25519, RSA lub ECDSA na krzywych NIST P-256, P-384 lub P-521, w tym klasyczny podklucz klucza postkwantowego. Dodaj taki podklucz na ekranie „Szczegóły klucza” albo podczas generowania klucza. Klucze RSA nadal odpowiadają na starsze żądanie ssh-rsa z SHA-1, jeśli serwer o nie poprosi.</string>
+    <!-- 3.0.0 stage 3d: import preview and link import -->
+    <string name="d_import_preview_title">Import klucza</string>
+    <string name="d_import_preview_none">W tym tekście nie znaleziono klucza.</string>
+    <string name="d_import_preview_meta">%1$s · %2$s</string>
+    <string name="d_import_preview_in_keyring">Już jest w Twoim pęku kluczy. Import doda wszystko, co nowe.</string>
+    <string name="d_import_link_title">Import z linku</string>
+    <string name="d_keyring_import_link">Z linku…</string>
+    <!-- 3.0.0 stage 4a: encrypt surfaces, armor comment -->
+    <string name="d_crypto_recipient_secondary">%1$s · %2$s</string>
+    <string name="d_crypto_subkey_option">%1$s · %2$s · %3$s</string>
+    <string name="d_crypto_subkey_option_auto">%1$s · %2$s · %3$s · %4$s</string>
+    <string name="d_settings_section_armor_comment">Komentarz opakowania ASCII</string>
+    <string name="d_settings_armor_comment_note">Wiersz Comment w wyniku w opakowaniu ASCII. Dotyczy aplikacji, polecenia pgpony, nakładki podpisywania dla git i obserwowanych folderów.</string>
+    <!-- 3.0.0 stage 4b: session policy -->
+    <string name="d_settings_section_session">Sesja</string>
+    <string name="d_settings_session_note">Jak długo PGPony przechowuje w pamięci hasło klucza lub PIN karty po ich wpisaniu. Jedno ustawienie obejmuje aplikację, agenta SSH i podpisywanie dla git przez pgpony-gpg. Nic nie jest zapisywane na dysku, a zamknięcie PGPony usuwa wszystko z pamięci.</string>
+    <string name="d_session_until_screen_locks">Do zablokowania ekranu</string>
+    <string name="d_session_held_until_locked">Hasło zapamiętane do zablokowania ekranu albo do czasu wyczyszczenia.</string>
+    <string name="d_session_lock_unsupported">PGPony nie widzi blokady ekranu na tym komputerze, więc zapamiętane sekrety pozostają do czasu ich wyczyszczenia albo zamknięcia aplikacji.</string>
+    <string name="d_session_pin_held">PIN karty zapamiętany.</string>
+    <string name="d_cards_pin_cache_follows">Przechowywany przez czas sesji ustawiony w Ustawieniach: %1$s.</string>
+    <string name="d_crypto_pass_remembered">Zapamiętane na tę sesję. Pozostaw puste, aby go użyć.</string>
+    <string name="d_shim_unlock_message">Program git poprosił PGPony o podpis kluczem %1$s, który jest chroniony hasłem.</string>
+    <!-- 3.0.0 stage 5b: GnuPG import -->
+    <string name="d_gnupg_import_button">Z GnuPG…</string>
+    <string name="d_gnupg_title">Import z GnuPG</string>
+    <string name="d_gnupg_home">Katalog domowy GnuPG: %1$s</string>
+    <string name="d_gnupg_choose_folder">Wybierz folder…</string>
+    <string name="d_gnupg_no_home">W tym folderze nie znaleziono pęku kluczy GnuPG. Wybierz folder, który zawiera plik pubring.kbx.</string>
+    <string name="d_gnupg_counts">Klucze publiczne: %1$d, klucze prywatne: %2$d</string>
+    <string name="d_gnupg_counts_public">Klucze publiczne: %1$d</string>
+    <string name="d_gnupg_gpg_found">Używany program: %1$s</string>
+    <string name="d_gnupg_gpg_missing">Nie znaleziono programu gpg, więc nie można odczytać kluczy prywatnych. Klucze publiczne i zaufanie nadal można zaimportować.</string>
+    <string name="d_gnupg_sandboxed">PGPony działa w piaskownicy i nie może uruchomić programu gpg. Klucze publiczne i zaufanie nadal można zaimportować.</string>
+    <string name="d_gnupg_opt_trust">Przenieś zaufanie (absolutne i pełne)</string>
+    <string name="d_gnupg_opt_secret">Zaimportuj klucze prywatne (gpg zapyta o każde hasło)</string>
+    <string name="d_gnupg_card_skipped">%1$s: na karcie inteligentnej, pominięto. Zamiast tego dodaj kartę w zakładce „Klucze sprzętowe”.</string>
+    <string name="d_gnupg_stub_skipped">%1$s: brak części prywatnej w tym pęku kluczy, pominięto.</string>
+    <string name="d_gnupg_secret_failed">%1$s: nie udało się wyeksportować (%2$s).</string>
+    <string name="d_gnupg_secret_not_imported">%1$s: gpg wyeksportował klucz, ale nie udało się go zaimportować.</string>
+    <string name="d_gnupg_import">Zaimportuj</string>
+    <string name="d_gnupg_done">%1$s. Klucze z podniesionym zaufaniem: %2$d. Zaimportowane klucze prywatne: %3$d.</string>
+    <string name="d_gnupg_readonly_note">PGPony tylko odczytuje dane GnuPG i nigdy ich nie zmienia. Zaufanie w PGPony jest wyłącznie podnoszone, nigdy obniżane.</string>
+    <!-- 3.0.0 (5d-3): a signature or decryption with a weak key (RSA under 2048 bits, DSA, ElGamal). -->
+    <string name="d_sig_weak_suffix"> · słaby klucz do podpisywania (%1$s)</string>
+    <string name="d_decrypt_weak_suffix"> · otwarto słabym kluczem (%1$s)</string>
+    <!-- 3.0.0 (F1): pair with another computer. -->
+    <string name="d_pair_menu">Sparuj z innym komputerem…</string>
+    <string name="d_pair_button">Sparuj z innym komputerem</string>
+    <string name="d_pair_title">Sparuj z innym komputerem</string>
+    <string name="d_pair_intro">Przenoś klucze lub pełną kopię zapasową między dwoma komputerami w tej samej sieci. Jeden komputer czeka, drugi się łączy, a Ty porównujesz kod na obu ekranach. Po zamknięciu tego okna nic nie zostaje zachowane.</string>
+    <string name="d_pair_host">Zaczekaj na drugi komputer</string>
+    <string name="d_pair_join">Połącz z drugim komputerem</string>
+    <string name="d_pair_host_waiting">Na drugim komputerze wybierz „Połącz z drugim komputerem” i wpisz ten adres:</string>
+    <string name="d_pair_host_closes">To okno pozostaje otwarte do %1$s.</string>
+    <string name="d_pair_firewall">Jeśli zapora sieciowa zapyta, zezwól PGPony na przyjmowanie połączeń, gdy to okno jest otwarte.</string>
+    <string name="d_pair_copy_invite">Kopiuj zaproszenie</string>
+    <string name="d_pair_invite_note">Zamiast wpisywać adres, druga strona może zeskanować ten kod QR albo wkleić zaproszenie. Oba sposoby sprawdzają też, czy połączenie dotarło do tego komputera.</string>
+    <string name="d_pair_bad_invite">Nie można odczytać tego zaproszenia. Sprawdź, czy zostało skopiowane w całości, albo wpisz adres.</string>
+    <string name="d_pair_no_address">Ten komputer nie ma adresu sieciowego, z którym mógłby się połączyć inny komputer.</string>
+    <string name="d_pair_join_intro">Na drugim komputerze wybierz „Zaczekaj na drugi komputer”. Potem wpisz wyświetlony tam adres.</string>
+    <string name="d_pair_join_label">Adres wyświetlony na drugim komputerze</string>
+    <string name="d_pair_bad_address">Wpisz adres i port dokładnie tak, jak są wyświetlone, na przykład 192.168.1.20:49152.</string>
+    <string name="d_pair_connect">Połącz</string>
+    <string name="d_pair_compare_body">Czy drugi komputer pokazuje ten sam kod? Jeśli kody się różnią, ktoś może znajdować się między komputerami. Wybierz „Inny kod” i zacznij od nowa.</string>
+    <string name="d_pair_codes_match">Ten sam kod</string>
+    <string name="d_pair_codes_differ">Inny kod</string>
+    <string name="d_pair_waiting_other">Oczekiwanie na drugi komputer…</string>
+    <string name="d_pair_paired_with">Sparowano z komputerem %1$s</string>
+    <string name="d_pair_paired_unnamed">Sparowano z drugim komputerem</string>
+    <string name="d_pair_send_heading">Wyślij na drugi komputer</string>
+    <string name="d_pair_group_keypairs">Pary kluczy</string>
+    <string name="d_pair_group_public">Klucze publiczne</string>
+    <string name="d_pair_group_backup">Wszystko</string>
+    <string name="d_pair_item_backup">Pełna kopia zapasowa</string>
+    <string name="d_pair_transfer_pass_note">Niektóre wybrane pary kluczy nie mają hasła. Zostaną przesłane pod ochroną tego hasła transferu, a drugi komputer będzie go potrzebować, aby ich użyć.</string>
+    <string name="d_pair_transfer_pass">Hasło transferu</string>
+    <string name="d_pair_transfer_pass_repeat">Powtórz hasło transferu</string>
+    <string name="d_pair_send">Wyślij</string>
+    <string name="d_pair_waiting_answer">Oczekiwanie na akceptację drugiego komputera…</string>
+    <string name="d_pair_sending">Wysyłanie: %1$s…</string>
+    <string name="d_pair_receiving">Odbieranie: %1$s, %2$d%%</string>
+    <string name="d_pair_backup_code_tell">Przekaż ten kod odzyskiwania użytkownikowi drugiego komputera. Jest potrzebny, aby otworzyć tam kopię zapasową.</string>
+    <string name="d_pair_incoming_heading">Komputer %1$s chce wysłać:</string>
+    <string name="d_pair_incoming_heading_unnamed">Drugi komputer chce wysłać:</string>
+    <string name="d_pair_kind_keypair">%1$s (para kluczy)</string>
+    <string name="d_pair_kind_public">%1$s (klucz publiczny)</string>
+    <string name="d_pair_backup_code_label">Kod odzyskiwania wyświetlony na drugim komputerze</string>
+    <string name="d_pair_accept">Zaakceptuj wybrane</string>
+    <string name="d_pair_decline">Odrzuć</string>
+    <string name="d_pair_declined">Drugi komputer odrzucił transfer.</string>
+    <string name="d_pair_result_ok">%1$s: %2$s</string>
+    <string name="d_pair_result_failed">%1$s: nie zaimportowano (%2$s)</string>
+    <string name="d_pair_sent_ok">%1$s: odebrano na drugim komputerze</string>
+    <string name="d_pair_end">Zakończ sesję</string>
+    <string name="d_pair_ended">Sesja się zakończyła. Klucze tej sesji zostały wymazane.</string>
+    <string name="d_pair_again">Zacznij od nowa</string>
+    <string name="d_pair_fail_refused">Drugi komputer zgłosił, że kody się różnią. Niczego nie sparowano.</string>
+    <string name="d_pair_fail_you_refused">Wybrano „Inny kod”, więc niczego nie sparowano. Jeśli to nie było zamierzone, sprawdź, czy nikt inny nie korzysta z Twojej sieci, i zacznij od nowa.</string>
+    <string name="d_pair_fail_handshake">Nie udało się zweryfikować parowania. Niczego nie sparowano, zacznij od nowa.</string>
+    <string name="d_pair_fail_timeout">Drugi komputer przestał odpowiadać.</string>
+    <string name="d_pair_fail_version">Na drugim komputerze działa wersja PGPony, która paruje inaczej. Zaktualizuj aplikację na obu komputerach i zacznij od nowa.</string>
+    <string name="d_pair_fail_protocol">Druga strona nie jest oknem parowania PGPony albo wysłała coś nieoczekiwanego.</string>
+    <string name="d_pair_fail_closed">Połączenie zostało utracone.</string>
+    <string name="d_pair_err_window_expired">Okno parowania zamknęło się, zanim połączył się inny komputer.</string>
+    <string name="d_pair_err_export">Nie udało się wyeksportować: %1$s.</string>
+    <string name="d_pair_err_needs_passphrase">Element %1$s nie ma hasła. Aby go wysłać, wpisz hasło transferu.</string>
+    <string name="d_pair_err_too_large">Element %1$s jest za duży, aby go wysłać.</string>
+    <string name="d_pair_err_import">Nie udało się zaimportować: %1$s.</string>
+    <string name="d_pair_err_backup_code">Wpisz kod odzyskiwania wyświetlony na drugim komputerze.</string>
+    <!-- 3.0.0: the keyring's Import menu. -->
+    <string name="d_keyring_import_menu">Zaimportuj</string>
+    <string name="d_pair_other_addresses">Inne adresy (%1$d)</string>
+    <string name="d_pair_other_addresses_hide">Ukryj inne adresy</string>
+    <string name="d_pair_other_addresses_note">Wypróbuj je, jeśli drugi komputer nie może się połączyć, na przykład gdy jest maszyną wirtualną na tym komputerze albo korzysta z innej karty sieciowej.</string>
+    <!-- 3.0.0 security fixes: verification, files, key storage, GnuPG import, IPC, pairing -->
+    <string name="d_file_note_beyond_decrypt_limit"> · większy, niż PGPony może odszyfrować (%1$s); gpg może go otworzyć</string>
+    <string name="d_file_err_text_too_large">Ten plik tekstowy jest za duży, aby go tutaj otworzyć. Zapisz samą zaszyfrowaną wiadomość jako plik .asc i spróbuj ponownie.</string>
+    <string name="d_file_err_no_space">Za mało wolnego miejsca na dysku, aby wypakować ten folder.</string>
+    <string name="d_file_err_card_too_large">Ten plik jest za duży, aby odszyfrować go kluczem sprzętowym.</string>
+    <string name="d_watch_err_too_large">Nie zaszyfrowano: plik jest większy, niż PGPony może odszyfrować (%1$s), a ta reguła usuwa oryginały.</string>
+    <string name="d_watch_err_changed">Nie zaszyfrowano: plik został zastąpiony lub zmieniony w trakcie otwierania.</string>
+    <string name="d_watch_err_linked">Nie zaszyfrowano: plik ma jeszcze jedno dowiązanie twarde, więc może pochodzić z innego miejsca.</string>
+    <string name="d_crypto_banner_decrypted_card_unconfirmed">Odszyfrowano na karcie · podpisano, klucz niezweryfikowany</string>
+    <string name="d_crypto_banner_decrypted_card_rejected">Odszyfrowano na karcie · podpisu NIE zaakceptowano: %1$s</string>
+    <string name="d_crypto_banner_decrypted_rejected">Odszyfrowano · podpisu NIE zaakceptowano: %1$s</string>
+    <string name="d_crypto_banner_rejected">Podpisu NIE zaakceptowano: %1$s</string>
+    <string name="d_file_sig_rejected"> · podpisu nie zaakceptowano (%1$s)</string>
+    <string name="d_sig_reason_revoked">klucz do podpisywania jest unieważniony</string>
+    <string name="d_sig_reason_expired_key">klucz do podpisywania już wtedy wygasł</string>
+    <string name="d_sig_reason_expired_sig">podpis wygasł</string>
+    <string name="d_sig_reason_not_signing">klucz nie może służyć do podpisywania</string>
+    <string name="d_sig_reason_not_valid">klucz do podpisywania nie był ważny w chwili składania podpisu</string>
+    <string name="d_sig_reason_weak">użyto algorytmu lub klucza, którego PGPony już nie akceptuje</string>
+    <string name="d_sig_reason_mismatch">zawartość nie zgadza się z podpisem</string>
+    <string name="d_session_lock_unconfirmed">PGPony nie może jeszcze potwierdzić blokady ekranu na tym komputerze, więc zapamiętane sekrety są przechowywane najwyżej przez %1$s. W systemie Linux zmieni się to, gdy Twoje środowisko graficzne zgłosi blokadę.</string>
+    <string name="d_settings_section_git_signing">Podpisywanie dla git</string>
+    <string name="d_settings_git_signing_note">Domyślnie wyłączone. Gdy ta opcja jest włączona, pgpony-gpg prosi to okno o podpisywanie commitów, tagów i certyfikatów push w git kluczem chronionym hasłem. PGPony niczego innego w ten sposób nie podpisuje, prosi o hasło, chyba że wpisano je już wcześniej w tej sesji przy podpisywaniu, i pokazuje powiadomienie o każdym podpisie. Klucze bez hasła podpisują w samym pgpony-gpg.</string>
+    <string name="d_settings_git_signing_enable">Podpisuj dla git kluczami chronionymi hasłem</string>
+    <string name="d_settings_git_signing_not_running">Podpisywanie dla git jest włączone, ale nie udało się go uruchomić. Uruchom PGPony ponownie, aby spróbować jeszcze raz.</string>
+    <string name="d_shim_unlock_object">Program git poprosił, aby aplikacja PGPony podpisała %1$s, a do tego potrzebne jest hasło klucza.</string>
+    <string name="d_shim_what">%1$s kluczem %2$s</string>
+    <string name="d_shim_object_commit">commit „%1$s”</string>
+    <string name="d_shim_object_tag">tag %1$s</string>
+    <string name="d_shim_object_push">certyfikat push</string>
+    <string name="d_shim_signed_title">Podpisano dla git</string>
+    <string name="d_shim_signed_body">Aplikacja PGPony podpisała %1$s.</string>
+    <string name="d_instance_not_answering">Aplikacja PGPony jest już uruchomiona, ale nie odpowiedziała. Przejdź do jej okna albo zamknij ją i otwórz plik ponownie.</string>
+    <string name="d_import_summary_needs_passphrase">, oczekiwanie na hasło klucza prywatnego dla: %1$s</string>
+    <string name="d_import_summary_secret_refused">, klucza prywatnego nie dodano, bo nie udało się potwierdzić, że należy do: %1$s</string>
+    <string name="d_secret_upgrade_title">Dodaj klucz prywatny</string>
+    <string name="d_secret_upgrade_body">To klucz prywatny dla kontaktu %1$s, który jest już w Twoim pęku kluczy. Wpisz hasło klucza, aby go dodać. PGPony doda go tylko wtedy, gdy hasło go odblokuje, a klucz naprawdę należy do tego kontaktu.</string>
+    <string name="d_secret_upgrade_passphrase">Hasło tego klucza</string>
+    <string name="d_secret_upgrade_add">Dodaj klucz</string>
+    <string name="d_secret_upgrade_skip">Pomiń</string>
+    <string name="d_secret_upgrade_wrong">To hasło nie odblokowuje tego klucza.</string>
+    <string name="d_status_secret_added">Dodano klucz prywatny dla %1$s</string>
+    <string name="d_status_secret_refused">Klucz prywatny dla %1$s nie należy do tego kontaktu i nie został dodany</string>
+    <string name="d_status_secret_skipped">Nie dodano klucza prywatnego dla %1$s</string>
+    <string name="d_settings_autorefresh_note">Gdy ta opcja jest włączona, PGPony mniej więcej raz dziennie wysyła odcisk każdego klucza z Twojego pęku kluczy do każdego serwera kluczy włączonego do wyszukiwania, przez serwer proxy, jeśli jest ustawiony. W nowych instalacjach wyłączone.</string>
+    <string name="d_gnupg_continue">Kontynuuj</string>
+    <string name="d_gnupg_continue_hint">Wybierz „Kontynuuj”, aby odczytać klucze prywatne i zaufanie za pomocą gpg. Na razie nic nie jest importowane.</string>
+    <string name="d_gnupg_other_folder">To nie jest Twój katalog domowy GnuPG, więc PGPony odczytuje jego pliki bez uruchamiania gpg. Można zaimportować klucze publiczne i zaufanie, ale nie klucze prywatne.</string>
+    <string name="d_gnupg_gpg_not_working">Program gpg w lokalizacji %1$s nie zadziałał, więc zamiast tego aplikacja PGPony odczytała pliki.</string>
+    <string name="d_gnupg_trust_title">Zaufanie do przeniesienia</string>
+    <string name="d_gnupg_trust_none">Brak zaufania do przeniesienia.</string>
+    <string name="d_gnupg_trust_item">%1$s (%2$s): %3$s</string>
+    <string name="d_gnupg_note_disabled">%1$s: klucz wyłączony w GnuPG, więc zaufanie nie jest przenoszone.</string>
+    <string name="d_gnupg_note_uids">%1$s: nie każdy identyfikator użytkownika w tym kluczu jest ważny w GnuPG, więc zaufanie nie jest przenoszone.</string>
+    <string name="d_gnupg_note_stale">Baza zaufania GnuPG jest nieaktualna, więc ważność kluczy nie została przeniesiona. Wyświetl raz listę kluczy w gpg, aby ją zaktualizować, a potem zaimportuj ponownie.</string>
+    <string name="d_gnupg_too_many_keys">Ten pęk kluczy zawiera za dużo kluczy, aby go zaimportować.</string>
+    <string name="d_gnupg_readonly_note_v2">PGPony nigdy nie zmienia Twoich kluczy w GnuPG. Zaufanie w PGPony jest tylko podnoszone, nigdy obniżane.</string>
+    <string name="d_pair_peer_address">Adres drugiego komputera: %1$s</string>
+    <string name="d_pair_host_connected">Połączył się komputer o adresie %1$s. Konfigurowanie parowania…</string>
+    <string name="d_pair_compare_host_body">Wpisz kod wyświetlony na drugim komputerze. Jeśli nie ma tam kodu albo pojawił się błąd, wybierz „Anuluj”: mogło się połączyć inne urządzenie.</string>
+    <string name="d_pair_typed_code_label">Kod wyświetlony na drugim komputerze</string>
+    <string name="d_pair_typed_code_confirm">Sparuj</string>
+    <string name="d_pair_typed_code_wrong">Ten kod się nie zgadza. Sprawdź drugi ekran i wpisz go ponownie.</string>
+    <string name="d_pair_compare_host_own">Drugi komputer porównuje swój kod z tym:</string>
+    <string name="d_pair_fail_typed_wrong">Wpisany kod się nie zgadzał, więc niczego nie sparowano. Jeśli został wpisany poprawnie, ktoś może znajdować się między komputerami. Zacznij od nowa.</string>
+    <string name="d_pair_fail_you_cancelled">Parowanie zostało anulowane, więc niczego nie sparowano.</string>
+    <string name="d_pair_fail_window_taken">Drugi komputer odrzucił lub przerwał połączenie. Jego okno parowania mogło zostać zajęte przez inne urządzenie. Na drugim komputerze anuluj i otwórz nowe okno.</string>
+    <string name="d_pair_incoming_fingerprint">Odcisk klucza %1$s</string>
+    <string name="d_pair_received_public">Dodać ten klucz publiczny z drugiego komputera?</string>
+    <string name="d_pair_received_keypair">Dodać tę parę kluczy z drugiego komputera?</string>
+    <string name="d_pair_received_in_keyring">Ten klucz jest już w Twoim pęku kluczy. Dodanie go scali wszystkie nowe elementy.</string>
+    <string name="d_pair_received_backup">Przywrócić kopię zapasową z drugiego komputera? Jej klucze zostaną dodane do Twojego pęku kluczy. Poziomy zaufania nie są z niej przenoszone.</string>
+    <string name="d_pair_received_add">Dodaj</string>
+    <string name="d_pair_received_restore">Przywróć</string>
+    <string name="d_pair_received_skip">Pomiń</string>
+    <string name="d_pair_skipped">%1$s: pominięto</string>
+    <string name="d_pair_skipped_reason">pominięte przez drugiego użytkownika</string>
+    <string name="d_pair_err_no_fingerprint">Element %1$s zaoferowano bez odcisku klucza.</string>
+    <string name="d_pair_err_not_one_key">Element %1$s nie zawiera dokładnie jednego klucza.</string>
+    <string name="d_pair_err_wrong_key">Element %1$s nie jest kluczem, który zaoferowano.</string>
+    <string name="d_pair_err_secret_in_public">Element %1$s zaoferowano jako klucz publiczny, ale zawiera klucz prywatny.</string>
+    <string name="d_pair_err_no_secret">Element %1$s zaoferowano jako parę kluczy, ale nie zawiera klucza prywatnego.</string>
+    <string name="d_pair_err_unprotected">Element %1$s zawiera klucz prywatny bez hasła.</string>
+    <string name="d_pair_err_not_backup">Element %1$s nie jest plikiem kopii zapasowej PGPony.</string>
+    <string name="d_settings_tray_icon">Pokazuj ikonę PGPony na pasku menu lub w zasobniku systemowym</string>
+    <string name="d_settings_tray_icon_note">Przypomnienia o wygaśnięciu kluczy i alerty obserwowanych folderów są wyświetlane przez tę ikonę, więc nie pojawiają się, gdy jest ukryta.</string>
+    <!-- 3.1.0 (plan 3e): portable mode -->
+    <string name="d_portable_err_unprotected_secret">Ta kopia PGPony działa z dysku przenośnego i przechowuje tylko klucze prywatne z hasłem.</string>
+    <string name="d_portable_err_keygen_passphrase">Ta kopia PGPony działa z dysku przenośnego i przechowuje tylko klucze prywatne z hasłem. Wpisz hasło, aby utworzyć ten klucz.</string>
+    <string name="d_gen_portable_passphrase_required">Hasło jest wymagane: ta kopia działa z dysku przenośnego, a klucza bez hasła mógłby użyć każdy, kto ma ten dysk.</string>
+    <string name="d_portable_protect_title">Zabezpiecz ten klucz prywatny</string>
+    <string name="d_portable_protect_body">Z kluczem %1$s otrzymano klucz prywatny, który nie ma hasła. Ta kopia PGPony działa z dysku przenośnego, a niechronionego klucza mógłby użyć każdy, kto ma ten dysk, więc przechowuje ona tylko klucze prywatne z hasłem. Ustaw hasło, aby dodać klucz prywatny, albo zachowaj tylko klucz publiczny.</string>
+    <string name="d_portable_protect_passphrase">Nowe hasło</string>
+    <string name="d_portable_protect_confirm">Powtórz hasło</string>
+    <string name="d_portable_protect_mismatch">Hasła nie są zgodne.</string>
+    <string name="d_portable_protect_add">Zabezpiecz i dodaj</string>
+    <string name="d_portable_protect_skip">Tylko klucz publiczny</string>
+    <string name="d_portable_protect_failed">Nie udało się zabezpieczyć klucza prywatnego, więc zachowano tylko klucz publiczny.</string>
+    <string name="d_status_portable_secret_added">Dodano klucz prywatny dla %1$s, chroniony nowym hasłem</string>
+    <string name="d_status_portable_secret_skipped">Zachowano tylko klucz publiczny dla %1$s</string>
+    <string name="d_about_portable_label">Wersja przenośna, dane w</string>
+    <string name="d_settings_updates_portable_hint">To kopia przenośna: pobierz wersję przenośną i zastąp nią aplikację. Zachowaj folder PGPony-data.</string>
+    <string name="d_settings_updates_apt_hint">Tę kopię zainstalowano za pomocą apt. Aby ją zaktualizować, uruchom w terminalu: %1$s</string>
+    <!-- 3.1.0 (plan section 2): app lock. The PIN, duress and wipe wording is Android's (applock_*); these are the desktop-only lines. -->
+    <string name="d_settings_section_app_lock">Blokada aplikacji</string>
+    <string name="d_settings_app_lock_note">Blokuj PGPony za pomocą PIN-u PGPony. Gdy aplikacja jest zablokowana, nic w oknie nie jest widoczne, a agent SSH, podpisywanie dla git i polecenie pgpony odmawiają użycia Twoich kluczy.</string>
+    <string name="d_applock_off_note">PGPony otwiera się bez PIN-u.</string>
+    <string name="d_applock_unlock">Odblokuj</string>
+    <string name="d_applock_lock_now">Zablokuj PGPony</string>
+    <string name="d_applock_turn_off">Wyłącz</string>
+    <string name="d_applock_turn_off_title">Wyłączyć blokadę aplikacji?</string>
+    <string name="d_applock_turn_off_message">PGPony będzie otwierać się bez PIN-u. Razem z blokadą usuwane są PIN przymusu i wymazywanie po błędnych PIN-ach.</string>
+    <string name="d_applock_idle_title">Automatyczna blokada</string>
+    <plurals name="d_applock_idle_minutes">
+        <item quantity="one">Po %1$d minucie bezczynności</item>
+        <item quantity="few">Po %1$d minutach bezczynności</item>
+        <item quantity="many">Po %1$d minutach bezczynności</item>
+        <item quantity="other">Po %1$d minutach bezczynności</item>
+    </plurals>
+    <string name="d_applock_idle_never">Tylko przy uruchomieniu, po zablokowaniu komputera lub ręcznie</string>
+    <string name="d_applock_not_touched">Pozostają nietknięte: klucze na sprzętowym kluczu bezpieczeństwa (ma on własny PIN), kopie zapasowe zapisane poza aplikacją PGPony oraz kopie dysku tego komputera wykonane przed wpisaniem PIN-u.</string>
+    <string name="d_applock_disk_note">Na dysku SSD lub w systemie plików z kopiowaniem przy zapisie (APFS, btrfs) nadpisanie pliku nie gwarantuje usunięcia starych danych, więc klucz prywatny bez hasła może zostać odzyskany przez kogoś, kto ma dysk. Klucze z hasłem pozostają przez nie chronione.</string>
+    <string name="d_applock_disk_note_sealed">Na tym komputerze pliki kluczy są dodatkowo zapieczętowane kluczem przechowywanym przez %1$s, a wymazanie najpierw usuwa ten klucz. To, co może po nich jeszcze zostać na dysku, da się otworzyć tylko po zalogowaniu się na Twoje konto na tym komputerze.</string>
+    <string name="d_keywrap_err_missing">Pliki kluczy na tym komputerze są zapieczętowane kluczem przechowywanym przez system operacyjny, a tego klucza już nie ma. Nie można ich otworzyć.</string>
+    <string name="d_keywrap_err_unavailable">Pliki kluczy na tym komputerze są zapieczętowane kluczem przechowywanym przez system operacyjny, a jego magazyn kluczy jest teraz niedostępny.</string>
+    <string name="d_keywrap_err_damaged">Zapieczętowany plik klucza nie otwiera się kluczem tego komputera. Został zmieniony albo pochodzi z innego komputera lub konta użytkownika.</string>
+    <string name="d_keywrap_problem_title">Nie można otworzyć plików kluczy</string>
+    <string name="d_keywrap_help_missing">Dzieje się tak, gdy magazyn kluczy został wyczyszczony albo folder danych skopiowano z innego komputera lub konta użytkownika. Aby zacząć od nowa, użyj opcji „Wyczyść wszystkie dane”, a potem przywróć klucze z kopii zapasowej PGPony.</string>
+    <string name="d_keywrap_help_unavailable">Odblokuj lub uruchom magazyn kluczy (w systemie Linux: pęk kluczy sesji pulpitu), a potem ponownie otwórz PGPony.</string>
+    <string name="d_about_keywrap_label">Pliki kluczy</string>
+    <string name="d_about_keywrap_on">Zapieczętowane kluczem przechowywanym przez %1$s</string>
+    <string name="d_about_keywrap_off">Niezapieczętowane: na tym komputerze nie odpowiedział żaden magazyn kluczy</string>
+    <!-- 3.1.0 (plan 3b): English that used to skip tr(). -->
+    <string name="d_err_unexpected">Wystąpił nieoczekiwany błąd. Spróbuj ponownie, a jeśli problem się powtarza, zgłoś go.</string>
+    <string name="d_net_err_onion_no_proxy">Adres .onion jest osiągalny tylko przez Tor, a nie ustawiono serwera proxy, więc niczego nie wysłano.</string>
+    <string name="d_net_err_proxy_setup_failed">Nie udało się zestawić połączenia przez serwer proxy, więc niczego nie wysłano.</string>
+    <string name="d_card_err_sign_slot_no_rsa_modulus">Gniazdo podpisu klucza bezpieczeństwa nie zwróciło modułu RSA.</string>
+    <string name="d_card_err_sign_slot_no_rsa_exponent">Gniazdo podpisu klucza bezpieczeństwa nie zwróciło wykładnika RSA.</string>
+    <string name="d_card_err_dec_slot_no_rsa_modulus">Gniazdo odszyfrowywania klucza bezpieczeństwa nie zwróciło modułu RSA.</string>
+    <string name="d_card_err_dec_slot_no_rsa_exponent">Gniazdo odszyfrowywania klucza bezpieczeństwa nie zwróciło wykładnika RSA.</string>
+    <!-- 4.0.0: six strings Android retired in 4.8.x when it regrouped its Generate and Add Subkey screens.
+         The desktop screens still use them, so they live here, each language as Android last had it. -->
+    <string name="d_key_detail_add_subkey_group_classical">Klasyczne</string>
+    <string name="d_key_detail_add_subkey_group_pq">Postkwantowe</string>
+    <string name="d_keyring_generate_algorithm_group_advanced">Zaawansowane / zgodność</string>
+    <string name="d_keyring_generate_ssh_auth_caption">Podklucz do logowania się na serwerach przez SSH za pośrednictwem mostka ssh-agent: RSA w kluczu RSA, Ed25519 w każdym innym kluczu.</string>
+    <string name="d_keyring_generate_ssh_auth_failed">Klucz utworzono, ale nie udało się dodać podklucza SSH: %1$s. Możesz go dodać na ekranie „Szczegóły klucza”.</string>
+    <string name="d_keyring_generate_ssh_auth_toggle">Dodaj podklucz uwierzytelniania SSH</string>
+    <!-- 4.0.0 (Android 4.8.4 item 7): Settings, Signature hash. Android's settings_signature_hash_help with "this computer". -->
+    <string name="d_settings_signature_hash_help">Algorytm skrótu używany, gdy klucz na tym komputerze podpisuje tekst lub pliki. Oba są bezpieczne. Klucze ECDSA i Ed448 nadal używają dłuższego skrótu, gdy go potrzebują, a klucze na kluczu bezpieczeństwa podpisują przy użyciu SHA-256.</string>
+
+</resources>

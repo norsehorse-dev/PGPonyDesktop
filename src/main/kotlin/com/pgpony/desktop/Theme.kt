@@ -81,7 +81,17 @@ fun resolveColorScheme(theme: AppTheme): ColorScheme {
 @Composable
 fun PGPonyTheme(content: @Composable () -> Unit) {
     val theme by ThemeState.current
-    MaterialTheme(colorScheme = resolveColorScheme(theme), content = content)
+    // 4.0.0: a right-to-left language mirrors the whole window (rows, paddings, the navigation
+    // rail). Read from I18n.effective, which is snapshot state, so the picker flips it live.
+    val direction = if (I18n.isRightToLeft(I18n.effective)) {
+        androidx.compose.ui.unit.LayoutDirection.Rtl
+    } else androidx.compose.ui.unit.LayoutDirection.Ltr
+    MaterialTheme(colorScheme = resolveColorScheme(theme)) {
+        androidx.compose.runtime.CompositionLocalProvider(
+            androidx.compose.ui.platform.LocalLayoutDirection provides direction,
+            content = content
+        )
+    }
 }
 
 // ── Dark scheme — verbatim from Android AppTheme.kt ────────────────────
