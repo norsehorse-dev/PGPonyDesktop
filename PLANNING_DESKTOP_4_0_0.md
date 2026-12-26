@@ -1227,3 +1227,10 @@ Built: restore merges `recipient-groups.json` by name through the vendored `Reci
 `MergeReport` carries the names of the groups added and extended. `DesktopBackupGroupsTest`. Not done: the restore
 summary does not mention groups (it needs two new strings; they go to the translation pass), and SSH keys in a
 phone backup are still skipped, since the desktop holds none in 4.0.0 (release notes).
+
+**8.13 item 2 (Dec 25, built): the pairing Skip.** A skip is sent with `"skipped": true` beside the reason text
+(`pairSkipResult`), and a RESULT that comes back reads as "skipped" when it carries the member or, from a sender
+that does not write it, a reason text the vendored `PairSkip` knows (`pairResultLine`); it used to read as a failed
+import. `PairSkipTest`. The desktop keeps no ledger of pairing results, only the log in the window, so there are no
+counts to correct. The rest of 8.1 item 3 is about SSH keys in a paired backup, which moved to 4.1.0 with them.
+To check by hand before release: a skip in both directions against Android 4.8.

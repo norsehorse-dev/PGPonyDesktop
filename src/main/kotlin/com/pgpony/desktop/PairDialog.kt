@@ -88,6 +88,25 @@ private fun clipboardText(): String? = runCatching {
     Toolkit.getDefaultToolkit().systemClipboard.getData(DataFlavor.stringFlavor) as? String
 }.getOrNull()?.trim()?.takeIf { it.isNotEmpty() }
 
+/**
+ * 4.0.0 (plan 8.1 item 3, Android 4.8.0 RC10): the RESULT sent when the user answers Skip. It
+ * says so in the `skipped` member, which Android 4.8 reads first, and keeps the reason text for a
+ * reader that does not know the member (Android 4.7.x, desktop 3.x).
+ */
+internal fun pairSkipResult(itemId: Int): PairResult =
+    PairResult(itemId, false, tr("d_pair_skipped_reason"), skipped = true)
+
+/**
+ * The log line for a RESULT that came back for [name]. A skip is told by the `skipped` member,
+ * or, from a sender that does not write it, by the reason text in any of the languages PGPony
+ * ships (the vendored PairSkip). It reads as skipped, where it used to read as a failed import.
+ */
+internal fun pairResultLine(name: String, result: PairResult): String = when {
+    result.ok -> tr("d_pair_sent_ok", name)
+    result.skipped || com.pgpony.android.pair.PairSkip.isSkip(result.error) -> tr("d_pair_skipped", name)
+    else -> tr("d_pair_result_failed", name, result.error ?: "")
+}
+
 /** The message a failed attempt shows. */
 internal fun pairFailureMessage(e: Throwable): String {
     val failure = (e as? PairException)?.failure ?: return tr("d_pair_fail_closed")
@@ -434,7 +453,7 @@ private fun SessionPane(state: DesktopState, controller: PairController, session
         val item = r.item
         if (!add) {
             log += tr("d_pair_skipped", item.name)
-            sendResult(PairResult(item.id, false, tr("d_pair_skipped_reason")))
+            sendResult(pairSkipResult(item.id))
             return
         }
         scope.launch {
@@ -497,7 +516,7 @@ private fun SessionPane(state: DesktopState, controller: PairController, session
             }
             is PairMessage.Result -> {
                 val name = outgoing?.items?.firstOrNull { it.id == m.result.id }?.name ?: "#${m.result.id}"
-                log += if (m.result.ok) tr("d_pair_sent_ok", name) else tr("d_pair_result_failed", name, m.result.error ?: "")
+                log += pairResultLine(name, m.result)
                 pendingResults -= 1
                 if (pendingResults <= 0) outgoing = null
             }
