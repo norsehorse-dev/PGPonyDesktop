@@ -1190,5 +1190,40 @@ RFC 9580 section 5.5.3 wants 0xC5 for a primary, so other readers, PGPony iOS am
   passphrase and export again, or generate a new key.
 - Test: generate an ML-DSA key with a passphrase on the desktop, export it, import it into PGPony iOS.
 
-NOT DECIDED: whether 4.0.0 syncs to the v4.8.6 tag, or takes these files ahead of it as a recorded exception in
-`vendor/README.md` (section 0). NOT DECIDED: whether 3.1.x gets the fix before 4.0.0.
+DECIDED (Dec 25): 4.0.0 waits for the final v4.8.6 tag and syncs to it; no files are taken ahead of the tag.
+DECIDED (Dec 25): no 3.1.x update; the fix reaches the desktop with 4.0.0.
+
+### 8.13 What 4.0.0 ships, and what moves to 4.1.0 (Dec 25)
+
+DECIDED (Dec 25): 4.0.0 is cut to what is built plus the items that would lose data or break. Arabic and Polish
+stay in 4.0.0.
+
+Left to do for 4.0.0, in order:
+1. Backup writes and restores recipient groups (8.1 item 2).
+2. Pairing: the Skip reply Android 4.8 expects (8.1 item 3).
+3. Vendor and string sync to the final v4.8.6 tag (8.12), when it is tagged. It brings `values-pl` and `values-ar`.
+4. The translation pass, multi-agent with a second read: Arabic and Polish for every desktop string, the eleven
+   `d_settings_signature_hash_help` lines, and a right-to-left check of the window in Arabic.
+5. Release: the full test run, the x64 Windows and amd64 Linux runs of section 2, the signed build checks, the
+   release notes (sealed key files and `unseal-key-files`; the ML-DSA passphrase note from 8.12; the one-way
+   database upgrade).
+
+Moved to 4.1.0, none of which loses data by waiting: the rest of 8.10 Group B (the Algorithm row naming the
+primary, the LibrePGP switch, the offline-primary security key and `CardCertificateLookup`, the card PIN check,
+certify) and all of Group C; 8.1 item 4 (ML-DSA SSH keys) and the SSH keys screen; 8.2 items 1 and 3 to 8 (trust
+from certifications, export file names, the key composer, #71 card-primary edits, Read card, the streamed ML-KEM
+decrypt, Enter and show or hide on passphrase fields); the section 4 screens; 8.9 (the CLI and carriage returns);
+the strings and the app-wide items the 8.11 review listed; Use for signing; the Microsoft Store submission.
+NOT VERIFIED on Dec 25: whether sections 6 and 7 (recipient picker and groups, encrypted packages) are built. To be
+read from the code before the release notes are written.
+
+
+**8.13 item 1 (Dec 25, built): recipient groups in the backup.** Found on the way: the desktop has no recipient
+groups at all (no picker, no screen; section 6 is not built), only the tables from the 13 to 14 migration. So the
+loss was on a round trip: a phone backup restored on a desktop lost its groups, and a backup made there had none.
+Built: restore merges `recipient-groups.json` by name through the vendored `RecipientGroupStore.mergeFromBackup`
+(a member is kept when its key is in the keyring), export writes the entry after the keys through
+`RecipientGroupBackup.entry`, a purged key leaves every group, and Clear All Data removes the groups.
+`MergeReport` carries the names of the groups added and extended. `DesktopBackupGroupsTest`. Not done: the restore
+summary does not mention groups (it needs two new strings; they go to the translation pass), and SSH keys in a
+phone backup are still skipped, since the desktop holds none in 4.0.0 (release notes).

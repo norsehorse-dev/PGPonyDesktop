@@ -142,6 +142,10 @@ class DesktopKeyEdits(private val repo: DesktopKeyRepository) {
             repo.materials.delete(entity.fingerprint)
             fallbackDao.deleteAllReferencing(entity.fingerprint)
             signingDefaultsDao.deleteFor(entity.fingerprint)
+            // 4.0.0 (plan 8.1 item 2): a key deleted for good leaves every recipient group.
+            runCatching {
+                com.pgpony.android.data.groups.RecipientGroupStore(repo.db.recipientGroupDao()).forgetKey(entity.fingerprint)
+            }
             // 4.0.0 (Android 4.8.4 item 5): the subkey chosen for SSH goes with the key.
             runCatching { com.pgpony.android.crypto.ssh.AuthSubkeyPins.clear(entity.fingerprint) }
             // 4.0.0 (plan section 1): a key held by this computer's chip is deleted from the chip
@@ -187,6 +191,11 @@ class DesktopKeyEdits(private val repo: DesktopKeyRepository) {
         // row included. Clear All Data and the duress wipe both come through here.
         runCatching { repo.platformKeys?.deleteAll() }
         repo.db.autocryptPeerDao().clear()
+        // 4.0.0 (plan 8.1 item 2): the recipient groups a phone backup brought.
+        runCatching {
+            val groups = com.pgpony.android.data.groups.RecipientGroupStore(repo.db.recipientGroupDao())
+            groups.all().forEach { groups.delete(it.id) }
+        }
         val clients = repo.db.apiClientDao()
         clients.getAll().forEach { clients.deleteByPackage(it.packageName) }
         Db.compact(repo.db)

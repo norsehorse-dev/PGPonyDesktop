@@ -27,10 +27,13 @@
 package com.pgpony.desktop
 
 import com.pgpony.android.backup.CrockfordBase32
+import com.pgpony.android.backup.RecipientGroupBackup
 import com.pgpony.android.backup.UstarArchive
 import com.pgpony.android.crypto.PGPCryptoError
 import com.pgpony.android.crypto.PGPCryptoService
 import com.pgpony.android.data.TrustLevel
+import com.pgpony.android.data.groups.RecipientGroupStore
+import com.pgpony.android.data.groups.RecipientGroups
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -58,7 +61,11 @@ data class MergeReport(
     val failed: List<RestoredKey>,
     val settingsApplied: Boolean,
     /** Secret keys of contacts already held that wait for their passphrase (the app asks). */
-    val pending: List<RestoredKey> = emptyList()
+    val pending: List<RestoredKey> = emptyList(),
+    /** 4.0.0 (Android 4.8.0 item 4n): recipient groups the backup added, by name. */
+    val groupsAdded: List<String> = emptyList(),
+    /** Recipient groups already here that gained members from the backup, by name. */
+    val groupsMerged: List<String> = emptyList()
 ) {
     val totalRestored: Int get() = added.size + upgraded.size + updated.size
     fun summary(): String = buildString {
@@ -100,6 +107,9 @@ class DesktopBackupService(
         private const val SETTINGS_NAME = "pgpony-settings.json"
         private const val KEYS_DIR = "keys/"
     }
+
+    /** The recipient groups in the database (vendored store; the desktop has no screen for them yet). */
+    private fun groupStore() = RecipientGroupStore(repo.db.recipientGroupDao())
 
     // ── Export ───────────────────────────────────────────────────────
 
@@ -146,6 +156,12 @@ class DesktopBackupService(
         val ordered = ArrayList<UstarArchive.Entry>(entries.size + 1)
         ordered.add(UstarArchive.Entry(META_NAME, PRETTY.encodeToString(JsonObject.serializer(), meta).toByteArray(Charsets.UTF_8)))
         ordered.addAll(entries)
+        // 4.0.0 (plan 8.1 item 2, Android 4.8.0 item 4n): the recipient groups, after the keys, as
+        // the format orders them. The desktop has no screen for groups yet, but it keeps the ones
+        // a phone backup brought, so a backup made here does not drop them on the way back. Only
+        // members whose key is in this backup are written, and no entry when there is none.
+        val written = entries.map { it.name.removePrefix(KEYS_DIR).removeSuffix(".asc") }
+        runCatching { RecipientGroupBackup.entry(groupStore().all(), written) }.getOrNull()?.let { ordered.add(it) }
         // No pgpony-settings.json on desktop yet (D4) — the entry is additive-optional.
 
         val tar = UstarArchive.write(ordered)
@@ -255,8 +271,19 @@ class DesktopBackupService(
             }
         }
 
+        // 4.0.0 (plan 8.1 item 2): recipient groups, after the keys, merged by name. A member is
+        // kept when its key is in the keyring now. SSH keys in a phone backup (ssh-keys/) are
+        // still skipped: the desktop holds none in 4.0.0.
+        val groups = runCatching {
+            val known = repo.allKeys().map { RecipientGroups.normalize(it.fingerprint) }.toSet()
+            groupStore().mergeFromBackup(RecipientGroupBackup.groups(entries)) { it in known }
+        }.getOrNull()
+
         // Settings entry ignored on desktop until D4 (spec: additive-optional).
-        return MergeReport(added, upgraded, updated, unchanged, failed, settingsApplied = false, pending = pending)
+        return MergeReport(
+            added, upgraded, updated, unchanged, failed, settingsApplied = false, pending = pending,
+            groupsAdded = groups?.added.orEmpty(), groupsMerged = groups?.merged.orEmpty()
+        )
     }
 
     // ── OpenKeychain migration (the Succession) ──────────────────────
