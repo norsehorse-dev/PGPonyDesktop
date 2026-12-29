@@ -1316,6 +1316,9 @@ carries an Ed25519 Authenticate subkey (the SSH option at creation).
 - 4.0.0 has the fix with the v4.8.5 sync (checked on main): `protect` skips the throwaway primary, and
   `reprotect` keeps a subkey that cannot be opened once the primary has opened, so the key can be edited again
   and the broken subkey removed and added fresh. The lost secret does not come back.
+- Confirmed by the reporter (Dec 28): the option was ticked at creation; a key made without it edits normally,
+  adding the Ed25519 SSH subkey afterwards works once, and every edit after that fails. That is the cause above.
+  The issue stays open until 4.0.0 is published.
 - No 3.1.x update (the Dec 25 decision in 8.12 stands).
 - Release notes: ML-DSA keys made in 3.1.x with an SSH authentication subkey, or given an Ed25519 subkey there,
   could not be edited and that subkey does not work; in 4.0.0 remove it and add a new one.
