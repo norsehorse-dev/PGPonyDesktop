@@ -45,7 +45,22 @@ Verbatim copies from `PGPonyAndroid/app/src/main/java/com/pgpony/android/`:
   interop artifacts). Synced D5/D6; compiled into the desktop `test` source set, gates
   (`-DrunInterop`, `-DiosSecPass`) preserved.
 
-Last sync: 2026-12-14 (desktop 4.0.0), every compiled tree and the test trees from the PGPonyAndroid `v4.8.5`
+Last sync: 2026-12-28 (desktop 4.0.0), every compiled tree and the test trees from the PGPonyAndroid
+`v4.8.6-rc4` tag (commit 06fc215) with `tools/sync-vendor.sh`, no exceptions: every file is the tag's whole file.
+A release candidate, taken on purpose so 4.0.0 does not wait for the final tag (plan 8.12, decided Dec 28); the
+vendored trees are compared with the final `v4.8.6` tag before 4.0.0 is tagged. It brings the 4.8.6 engine: the
+packet type an ML-DSA primary's secret is bound to (0xC5), the composite secret merge and offline-primary
+helpers, `DecryptKeyRouting`, `GarbledText`, `PastedSignature`, `UnsupportedKeyType`, and enum names in the
+keyring database that read as unknown where they threw. Desktop-side changes it needed: the two desktop twins that read who a message is for
+(`DesktopPassDecrypt.messageRecipientKeyIds`, which the vendored `MixedRecipientRoutingTest` calls under the
+excluded `PassDecryptCoordinator`'s name, and `DesktopCardOps.pkeskKeyIds`) take the 4.8.6 change and use
+`BcPqcCompat.classicalSessionKeys`; and the desktop-made fixture `gnupg448/signed.asc` (SopLibrePgpV5Test) is
+not in the tag, so the sync removed it from `app-test-resources/` and it lives in `src/test/resources/gnupg448/`
+again (the Dec 14 note below that calls it upstream was wrong). `app-strings/` followed
+the same day with `tools/sync-strings.sh`, the same tag, now thirteen languages: Android's `values-ar` and
+`values-pl` are vendored, beside the desktop's own Arabic and Polish in `i18n/`.
+
+Sync before that: 2026-12-14 (desktop 4.0.0), every compiled tree and the test trees from the PGPonyAndroid `v4.8.5`
 tag (commit 14f07ae) with `tools/sync-vendor.sh`, no exceptions: every file is the tag's whole file. It brings the
 4.8.0 to 4.8.5 engine (plan section 8) and supersedes the two recorded exceptions for code below (Bouncy Castle
 1.87 with `BcPqcCompat.kt`, and `AppLockCore.kt`): both are in the tag, byte for byte. `app-strings/` followed the

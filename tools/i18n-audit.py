@@ -62,8 +62,8 @@ LAYERS = [
 LAYER_ALIASES = {"vendor": "vendor/app-strings", "android": "vendor/app-strings", "desktop": "i18n"}
 
 # The locale set both layers ship. "values" is the English base.
-LOCALE_DIRS = ["values", "values-de", "values-es", "values-fr", "values-ja", "values-ko", "values-pt-rBR", "values-ru",
-               "values-tr", "values-uk", "values-b+zh+Hans"]
+LOCALE_DIRS = ["values", "values-ar", "values-de", "values-es", "values-fr", "values-ja", "values-ko", "values-pl",
+               "values-pt-rBR", "values-ru", "values-tr", "values-uk", "values-b+zh+Hans"]
 
 # Locales with a single CLDR plural category: `one` is not a missing translation there, it is a
 # form the language does not have. Everything else must translate both items of every plural.

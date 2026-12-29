@@ -97,6 +97,13 @@ Work:
    generalized entry points above, and not as desktop copies. Until then a chip key can be generated and listed
    but not used, so the Generate choice must not ship in a release before that lands. Not yet run in the app on
    Windows: only the store and TPM tests have run there.
+   Dec 28, read before the release notes: still true on main after the v4.8.5 sync. The signer and the
+   decryptor factory are called from nowhere outside `PlatformPgp.kt`, and nothing of them is in `vendor/`. So
+   the rule is enforced now: "Generate in this computer's chip" shows only with `-Dpgpony.platformKeys=true`
+   (`PlatformKeyStore.generateOffered()`, asked in Gui.kt before the chip is). 4.0.0 ships WITHOUT keys in the
+   chip; the bindings, the store and their tests stay in the tree, and a key made by a development build keeps
+   its badge and its wipe hooks. Using a chip key (sign, decrypt, ssh-agent, the git shim) moves to 4.1.0 with
+   the engine entry points. The release notes must not mention it.
 2. OS bindings:
    - Windows: CNG Platform Crypto Provider through JNA (`NCryptOpenStorageProvider` with
      `MS_PLATFORM_CRYPTO_PROVIDER`, ECDSA_P256 for signing, ECDH_P256 with `NCryptSecretAgreement` for decrypt).
@@ -1204,6 +1211,22 @@ RFC 9580 section 5.5.3 wants 0xC5 for a primary, so other readers, PGPony iOS am
 
 DECIDED (Dec 25): 4.0.0 waits for the final v4.8.6 tag and syncs to it; no files are taken ahead of the tag.
 DECIDED (Dec 25): no 3.1.x update; the fix reaches the desktop with 4.0.0.
+DECIDED (Dec 28): 4.0.0 does not wait for the final tag after all. The sync goes to `v4.8.6-rc4` (commit 06fc215,
+tagged Dec 28), the whole tag and nothing ahead of it. Read before the sync, v4.8.5 to v4.8.6-rc4 in the vendored
+trees: 16 files, four of them new and plain JVM, no string removed, two added, and nothing the desktop calls
+changed its signature (`CompositePrimaryKeyGen.generate` is gone and the desktop never called it). That read
+missed two things, which the first full test run on the synced tree found (1,951 tests, 3 failed): the desktop
+twins of two changed readers (`DesktopPassDecrypt.messageRecipientKeyIds` and `DesktopCardOps.pkeskKeyIds`)
+needed Android 4.8.6 item 2 by hand, and the fixture `gnupg448/signed.asc` is desktop-made and was deleted by
+the sync. Both fixed the same evening. Arabic and Polish are switched on in the same stage (`I18n.SUPPORTED`, `DISPLAY_NAMES`,
+`LOCALES` in `tools/sync-strings.sh`, `LOCALE_DIRS` in `tools/i18n-audit.py`). Android's Polish lacks two
+translatable strings (`clipboard_will_clear_in`, `key_count_summary`), which show in English. Before 4.0.0 is
+tagged: `git diff v4.8.6-rc4 v4.8.6` over the vendored trees, and a second sync if anything there differs.
+Not taken on the desktop, for 4.1.0: what Android's `KeyRepository` gained in 4.8.6 and `DesktopKeyRepository`
+has no twin of (an ML-DSA key imported with an offline primary, secrets added to a composite key pair from a
+second export, every User ID of an ML-DSA key searchable (#143), Add subkey signed on a hardware key). None
+loses data by waiting.
+NOT VERIFIED until the two failed test classes pass and the full suite has passed once more before the tag.
 
 ### 8.13 What 4.0.0 ships, and what moves to 4.1.0 (Dec 25)
 
@@ -1226,8 +1249,12 @@ certify) and all of Group C; 8.1 item 4 (ML-DSA SSH keys) and the SSH keys scree
 from certifications, export file names, the key composer, #71 card-primary edits, Read card, the streamed ML-KEM
 decrypt, Enter and show or hide on passphrase fields); the section 4 screens; 8.9 (the CLI and carriage returns);
 the strings and the app-wide items the 8.11 review listed; Use for signing; the Microsoft Store submission.
-NOT VERIFIED on Dec 25: whether sections 6 and 7 (recipient picker and groups, encrypted packages) are built. To be
-read from the code before the release notes are written.
+Read from the code on Dec 28: sections 6 and 7 are NOT built, and both move to 4.1.0. Section 6: no picker, no
+Groups section, no groups on Key Detail, no `encrypt -r @name`; what exists is the tables, the backup round trip
+(item 1 below), the full-backup pairing transfer (it sends `DesktopBackupService.exportBackup`, so it carries
+groups; not run against a phone), and a purged key leaving every group. Section 7: the Files tab has no package
+option (`batch_output_package_*` is not referenced); a package from Android still opens. The release notes
+must not claim either.
 
 
 **8.13 item 1 (Dec 25, built): recipient groups in the backup.** Found on the way: the desktop has no recipient

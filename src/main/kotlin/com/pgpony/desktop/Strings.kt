@@ -61,16 +61,18 @@ object I18n {
      * the others are the locales the mobile apps ship (3.0.0 adds Korean, Turkish, Ukrainian and
      * Simplified Chinese). Order is the picker's order.
      */
-    val SUPPORTED = listOf("en", "de", "es", "fr", "ja", "ko", "pt-BR", "ru", "tr", "uk", "zh-Hans")
+    val SUPPORTED = listOf("en", "ar", "de", "es", "fr", "ja", "ko", "pl", "pt-BR", "ru", "tr", "uk", "zh-Hans")
 
     /** Endonyms — a language picker that names languages in a language you can't read is a joke. */
     val DISPLAY_NAMES = mapOf(
         "en" to "English",
+        "ar" to "العربية",
         "de" to "Deutsch",
         "es" to "Español",
         "fr" to "Français",
         "ja" to "日本語",
         "ko" to "한국어",
+        "pl" to "Polski",
         "pt-BR" to "Português (Brasil)",
         "ru" to "Русский",
         "tr" to "Türkçe",

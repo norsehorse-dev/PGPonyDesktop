@@ -23,15 +23,10 @@
 //
 // [assemble] returns the raw unprotected ring octets and touches no
 // BouncyCastle parsing, so its output can be verified with CompositeSigVerifier
-// independently. [generate] additionally parses the ring through BouncyCastle
-// (which routes the algo-30 key into UnknownBCPGKey) and applies passphrase
-// protection.
+// independently. A passphrase is applied by CompositeKeyFacade.reprotect.
 
 package com.pgpony.android.crypto.pqc
 
-import org.bouncycastle.bcpg.AEADAlgorithmTags
-import org.bouncycastle.bcpg.S2K
-import org.bouncycastle.bcpg.SymmetricKeyAlgorithmTags
 import org.bouncycastle.crypto.generators.X25519KeyPairGenerator
 import org.bouncycastle.crypto.params.Ed25519PrivateKeyParameters
 import org.bouncycastle.crypto.params.Ed448PrivateKeyParameters
@@ -45,16 +40,11 @@ import org.bouncycastle.crypto.params.X448PublicKeyParameters
 import org.bouncycastle.crypto.signers.Ed25519Signer
 import org.bouncycastle.bcpg.PublicKeyAlgorithmTags
 import com.pgpony.android.crypto.ClassicalSubkeyGen
-import org.bouncycastle.openpgp.PGPSecretKey
-import org.bouncycastle.openpgp.PGPSecretKeyRing
-import org.bouncycastle.openpgp.operator.bc.BcAEADSecretKeyEncryptorBuilder
-import org.bouncycastle.openpgp.operator.jcajce.JcaKeyFingerprintCalculator
 import org.bouncycastle.crypto.params.MLDSAPrivateKeyParameters
 import org.bouncycastle.crypto.params.MLKEMKeyGenerationParameters
 import org.bouncycastle.crypto.generators.MLKEMKeyPairGenerator
 import org.bouncycastle.crypto.params.MLKEMPrivateKeyParameters
 import org.bouncycastle.crypto.params.MLKEMPublicKeyParameters
-import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.security.MessageDigest
 import java.security.SecureRandom
@@ -246,35 +236,6 @@ object CompositePrimaryKeyGen {
     }
 
     /**
-     * Parse [assemble]'s output through BouncyCastle and, if [passphrase] is
-     * set, protect the primary secret key with AEAD + Argon2 (matching the v6
-     * composite subkey path). Throws if BouncyCastle cannot parse the ring.
-     */
-    fun generate(
-        userId: String,
-        suite: CompositeSignSuite = CompositeSignSuite.MLDSA65_ED25519,
-        passphrase: String? = null,
-        random: SecureRandom = SecureRandom(),
-        creationTime: Date = Date(),
-        expirationSeconds: Long? = null
-    ): PGPSecretKeyRing {
-        val raw = assemble(userId, suite, random, creationTime, expirationSeconds)
-        var ring = PGPSecretKeyRing(ByteArrayInputStream(raw), JcaKeyFingerprintCalculator())
-        if (!passphrase.isNullOrEmpty()) {
-            val plain = ring.secretKey
-            val encryptor = BcAEADSecretKeyEncryptorBuilder(
-                AEADAlgorithmTags.OCB,
-                SymmetricKeyAlgorithmTags.AES_256,
-                S2K.Argon2Params.memoryConstrainedParameters()
-            ).setSecureRandom(random)
-                .build(passphrase.toCharArray(), plain.publicKey.publicKeyPacket)
-            val protectedKey = PGPSecretKey.copyWithNewPassword(plain, null, encryptor)
-            ring = PGPSecretKeyRing.insertSecretKey(ring, protectedKey)
-        }
-        return ring
-    }
-
-    /**
      * item 4 (#55): add a User ID to an existing composite ML-DSA primary.
      * [ring] is the transferable secret key octets. Builds the User ID packet
      * plus a v6 composite positive certification (0x13) over the primary key
@@ -293,7 +254,7 @@ object CompositePrimaryKeyGen {
     ): ByteArray {
         val info = CompositeKeyFacade.parse(ring, passphrase)
         val compositeSecret = info.compositeSecret
-            ?: throw IllegalStateException("composite primary secret is locked or unavailable")
+            ?: throw lockedOrOffline(ring)
         val suite = info.suite
 
         // Rebuild the primary public key body from the parsed material; it is
@@ -354,7 +315,7 @@ object CompositePrimaryKeyGen {
     ): ByteArray {
         val info = CompositeKeyFacade.parse(ring, passphrase)
         val compositeSecret = info.compositeSecret
-            ?: throw IllegalStateException("composite primary secret is locked or unavailable")
+            ?: throw lockedOrOffline(ring)
         val suite = info.suite
 
         val primaryPubBody = ByteArrayOutputStream().apply {
@@ -1074,11 +1035,20 @@ object CompositePrimaryKeyGen {
         val pubBody: ByteArray
     )
 
+    /**
+     * 4.8.6 RC2: why the primary's secret did not open. An offline primary
+     * (only subkey secrets here) gets the same refusal as a classical key's
+     * stub, so the edit is not retried with a passphrase that cannot open it.
+     */
+    private fun lockedOrOffline(ring: ByteArray): Exception =
+        if (!CompositeKeyFacade.hasSecretPrimary(ring)) com.pgpony.android.crypto.OfflinePrimaryException()
+        else IllegalStateException("composite primary secret is locked or unavailable")
+
     /** Parse and unlock the composite primary, and rebuild its public body. */
     private fun primaryContext(ring: ByteArray, passphrase: CharArray?): PrimaryCtx {
         val info = CompositeKeyFacade.parse(ring, passphrase)
         val secret = info.compositeSecret
-            ?: throw IllegalStateException("composite primary secret is locked or unavailable")
+            ?: throw lockedOrOffline(ring)
         val pubBody = v6PubBody((info.creationTimeMillis / 1000L).toInt(), info.suite.algId, info.compositePublic)
         return PrimaryCtx(info.suite, secret, info.fingerprint, pubBody)
     }

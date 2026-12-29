@@ -945,7 +945,9 @@ class PGPCryptoService private constructor() {
         val generator = org.bouncycastle.openpgp.api.OpenPGPKeyGenerator(
             implementation,
             org.bouncycastle.bcpg.PublicKeyPacket.VERSION_6,
-            false, // aead=false -> CFB-based secret-key protection (portable export)
+            // Only read by build(passphrase), which is not called: the secrets
+            // are protected below. false meant CFB, up to 4.8.6 RC1.
+            false,
             creationDate
         )
 
@@ -994,12 +996,14 @@ class PGPCryptoService private constructor() {
             // signature above leaves getValidSeconds() reporting 0 for a
             // custom expiry. Apply the same callback to the UID cert.
             .addUserId(userID, expirationCallback)
-            .let { builder ->
-                if (passphrase.isNullOrEmpty()) builder.build()
-                else builder.build(passphrase.toCharArray())
-            }
+            .build()
 
-        return key.getPGPSecretKeyRing() to key.toCertificate().getPGPPublicKeyRing()
+        // 4.8.6 RC2 (#149): a new v6 key gets the protection a passphrase
+        // change gives it (OCB, AES-256, Argon2id), through the same code.
+        val secret = key.getPGPSecretKeyRing().let {
+            if (passphrase.isNullOrEmpty()) it else changePassphrase(it, "", passphrase)
+        }
+        return secret to key.toCertificate().getPGPPublicKeyRing()
     }
 
     // ── Import ─────────────────────────────────────────────────────────
@@ -3058,9 +3062,15 @@ class PGPCryptoService private constructor() {
             } else {
                 ByteArrayInputStream(encryptedData)
             }
-            val encData = findEncryptedData(JcaPGPObjectFactory(input)) ?: return emptyList()
+            // 4.8.6 (item 2): a session key for a composite ML-KEM recipient
+            // is passed over and the classical recipients beside it are
+            // reported. Up to 4.8.5 one such packet emptied the whole list, so
+            // a message to a security key and an ML-KEM key named nobody. A
+            // message to composite recipients only still gives an empty list.
+            val encData = findEncryptedData(JcaPGPObjectFactory(input), refuseComposite = false)
+                ?: return emptyList()
             val ids = mutableListOf<Long>()
-            for (obj in encData.encryptedDataObjects) {
+            for (obj in BcPqcCompat.classicalSessionKeys(encData)) {
                 if (obj is PGPPublicKeyEncryptedData) ids.add(obj.keyID)
             }
             ids
@@ -3134,6 +3144,14 @@ class PGPCryptoService private constructor() {
         val isSymmetricOnly: Boolean get() = publicKeyIDs.isEmpty() && isPasswordEncrypted
 
         /**
+         * 4.8.6 RC2: ask for the message passphrase and no key: a `gpg -c`
+         * message, or one with a passphrase beside its recipients when the
+         * user has no key to try ([holdsKey] false).
+         */
+        fun asksOnlyForPassphrase(holdsKey: Boolean): Boolean =
+            isSymmetricOnly || (isPasswordEncrypted && !holdsKey)
+
+        /**
          * 4.1.0 - the message carries at least one wildcard PKESK (`gpg -R`),
          * so at least one recipient is undisclosed. Callers that route by key
          * ID must treat this as "could be anyone I hold", not "not for me":
@@ -3176,15 +3194,23 @@ class PGPCryptoService private constructor() {
     fun inspectEncryptedMessage(input: java.io.InputStream): MessageEncryptionInfo {
         return try {
             val decoder = org.bouncycastle.openpgp.PGPUtil.getDecoderStream(input)
-            val encData = findEncryptedData(JcaPGPObjectFactory(decoder))
+            // 4.8.6 (item 2): as in recipientKeyIDs, the classical recipients
+            // of a message that also has a composite ML-KEM one are reported.
+            val encData = findEncryptedData(JcaPGPObjectFactory(decoder), refuseComposite = false)
                 ?: return MessageEncryptionInfo(emptyList(), false)
             val ids = mutableListOf<Long>()
             var hasPbe = false
-            for (obj in encData.encryptedDataObjects) {
+            for (obj in BcPqcCompat.classicalSessionKeys(encData)) {
                 when (obj) {
                     is PGPPublicKeyEncryptedData -> ids.add(obj.keyID)
                     is PGPPBEEncryptedData -> hasPbe = true
                 }
+            }
+            // Composite recipients and nobody else this can name: the answer
+            // 4.8.5 gave, so a password beside them does not turn the Decrypt
+            // tab into the password-only form with no key picker.
+            if (ids.isEmpty() && BcPqcCompat.hasCompositePkesk(encData)) {
+                return MessageEncryptionInfo(emptyList(), false)
             }
             MessageEncryptionInfo(ids, hasPbe)
         } catch (e: Exception) {
@@ -4093,11 +4119,21 @@ class PGPCryptoService private constructor() {
         return null
     }
 
-    /** Find encrypted data in a PGP object factory. */
-    private fun findEncryptedData(factory: JcaPGPObjectFactory): PGPEncryptedDataList? {
+    /**
+     * Find encrypted data in a PGP object factory. [refuseComposite] is left
+     * on by every decrypt (see BcPqcCompat). 4.8.6 (item 2): the two readers
+     * that only report who a message is for turn it off and skip the composite
+     * session keys themselves.
+     */
+    private fun findEncryptedData(
+        factory: JcaPGPObjectFactory,
+        refuseComposite: Boolean = true
+    ): PGPEncryptedDataList? {
         var obj = factory.nextObject()
         while (obj != null) {
-            if (obj is PGPEncryptedDataList) return BcPqcCompat.refuseCompositePkesk(obj)
+            if (obj is PGPEncryptedDataList) {
+                return if (refuseComposite) BcPqcCompat.refuseCompositePkesk(obj) else obj
+            }
             // 4.6.0: a message that opens with signed or literal content is not
             // encrypted. Stop there: reading past an unconsumed (possibly
             // indefinite-length) compressed packet only yields a parse error.

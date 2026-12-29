@@ -82,7 +82,9 @@ object DesktopCardOps {
         var obj = factory.nextObject()
         while (obj != null) {
             if (obj is PGPEncryptedDataList) {
-                return com.pgpony.android.crypto.BcPqcCompat.refuseCompositePkesk(obj).encryptedDataObjects.asSequence()
+                // Android 4.8.6 (item 2): a message also encrypted to an ML-KEM key still names
+                // its classical recipients, so a hardware key among them is found.
+                return com.pgpony.android.crypto.BcPqcCompat.classicalSessionKeys(obj).asSequence()
                     .filterIsInstance<PGPPublicKeyEncryptedData>()
                     .map { it.keyID }
                     .toList()
