@@ -108,7 +108,14 @@ fun KeyDetailPane(state: DesktopState, key: PGPKeyEntity, onDismiss: () -> Unit,
     var showQr by remember { mutableStateOf(false) }
 
     LaunchedEffect(key.fingerprint, key.armoredPublicKey) {
-        subkeys = state.repository.subkeyInfos(key.fingerprint)
+        // 4.0.0 (plan section 2): a key file that cannot be opened shows no subkeys, and the pane stays.
+        subkeys = try {
+            state.repository.subkeyInfos(key.fingerprint)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            emptyList()
+        }
     }
 
     // 4.0.0 (plan 8.11): Key Detail is a pane beside the keyring list, not a dialog. The 540 dp

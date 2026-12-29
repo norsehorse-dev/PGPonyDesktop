@@ -269,6 +269,18 @@ Built Dec 12 (stage 1, the portable half, no OS binding yet): `KeyFileWrap.kt` a
   shows "Key files cannot be opened" and the command line gives the same reason; Clear All Data, reached
   from Settings after the dialog, starts over with a new key; `unseal-key-files` and `--forget-key` behave
   as written. The build was Developer ID signed with the hardened runtime, not notarized.
+- Dec 28, a crash found on a real data folder (Dec 25): sealed key files that could not be opened, 64 keys,
+  and the app closed some seconds after the notice with an error box carrying the same sentence. Read from the
+  code, not from a stack trace: the automatic key refresh (Settings, off by default, first pass 15 seconds
+  after start) fetched a key and the merge read its sealed file, and `KeyFileWrapException` left the state's
+  scope uncaught, which closes the window. The Dec 14 checks ran with one fresh key and the refresh off, so
+  they never reached it. Fixed in Gui.kt: the refresh pass does nothing while `wrapProblem` is set and a key
+  that throws is skipped; the state's scope has a supervisor job and an exception handler, so a failure nothing
+  caught goes to the status line and the app stays open; Copy public key on a keyring row reads an unopenable
+  file as no key, and the Key Detail pane (KeyDetailDialog.kt) shows no subkeys for one instead of throwing. NOT VERIFIED until the hand check below is run: a scratch folder with a published key, its
+  `.pub.asc` overwritten with a sealed header, automatic refresh on, and the app still open after a minute.
+  Known and left: the notice says the key store "cannot be reached" in a copy that does not seal (a
+  development run); a truer sentence is a new string in twelve languages for a case only a developer meets.
 - Still to do: the same wrap for 8.1.4's `ssh/` folder, when that is built; the runs on x64 Windows and
   amd64 Linux; and a release note that 3.1.1 cannot read a data folder once 4.0.0 has sealed it, with
   `unseal-key-files` as the way back.

@@ -64,7 +64,11 @@ import androidx.compose.ui.window.rememberTrayState
 import androidx.compose.ui.window.rememberWindowState
 import com.pgpony.android.data.PGPKeyEntity
 import com.pgpony.android.network.OfflineMode
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.draganddrop.dragAndDropTarget
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -75,7 +79,26 @@ import java.awt.datatransfer.DataFlavor
 import java.nio.file.Path
 
 /** App-level state: Room-backed keyring (D2a) wrapped for Compose observation. */
-class DesktopState(private val scope: CoroutineScope) {
+class DesktopState(outerScope: CoroutineScope) {
+    /**
+     * 4.0.0 (plan section 2): the window's scope with a net under it. A failure nothing caught
+     * used to reach the window, which shows one error box and closes the app: with sealed key
+     * files that cannot be opened, the first background read did exactly that, and Clear All
+     * Data could no longer be reached. Now the failure goes to the status line, the other work
+     * of this scope carries on, and the app stays open.
+     */
+    private val scope: CoroutineScope = CoroutineScope(
+        outerScope.coroutineContext +
+            SupervisorJob(outerScope.coroutineContext[Job]) +
+            CoroutineExceptionHandler { _, t -> onUncaught(t) }
+    )
+
+    private fun onUncaught(t: Throwable) {
+        if (t !is KeyFileWrapException) t.printStackTrace()
+        busy = false
+        status = t.message?.takeIf { it.isNotBlank() } ?: t.javaClass.simpleName
+    }
+
     private val db = Db.open(Config.dbFile)
     val repository = DesktopKeyRepository(db, KeyMaterialStore(Config.keysDir, wrap = KeyFileWrap.default()), platformKeys = PlatformKeyStore.default())
     val keyRefresh = DesktopKeyRefresh(repository)
@@ -248,6 +271,9 @@ class DesktopState(private val scope: CoroutineScope) {
     }
 
     private suspend fun autoRefreshPass() {
+        // 4.0.0 (plan section 2): with key files that cannot be opened nothing fetched could be
+        // merged, so no server is asked at all.
+        if (repository.materials.wrapProblem != null) return
         val cutoff = System.currentTimeMillis() - STALE_AFTER_MS
         val stale = repository.allKeys().filter { k ->
             !k.isRevoked && (k.lastCheckedAt ?: 0L) < cutoff
@@ -256,7 +282,15 @@ class DesktopState(private val scope: CoroutineScope) {
         var merged = 0
         var revoked = 0
         for (k in stale) {
-            when (keyRefresh.refreshAcrossDirectory(k.fingerprint)) {
+            // A key that fails here fails quietly, like one a server does not answer for.
+            val result = try {
+                keyRefresh.refreshAcrossDirectory(k.fingerprint)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                null
+            }
+            when (result) {
                 is KeyRefreshResult.Merged -> merged++
                 is KeyRefreshResult.RevokedUpstream -> revoked++
                 else -> Unit
@@ -547,8 +581,12 @@ class DesktopState(private val scope: CoroutineScope) {
     }
 
     /** Public armor for the clipboard; status feedback either way. */
-    suspend fun publicArmorFor(entity: PGPKeyEntity): String? =
+    suspend fun publicArmorFor(entity: PGPKeyEntity): String? = try {
         repository.exportArmoredPublicKey(entity.fingerprint)
+    } catch (_: KeyFileWrapException) {
+        // 4.0.0 (plan section 2): a sealed file that cannot be opened reads as no key to copy.
+        null
+    }
 
     // ── D4 — keyservers ─────────────────────────────────────────────────
 
