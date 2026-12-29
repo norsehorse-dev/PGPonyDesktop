@@ -103,7 +103,7 @@ object Cli {
             val pass = requirePassphrase(o, "Passphrase for symmetric encryption: ")
             // Conservative posture (AES-256 CFB + iterated-salted S2K, no AEAD/Argon2) so any
             // reasonably recent gpg can `gpg -d` the result — the D6 backup rationale.
-            crypto.encryptSymmetric(bytes, pass, armor = armor, useAead = false, useArgon2 = false)
+            crypto.encryptSymmetric(bytes, pass, filename = literalName(input), armor = armor, useAead = false, useArgon2 = false)
         } else {
             // 3.0.0: EncryptOps settles recipients (every selected key must be usable, v4 algo-35
             // keys on their own channel), the expired-key rule and the signer, composite ML-DSA
@@ -132,7 +132,7 @@ object Cli {
                 err("warning: the ML-DSA signature goes to a v4 recipient; PGPony reads it, GnuPG reports an error and Thunderbird cannot open the message")
             }
             val bout = java.io.ByteArrayOutputStream()
-            ops.encryptStream(plan, bytes.inputStream(), bout, pass, armor, fileName(input))
+            ops.encryptStream(plan, bytes.inputStream(), bout, pass, armor, literalName(input))
             bout.toByteArray()
         }
         writeAll(outPath, out)
@@ -725,6 +725,15 @@ object Cli {
 
     private fun fileName(input: String?): String? =
         input?.takeIf { it != "-" }?.let { Path.of(it).fileName?.toString() }
+
+    /**
+     * 4.0.1 (4.0.0 plan 8.9): the name `encrypt` gives the literal packet, never null. The engine
+     * writes a binary literal when it is given a name and a text one (format `u`) when it is given
+     * none, and standard input came with none. A reader that sees a text literal converts its line
+     * endings: GnuPG then drops every carriage return, so a secret piped in came back changed.
+     * An empty name keeps the literal binary and the octets as they were, as `gpg --encrypt` does.
+     */
+    internal fun literalName(input: String?): String = fileName(input) ?: ""
 
     // ── Passphrase ──────────────────────────────────────────────────────
 
