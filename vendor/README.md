@@ -45,6 +45,13 @@ Verbatim copies from `PGPonyAndroid/app/src/main/java/com/pgpony/android/`:
   interop artifacts). Synced D5/D6; compiled into the desktop `test` source set, gates
   (`-DrunInterop`, `-DiosSecPass`) preserved.
 
+Exception since the last sync, desktop 4.0.1 (2026-12-28, PGPonyDesktop #16): `app-crypto/.../crypto/card/Rfc6637.kt`,
+`stripPad` only. It accepts a pad of 1 up to the unwrapped length and checks that every pad octet equals it; the
+tag's version stopped at 8 octets and checked none, so a hardware key could not open a Curve25519 message from a
+go-crypto sender (padding to 40 octets, RFC 6637 section 8). PGPonyAndroid has the same limit at `v4.8.6-rc4` and
+has to take the same change; once it is in a tag, the next sync replaces this file and the exception ends. The
+test is desktop-side, `src/test/kotlin/com/pgpony/desktop/Rfc6637PadTest.kt`.
+
 Last sync: 2026-12-28 (desktop 4.0.0), every compiled tree and the test trees from the PGPonyAndroid
 `v4.8.6-rc4` tag (commit 06fc215) with `tools/sync-vendor.sh`, no exceptions: every file is the tag's whole file.
 A release candidate, taken on purpose so 4.0.0 does not wait for the final tag (plan 8.12, decided Dec 28); the

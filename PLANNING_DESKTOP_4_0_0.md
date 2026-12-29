@@ -1344,3 +1344,22 @@ nothing else.
   vectors 19+21, 27+13, 35+5 and GnuPG's short pads, a pad octet that differs, and a pad longer than the data.
 - 8.9, the CLI that drops every carriage return. Promised for 4.0.0 on Dec 14, moved to 4.1.0 in the Dec 25 cut
   without anyone noting the promise, so it comes back here. The reporter was told 4.0.1.
+
+4.0.1, written Dec 28 (NOT VERIFIED until the tests below have run):
+
+- #16: `Rfc6637.stripPad` accepts a pad of 1 up to the unwrapped length and requires every pad octet to equal
+  it. Taken on the desktop as an exception recorded in `vendor/README.md`, since Android has no tag with it yet;
+  PGPonyAndroid has to take the same change. It also serves the two other callers, `GnuPgX448` and the desktop's
+  `PlatformPgp`. `Rfc6637PadTest` (desktop-side): 21, 13 and 5 pad octets to 40, GnuPG's short pads, a pad
+  octet that differs, a pad longer than the data. Not run with a card: the reporter's OpenBao message is the
+  check that counts.
+- 8.9, the carriage returns: the cause was not where the plan looked. The CLI reads standard input as octets
+  and the engine writes them unchanged. But the engine writes a text literal (format `u`) when it is given no
+  file name, and standard input has none; GnuPG converts the line endings of a text literal when it decrypts and
+  drops every carriage return. That is also why `gpg --list-packets` showed format `u`. Fixed in `Cli.kt` only:
+  `literalName` gives the literal an empty name for standard input, so it is binary, as `gpg --encrypt` writes
+  it, for `-r` and for `--symmetric`. `--input` already named the file. `CliEncryptBytesTest`: the literal's
+  format and octets for the six vectors of 8.9, and a round trip through `encrypt` and `decrypt` from standard
+  input and from a file. NOT checked here: a decrypt of the result with gpg itself, which is the reporter's
+  case; one command by hand before the release. The GUI's Encrypt text still writes a text literal on purpose.
+

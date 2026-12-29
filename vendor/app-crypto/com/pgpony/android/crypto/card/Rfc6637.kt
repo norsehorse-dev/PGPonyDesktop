@@ -91,13 +91,21 @@ object Rfc6637 {
     }
 
     /**
-     * Strip the OpenPGP ECDH PKCS#5-style pad (each pad byte equals the pad
-     * length, 1..8). Returns symAlgoID ‖ sessionKey ‖ checksum.
+     * Strip the OpenPGP ECDH PKCS#5-style pad. Returns symAlgoID ‖ sessionKey ‖ checksum.
+     *
+     * PGPony Desktop 4.0.1 (PGPonyDesktop #16), ahead of upstream and recorded in
+     * vendor/README.md: the pad may be any length from 1 up to the unwrapped
+     * length, and every pad octet must equal that length. RFC 6637 section 8
+     * lets a sender pad to 40 octets, which go-crypto always does (21 octets
+     * for an AES-128 session key); the limit of 8 here refused those messages.
      */
     fun stripPad(padded: ByteArray): ByteArray {
         require(padded.isNotEmpty()) { "empty unwrapped key" }
         val n = padded.last().toInt() and 0xFF
-        require(n in 1..8 && n <= padded.size) { "bad ECDH pad length: $n" }
+        require(n in 1..padded.size) { "bad ECDH pad length: $n" }
+        for (i in padded.size - n until padded.size) {
+            require((padded[i].toInt() and 0xFF) == n) { "bad ECDH pad length: $n" }
+        }
         return padded.copyOf(padded.size - n)
     }
 
