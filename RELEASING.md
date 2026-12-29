@@ -408,7 +408,11 @@ sudo apt upgrade
 ```
 
 The first `curl` must say Good signature and the third must answer 200 with a length, not the
-site's own not-found page. `apt policy pgpony` must name the new version as the candidate.
+site's own not-found page. A 403 there is the server's `deny-secrets.conf`, which refuses every
+`.gz` on every site: the exception for the index is `/etc/apache2/conf-available/pgpony-apt.conf`
+(a `LocationMatch` on `^/apt/dists/.*\.gz$` with `Require all granted`), added at the 4.0.0 release.
+The same rule refuses `.tar.gz` and `.zip` under `/downloads/`, so the mirror's tarballs and portable
+zips need their own exception (`pgpony-downloads.conf`). `apt policy pgpony` must name the new version as the candidate.
 
 **Rolling back a bad release.** Put the previous index back. New installs and upgrades then get
 the previous version again:

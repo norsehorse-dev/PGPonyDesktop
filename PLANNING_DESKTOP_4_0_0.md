@@ -1327,3 +1327,20 @@ carries an Ed25519 Authenticate subkey (the SSH option at creation).
   the broken subkey is at hand (a scratch data folder), open it in 4.0.0, remove the subkey and add a new one.
 - Still open from the stage 4 review: `editErrorMessage` reads every `PGPException` as a wrong passphrase, which
   is what hid this one.
+
+### 8.15 After 4.0.0: a 4.0.1 with the two fixes that missed it (Dec 28)
+
+4.0.0 was tagged and published on Dec 28. Two bugs that should have been in it were found the same night, while
+the replies were written. DECIDED (Dec 28): a small 4.0.1 right after the 4.0.0 site steps, with these two and
+nothing else.
+
+- #16, open since Dec 20 with no reply and never in this plan: a hardware key cannot decrypt a Curve25519 message
+  from a go-crypto sender (OpenBao, GopenPGP), "bad ECDH pad length: 21". Confirmed in the code:
+  `Rfc6637.stripPad` (vendored, `crypto/card/Rfc6637.kt`) accepts a pad of 1 to 8 octets only, and never checks
+  that the pad octets all equal the pad length. RFC 6637 section 8 allows padding to 40 octets, which is what
+  go-crypto always does. The fix: accept 1 up to the unwrapped length and require every pad octet to equal it.
+  The file is vendored and unchanged at v4.8.6-rc4, and Android 4.8.5 has the same failure over NFC, so it is
+  fixed in PGPonyAndroid first and taken by a sync, or as an exception recorded in `vendor/README.md`. Test: the
+  vectors 19+21, 27+13, 35+5 and GnuPG's short pads, a pad octet that differs, and a pad longer than the data.
+- 8.9, the CLI that drops every carriage return. Promised for 4.0.0 on Dec 14, moved to 4.1.0 in the Dec 25 cut
+  without anyone noting the promise, so it comes back here. The reporter was told 4.0.1.
