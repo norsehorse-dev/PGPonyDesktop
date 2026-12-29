@@ -101,6 +101,7 @@
     <string name="d_app_vaultpony_desc">Des coffres chiffrés sur votre téléphone, au format de conteneur VeraCrypt, pour que le même coffre s\'ouvre sur votre ordinateur.</string>
     <string name="d_app_passpony_desc">Un client pour les coffres de mots de passe pass et passage. Vos mots de passe restent des fichiers chiffrés dans votre propre dépôt git.</string>
     <string name="d_app_hashpony_desc">Calculez et vérifiez le hachage de vos fichiers comme sha256sum, avec fichiers de sommes de contrôle, vérification de dossiers et tous les algorithmes courants.</string>
+    <string name="d_app_stegpony_desc">Chiffrez un message ou un fichier et cachez-le dans une photo ordinaire ou dans du texte. Aucun en-tête, aucun marqueur, un leurre facultatif et aucun accès au réseau.</string>
     <string name="d_app_tappony_desc">Approchez une étiquette NFC pour envoyer son identifiant et son contenu à votre propre serveur. Sans compte, sans cloud.</string>
 
     <!-- ── Status line ───────────────────────────────────── -->

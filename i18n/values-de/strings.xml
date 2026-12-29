@@ -101,6 +101,7 @@
     <string name="d_app_vaultpony_desc">Verschlüsselte Tresore auf deinem Telefon im VeraCrypt-Containerformat, damit derselbe Tresor auch auf deinem Computer aufgeht.</string>
     <string name="d_app_passpony_desc">Ein Client für pass- und passage-Passwortspeicher. Deine Passwörter bleiben verschlüsselte Dateien in deinem eigenen git-Repository.</string>
     <string name="d_app_hashpony_desc">Dateien hashen und prüfen wie mit sha256sum, mit Prüfsummendateien, Ordnerprüfungen und allen gängigen Algorithmen.</string>
+    <string name="d_app_stegpony_desc">Eine Nachricht oder Datei verschlüsseln und in einem gewöhnlichen Foto oder in Text verstecken. Kein Header, keine Markierung, ein optionaler Köder und kein Netzwerkzugriff.</string>
     <string name="d_app_tappony_desc">Halte dein Telefon an ein NFC-Tag und sende seine ID und seinen Inhalt an deinen eigenen Server. Kein Konto, keine Cloud.</string>
 
     <!-- ── Status line ───────────────────────────────────── -->

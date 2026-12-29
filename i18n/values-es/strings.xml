@@ -101,6 +101,7 @@
     <string name="d_app_vaultpony_desc">Bóvedas cifradas en tu teléfono, en el formato de contenedor de VeraCrypt, para que la misma bóveda se abra en tu ordenador.</string>
     <string name="d_app_passpony_desc">Un cliente para almacenes de contraseñas de pass y passage. Tus contraseñas siguen siendo archivos cifrados en tu propio repositorio git.</string>
     <string name="d_app_hashpony_desc">Calcula y verifica hashes de archivos como sha256sum, con archivos de sumas de comprobación, verificación de carpetas y todos los algoritmos habituales.</string>
+    <string name="d_app_stegpony_desc">Cifra un mensaje o un archivo y ocúltalo en una foto corriente o en texto. Sin cabecera, sin marcador, con señuelo opcional y sin acceso a la red.</string>
     <string name="d_app_tappony_desc">Acerca una etiqueta NFC y envía su ID y su contenido a tu propio servidor. Sin cuenta, sin nube.</string>
 
     <!-- ── Status line ───────────────────────────────────── -->

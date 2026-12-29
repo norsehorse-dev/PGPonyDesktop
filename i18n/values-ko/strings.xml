@@ -100,6 +100,7 @@
     <string name="d_app_vaultpony_desc">VeraCrypt 컨테이너 형식으로 휴대폰에 만드는 암호화 금고. 같은 금고를 컴퓨터에서도 열 수 있습니다.</string>
     <string name="d_app_passpony_desc">pass 및 passage 비밀번호 저장소 클라이언트. 비밀번호는 내 git 리포지토리 안의 암호화된 파일로 남습니다.</string>
     <string name="d_app_hashpony_desc">sha256sum처럼 파일을 해시하고 검증합니다. 체크섬 파일, 폴더 검사, 널리 쓰이는 모든 알고리즘을 지원합니다.</string>
+    <string name="d_app_stegpony_desc">메시지나 파일을 암호화해 평범한 사진이나 텍스트 안에 숨깁니다. 헤더도 표식도 없고, 미끼를 선택적으로 넣을 수 있으며, 네트워크에 접속하지 않습니다.</string>
     <string name="d_app_tappony_desc">NFC 태그를 탭해 태그의 ID와 내용을 내 서버로 보냅니다. 계정도 클라우드도 없습니다.</string>
 
     <!-- ── Status line ───────────────────────────────────── -->

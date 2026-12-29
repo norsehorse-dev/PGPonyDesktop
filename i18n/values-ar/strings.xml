@@ -123,6 +123,7 @@
     <string name="d_app_vaultpony_desc">خزائن مشفرة على هاتفك بتنسيق حاويات VeraCrypt، فتُفتح الخزنة نفسها على كمبيوترك.</string>
     <string name="d_app_passpony_desc">عميل لمتاجر كلمات المرور pass وpassage. تبقى كلمات مرورك ملفات مشفرة في مستودع git الخاص بك.</string>
     <string name="d_app_hashpony_desc">احسب تجزئة الملفات وتحقق منها كما يفعل sha256sum، مع ملفات المجاميع الاختبارية وفحص المجلدات وكل الخوارزميات الشائعة.</string>
+    <string name="d_app_stegpony_desc">شفّر رسالة أو ملفًا وأخفِه داخل صورة عادية أو داخل نص. بلا ترويسة وبلا علامة، مع تمويه اختياري ومن دون اتصال بالشبكة.</string>
     <string name="d_app_tappony_desc">قرّب وسم NFC وأرسل معرّفه ومحتواه إلى خادمك الخاص. بلا حساب وبلا سحابة.</string>
     <!-- ── Status line ───────────────────────────────────── -->
     <string name="d_status_copied">تم النسخ إلى الحافظة.</string>

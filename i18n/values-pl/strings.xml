@@ -121,6 +121,7 @@
     <string name="d_app_vaultpony_desc">Zaszyfrowane sejfy w telefonie, w formacie kontenerów VeraCrypt, dzięki czemu ten sam sejf otworzysz na komputerze.</string>
     <string name="d_app_passpony_desc">Klient magazynów haseł pass i passage. Twoje hasła pozostają zaszyfrowanymi plikami w Twoim własnym repozytorium git.</string>
     <string name="d_app_hashpony_desc">Obliczaj i weryfikuj skróty plików tak jak sha256sum, z plikami sum kontrolnych, sprawdzaniem folderów i wszystkimi popularnymi algorytmami.</string>
+    <string name="d_app_stegpony_desc">Zaszyfruj wiadomość lub plik i ukryj je w zwykłym zdjęciu albo w tekście. Bez nagłówka, bez znacznika, z opcjonalną przynętą i bez dostępu do sieci.</string>
     <string name="d_app_tappony_desc">Przyłóż tag NFC i wyślij jego identyfikator oraz zawartość na własny serwer. Bez konta, bez chmury.</string>
     <!-- ── Status line ───────────────────────────────────── -->
     <string name="d_status_copied">Skopiowano do schowka.</string>

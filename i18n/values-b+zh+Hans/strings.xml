@@ -100,6 +100,7 @@
     <string name="d_app_vaultpony_desc">手机上的加密保险库，采用 VeraCrypt 容器格式，同一个保险库也能在电脑上打开。</string>
     <string name="d_app_passpony_desc">pass 和 passage 密码库的客户端。你的密码始终是你自己 git 仓库中的加密文件。</string>
     <string name="d_app_hashpony_desc">像 sha256sum 一样计算和校验文件哈希，支持校验和文件、文件夹检查和所有常用算法。</string>
+    <string name="d_app_stegpony_desc">加密消息或文件，并将其隐藏在普通照片或文本中。没有文件头，没有标记，可选诱饵，无需联网。</string>
     <string name="d_app_tappony_desc">轻触 NFC 标签，将其 ID 和内容发送到你自己的服务器。无需账号，不经云端。</string>
 
     <!-- ── Status line ───────────────────────────────────── -->

@@ -101,6 +101,7 @@
     <string name="d_app_vaultpony_desc">Telefonunuzda VeraCrypt kapsayıcı biçiminde şifreli kasalar; aynı kasa bilgisayarınızda da açılır.</string>
     <string name="d_app_passpony_desc">pass ve passage parola depoları için bir istemci. Parolalarınız, kendi git deponuzda şifreli dosyalar olarak kalır.</string>
     <string name="d_app_hashpony_desc">Dosyaları sha256sum gibi özetleyin ve doğrulayın: sağlama toplamı dosyaları, klasör denetimleri ve tüm yaygın algoritmalar.</string>
+    <string name="d_app_stegpony_desc">Bir mesajı veya dosyayı şifreleyin ve sıradan bir fotoğrafın ya da metnin içine gizleyin. Başlık yok, işaret yok, isteğe bağlı bir yem var ve ağ erişimi yok.</string>
     <string name="d_app_tappony_desc">Bir NFC etiketine dokunun, kimliğini ve içeriğini kendi sunucunuza gönderin. Hesap yok, bulut yok.</string>
 
     <!-- ── Status line ───────────────────────────────────── -->

@@ -101,6 +101,7 @@
     <string name="d_app_vaultpony_desc">Cofres criptografados no seu celular, no formato de contêiner do VeraCrypt, para que o mesmo cofre abra no seu computador.</string>
     <string name="d_app_passpony_desc">Um cliente para cofres de senhas pass e passage. Suas senhas continuam sendo arquivos criptografados no seu próprio repositório git.</string>
     <string name="d_app_hashpony_desc">Calcule e verifique hashes de arquivos como o sha256sum, com arquivos de soma de verificação, verificação de pastas e todos os algoritmos comuns.</string>
+    <string name="d_app_stegpony_desc">Criptografe uma mensagem ou um arquivo e esconda em uma foto comum ou em texto. Sem cabeçalho, sem marcador, com isca opcional e sem acesso à rede.</string>
     <string name="d_app_tappony_desc">Aproxime uma etiqueta NFC e envie o ID e o conteúdo dela para o seu próprio servidor. Sem conta, sem nuvem.</string>
 
     <!-- ── Status line ───────────────────────────────────── -->

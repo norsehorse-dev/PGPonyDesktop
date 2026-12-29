@@ -93,7 +93,7 @@ object PonyApps {
      * Ordered by how close each app sits to what someone in a PGP keyring app is already doing:
      * the mobile PGPony first (same keys, same engine), then the ones that also speak OpenPGP or
      * encrypt files, then key backup and encrypted storage, then transport, then the ephemeral
-     * one, then the tools (3.0.0: VaultPony, PassPony, HashPony and TapPony added).
+     * one, then the tools (3.0.0: VaultPony, PassPony, HashPony and TapPony added; 4.0.0: StegPony).
      */
     val ALL: List<PonyApp> = listOf(
         PonyApp(
@@ -153,6 +153,13 @@ object PonyApps {
             descriptionKey = "d_app_burnpony_desc",
             platforms = "iPhone",
             icon = "burnpony"
+        ),
+        PonyApp(
+            title = "StegPony",
+            url = "https://stegpony.app",
+            descriptionKey = "d_app_stegpony_desc",
+            platforms = "Android",
+            icon = "stegpony"
         ),
         PonyApp(
             title = "HashPony",

@@ -100,6 +100,7 @@
     <string name="d_app_vaultpony_desc">スマートフォン上の暗号化保管庫。VeraCrypt コンテナ形式なので、同じ保管庫をコンピューターでも開けます。</string>
     <string name="d_app_passpony_desc">pass と passage のパスワードストア用クライアント。パスワードはあなた自身の git リポジトリ内の暗号化ファイルのままです。</string>
     <string name="d_app_hashpony_desc">sha256sum のようにファイルのハッシュを計算・検証。チェックサムファイル、フォルダー検証、主要なアルゴリズムすべてに対応。</string>
+    <string name="d_app_stegpony_desc">メッセージやファイルを暗号化して、普通の写真やテキストの中に隠します。ヘッダーもマーカーもなく、おとりも設定でき、ネットワークには接続しません。</string>
     <string name="d_app_tappony_desc">NFC タグに端末をかざすだけで、タグの ID と内容を自分のサーバーに送信。アカウントもクラウドも不要です。</string>
 
     <!-- ── Status line ───────────────────────────────────── -->
