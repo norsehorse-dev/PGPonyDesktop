@@ -228,7 +228,8 @@ class DesktopState(outerScope: CoroutineScope) {
     init {
         // 4.0.0 (plan section 1): does this computer's chip answer? Opening the provider can
         // take a moment, so it is asked off the UI thread and the Generate choice appears after.
-        scope.launch {
+        // Dec 28: not offered in 4.0.0, where nothing can use such a key yet (PlatformKeyStore.OFFER_SWITCH).
+        if (PlatformKeyStore.generateOffered()) scope.launch {
             platformChip = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                 runCatching { repository.platformKeys?.takeIf { it.isAvailable() }?.chipName }.getOrNull()
             }

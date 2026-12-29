@@ -194,6 +194,17 @@ class PlatformKeyStore(private val file: Path, private val provider: PlatformKey
         private val JSON = Json { prettyPrint = true; ignoreUnknownKeys = true }
 
         /**
+         * A system property that shows "Generate in this computer's chip" (`-Dpgpony.platformKeys=true`).
+         * Off in every build of 4.0.0: a chip key can be made and listed, but nothing signs or decrypts
+         * with one yet (the signer and the decryptor in PlatformPgp.kt are not wired into the engine),
+         * so a release must not offer to make a key nobody can use (plan section 1, Dec 28).
+         */
+        const val OFFER_SWITCH = "pgpony.platformKeys"
+
+        /** True when this copy may offer to generate a key in the chip. See [OFFER_SWITCH]. */
+        fun generateOffered(): Boolean = System.getProperty(OFFER_SWITCH) == "true"
+
+        /**
          * The store beside the key files, on this OS's chip. A portable copy gets no chip: it
          * moves between computers, and a key in one computer's chip would be missing on the
          * next. A `--data-dir` on a drive is a portable copy too.
