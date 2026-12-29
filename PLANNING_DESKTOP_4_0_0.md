@@ -1259,3 +1259,29 @@ the desktop's own strings do not depend on it.
 - Left for a native reader, not blocking: the Arabic name of the Recently deleted list (Android uses two forms),
   verb form on buttons (Android mixes imperatives and verbal nouns, the desktop follows it string by string).
 
+
+### 8.14 #17: "Incorrect passphrase" on every edit of an ML-DSA key in 3.1.1 (Dec 28)
+
+Reported on 3.1.1, Windows: a new ML-DSA-87+Ed448 (v6) key with a passphrase refuses Change passphrase and Add
+subkey with "Incorrect passphrase". The same with ML-DSA-65, not with ML-KEM-1024+X448 (v6). The reporter's key
+carries an Ed25519 Authenticate subkey (the SSH option at creation).
+
+- Cause, read at the `v3.1.1` tag: 3.1.1 vendors Android v4.7.3, from before the Android 4.8.2 fix. In
+  `CompositeSecretProtection.protect` the subkey to protect is picked by algorithm alone, and the throwaway
+  primary it rides on is Ed25519 too, so for an Ed25519 subkey the throwaway primary's secret is protected in
+  the subkey's place. The subkey's own secret is lost. `CompositeKeyFacade.reprotect` then fails on that subkey
+  in every later edit (`storeCompositeSubkeyEdit` and `changePassphrase` both go through it), and
+  `editErrorMessage` shows any `PGPException` as a wrong passphrase.
+- Who is hit: an ML-DSA key (algorithms 30 and 31) with a passphrase and an Ed25519 subkey, whether from the SSH
+  option at creation or added later. A key with a classical primary takes the Bouncy Castle path and is not.
+- 4.0.0 has the fix with the v4.8.5 sync (checked on main): `protect` skips the throwaway primary, and
+  `reprotect` keeps a subkey that cannot be opened once the primary has opened, so the key can be edited again
+  and the broken subkey removed and added fresh. The lost secret does not come back.
+- No 3.1.x update (the Dec 25 decision in 8.12 stands).
+- Release notes: ML-DSA keys made in 3.1.x with an SSH authentication subkey, or given an Ed25519 subkey there,
+  could not be edited and that subkey does not work; in 4.0.0 remove it and add a new one.
+- Hand check before release, NOT DONE: on 4.0.0, generate ML-DSA-87+Ed448 with a passphrase and the SSH option,
+  then change the passphrase, add an RSA 4096 signing subkey, and copy the SSH public key. If a 3.1.1 key with
+  the broken subkey is at hand (a scratch data folder), open it in 4.0.0, remove the subkey and add a new one.
+- Still open from the stage 4 review: `editErrorMessage` reads every `PGPException` as a wrong passphrase, which
+  is what hid this one.
